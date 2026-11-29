@@ -30,7 +30,7 @@ MAIN = THESIS / "main.tex"
 KNOWN_PREFIXES = ("Ds", "Run", "Ndcg", "Hr", "Pt", "Head", "Params", "Stale", "Cold", "Cache",
                   "Inflation", "Gain", "Delta", "Published", "Official", "Central", "Dim", "Mlp",
                   "N", "Participation", "Seed", "Clients", "Expected", "Gap", "Prototype",
-                  "Contrastive", "Alpha")
+                  "Contrastive", "Alpha", "Fedsc", "Gpfedrec", "AfterBest", "BeforeBest", "Bytes", "Soft")
 
 
 def strip_comments(text: str) -> str:

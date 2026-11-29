@@ -20,7 +20,7 @@ All code, result files and this document live in one repository:
 \end{itemize}
 
 \begin{table}[htbp]
-  \caption{Identifiers of the cited runs.}
+  \caption{Identifiers of the runs referred to in this thesis.}
   \label{tab:repro-runs}
   \centering\small
   \begin{tabular}{lll}
@@ -31,6 +31,8 @@ All code, result files and this document live in one repository:
     Personalized & \RunPersonalizedId & \RunPersonalizedCommit \\
     PFedRec (+ calibration) & \RunPfedrecId & \RunPfedrecCommit \\
     Adaptive & \RunAdaptiveId & \RunAdaptiveCommit \\
+    PFedRec without final calibration (Section~\ref{sec:res-staleness}) & \RunPfedrecNocalId & \RunPfedrecNocalCommit \\
+    PFedRec, invalid cold evaluation (Section~\ref{sec:setup-validity}) & \RunPfedrecColdId & \RunPfedrecColdCommit \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -66,6 +68,11 @@ The first command aborts unless its \code{cached} replay matches the run's recor
 
 \section{Software Versions}
 
-\pending{Flower, PyTorch, NumPy, SciPy and Python versions of the training machine and of the
-analysis machine, read from the manifests (\code{flwr\_version}, \code{torch\_version}) and
-from \code{stats\_wilcoxon.json} (\code{numpy\_version}, \code{scipy\_version})}.
+The six federated runs of Table~\ref{tab:repro-runs} were trained with Flower 1.24.0 and
+PyTorch 2.9.1 (CUDA 12.8),
+as recorded in each run's \code{manifest.json} (\code{flwr\_version}, \code{torch\_version});
+the manifests do not record the Python version of the training machine. The offline re-scoring
+and the post-tuning statistics ran on the training machine (NumPy \SoftNumpyPosttune, SciPy
+\SoftScipyPosttune, as recorded in their result files); the counterfactual-head tests, the
+tables and this document were produced on the analysis machine with Python 3.13.5, Flower
+1.25.0, PyTorch 2.10.0, NumPy \SoftNumpyHead, SciPy \SoftScipyHead{} and pandas 3.0.0.

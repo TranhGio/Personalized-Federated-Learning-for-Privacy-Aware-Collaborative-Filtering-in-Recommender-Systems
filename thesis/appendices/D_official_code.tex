@@ -1,0 +1,85 @@
+% Appendix D -- what the released PFedRec code does (recorded from the public repository).
+\chapter{The Released PFedRec Code}
+\label{app:official-code}
+
+This appendix records, without interpretation, the parts of the released PFedRec implementation
+that determine the numbers cited in Section~\ref{sec:res-pfedrec}: the split, the negative pool,
+the inference rule and the model-selection rule. Repository:
+\path{github.com/Zhangcx19/IJCAI-23-PFedRec}; this thesis's repository pins commit
+\code{abc2380} (28 July 2024) as a submodule, whose only change after 2023 is to the README; the
+last change to the code (\code{train.py}) is dated 18 September 2023. File names, function names
+and line numbers refer to that commit.
+
+\section{Split and Negative Pool}
+
+\code{data.py}, class \code{SampleGenerator}, method \code{\_split\_loo}: interactions are ranked
+by timestamp per user; rank 1 is the test item, rank 2 the validation item, the rest is the
+training set.
+
+Method \code{\_sample\_negative} (lines 77--81), called in the constructor on the \emph{full}
+rating frame, and method \code{store\_all\_train\_data} (lines 87--89); the statements are shown
+simplified, each is one line in the file:
+\begin{verbatim}
+interacted  = ratings.groupby('userId')['itemId'].apply(set)  # L77-78
+negative_items = item_pool - interacted                       # L79
+eval_negs   = random.sample(negative_items, 198)              # L80
+train_negs  = random.sample(negative_items, num_negatives)    # L87-89
+\end{verbatim}
+The set \code{interacted\_items} is built from all of a user's interactions, so it contains the
+test and the validation item, and \code{negative\_items} never contains them. The 198 samples are
+the 99 validation and the 99 test negatives, drawn once. Every training positive receives
+\code{num\_negatives} items drawn from the same \code{negative\_items}; in \code{train.py} this
+method is called inside the round loop, so the training negatives are redrawn in every round from
+the pool that also supplies the evaluation negatives.
+
+\section{Inference and Model Selection}
+
+\code{engine.py}, method \code{fed\_evaluate}: for every user the evaluation model loads
+\code{client\_model\_params[user]}, the full state saved at the end of that user's last local
+training, including \code{embedding\_item.weight} and the head \code{affine\_output}. The
+server aggregate (\code{server\_model\_param}) averages every parameter except
+\code{affine\_output.weight}, so it averages the head bias too; only
+\code{embedding\_item.weight} is loaded into the next round's clients, so the bias stays per
+user. A user never sampled is scored with the untrained initial state.
+
+\code{train.py}, round loop: local training, then test evaluation, then validation evaluation;
+the reported test metrics are those of the round with the highest validation \hr{} (ties
+resolved toward the later round). There is no early stopping.
+
+\section{Defaults and the Run Cited in this Thesis}
+
+\begin{table}[htbp]
+  \caption{Argument defaults of \code{train.py} in the released PFedRec code.}
+  \label{tab:official-defaults}
+  \centering\small
+  \begin{tabular}{llll}
+    \toprule
+    Argument & Default & Argument & Default \\
+    \midrule
+    \code{clients\_sample\_ratio} & 1.0 & \code{num\_round} & 100 \\
+    \code{local\_epoch} & 1 & \code{latent\_dim} & 32 \\
+    \code{lr} & 0.1 & \code{lr\_eta} & 80 \\
+    \code{num\_negative} & 4 & \code{batch\_size} & 256 \\
+    \code{optimizer} & \code{sgd} (SGD is hard-coded) & \code{l2\_regularization} & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The item-embedding learning rate is \code{lr $\times$ num\_items $\times$ lr\_eta}. The code is
+launched as \code{python train.py --dataset ml-1m}; each run appends one line to
+\path{sh_result/ml-1m.txt} with \code{latent\_dim}, \code{lr}, \code{clients\_sample\_ratio},
+\code{num\_round}, \code{negatives}, \code{lr\_eta}, \code{batch\_size}, the test \hr{} and
+\ndcg{} at the best-validation round, that round (counted from 0), the optimizer name and the
+L2 weight; the number of local epochs is not written (default 1). The runs on the machine and
+data of this thesis used a small compatibility patch (pandas indexing, \code{random.sample} on a
+list instead of a set, a logging import removed) that does not change the computation. The file
+holds \OfficialCodeLines{} lines, copied verbatim into the repository as
+\path{results/official_pfedrec/sh_result_ml-1m.txt}. Both runs used the defaults of
+Table~\ref{tab:official-defaults} (\code{clients\_sample\_ratio} 1.0, 100 rounds, 4 negatives,
+\code{lr} 0.1, \code{lr\_eta} 80, batch 256, SGD, no L2) and differ only in their random draws:
+the first scored \OfficialCodeRunOneHr{} \hr{} and \OfficialCodeRunOneNdcg{} \ndcg{} at
+best-validation round \OfficialCodeRunOneBestRound{} (counted from 0), the second
+\OfficialCodeHr{} and \OfficialCodeNdcg{} at round \OfficialCodeBestRound. The reproduction
+check of this thesis's code reads the last line, so \OfficialCodeNdcg{} is the number cited in
+Section~\ref{sec:res-pfedrec}; the two lines differ by \OfficialCodeRunDeltaNdcg{} \ndcg{}, a
+run-to-run variation of the released code itself.

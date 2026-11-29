@@ -1,6 +1,6 @@
 % Abstract page (page i): title block + abstract + keywords, as in the example theses.
-% TODO (author): revise once the pending results (paired cross-module tests, privacy
-% measurements, stale-head cost) are in; keep it under one page.
+% Revised 2026-11-29 after the advisor's comments: controlled claim limited to the BPR pair,
+% PFedRec in its authors' configuration, leak declared, no promised results. Keep to one page.
 \abstractheader
 \addcontentsline{toc}{chapter}{Abstract}
 \thispagestyle{plain}
@@ -8,33 +8,36 @@
 Federated recommendation trains a collaborative-filtering model across many devices without
 collecting the users' interaction histories. Prior work agrees that part of the model must be
 personalised, but disagrees on \emph{where}: nothing (all parameters global), the user vector, a
-private scoring head, or a blend between a private part and population knowledge.
-This thesis compares the four placements under one cross-device protocol on MovieLens 1M with
-\DsUsers{} users, one user per client, a participation fraction of $C=\ParticipationC$ and
-\NRounds{} rounds, scoring every user with the same leave-one-out protocol and 99 sampled
-negatives.
+private scoring head, or a blend between a private part and population knowledge. This thesis
+compares the four placements under one cross-device protocol on MovieLens 1M with \DsUsers{}
+users, one user per client, a participation fraction of $C=\ParticipationC$ and \NRounds{}
+rounds, with one leave-one-out, 99-negative protocol for every user.
 
-The placement of personalisation dominates every other design choice in this setting. Keeping the user vector on the device raises \ndcg{} by
-\GainPersonalizedVsBaselinePct\% over the all-global baseline in an otherwise identical
-configuration (\NdcgBaseline{} to \NdcgPersonalized), and a private scoring head on a shared item
-table (PFedRec with final calibration) reaches \NdcgPfedrec. Replacing the private head by the
-population-mean head costs \AbsDeltaHeadGlobalHead{} \ndcg{} on the same model, and interpolating
-between the two with a data-driven weight does not recover the loss. The proposed adaptive method,
-which blends the user vector with a population prototype and adds a per-user neural scorer, is
-reported as a negative result (\NdcgAdaptive): the blend pulls taste toward the mean, the per-user
-network has \ParamsPersonalMlp{} parameters for a median of \DsMedianRatings{} interactions, and
-the upload of the user vector weakens the privacy boundary.
+One comparison is controlled: keeping the user vector on the device instead of averaging it
+raises \ndcg{} by \GainPersonalizedVsBaselinePct\% in an otherwise identical BPR configuration
+(means from one seed; both runs share a training-time leak). A private scoring head
+on a shared item table (PFedRec, with the paper's hyper-parameters) reaches \NdcgPfedrec; its
+margin, obtained under another loss, optimiser, dimension and calibration, is a design-level
+observation rather than a controlled effect of the head. On that model the population-mean head costs \AbsDeltaHeadGlobalHead{} \ndcg{}, and no blend
+with it recovers the loss. The proposed
+adaptive method (a blend with a population prototype plus a per-user neural scorer) is a
+negative result (\NdcgAdaptive): the blend pulls taste toward the mean, the network has
+\ParamsPersonalMlp{} parameters for a median of \DsMedianTrainInteractions{} training
+interactions, and the uploaded user vector weakens privacy.
 
-Two further contributions concern evaluation. The gap to the published PFedRec number is measured
-rather than assumed: scoring with a client-side post-tuned item table lowers \ndcg{}
-(\NdcgEOneClean) when the test item can be drawn as a training negative and raises it
-(\NdcgEOneLeaky) only when the test item is excluded from the negatives as in the official code, a
-difference of \PtContrastEOne{} carried by \PtContrastEOneNonZero{} users. Stateful clients also
-need safeguards: a cold-state evaluation error that reduced \ndcg{} \ColdEvalRatio-fold was found
-and fixed, and an offline re-scoring tool reproduces the federated evaluation exactly before any
-analysis. \pending{privacy measurements: byte table and the reconstruction attack on the
-uploaded user vector}.
+The privacy analysis is a threat model with the parameters and bytes uploaded per placement; no
+attack is run. The evaluation contribution measures the gap to
+the published PFedRec number: scoring with a client-side post-tuned item table lowers \ndcg{}
+(\NdcgEOneClean) when the held-out item can be drawn as a training negative and raises it
+(\NdcgEOneLeaky) only when it is excluded as in the released code, a difference of
+\PtContrastEOne{} carried by \PtContrastEOneNonZero{} users; a leak of this kind in the released
+code was reported independently by Gui et al.\ (2026), and the thesis declares that its own
+training runs share the exclusion. Safeguards for stateful
+clients: a cold-state
+evaluation error was found and fixed (a fresh head per user scores \ColdEvalRatioSameSet{} times
+lower than the trained heads on the same users), a restore mismatch of private parts is declared, and an offline re-scoring tool reproduces the federated
+evaluation to numerical precision.
 
-\medskip
+\smallskip
 \noindent\textbf{Keywords:} federated learning; recommender systems; collaborative filtering;
 personalisation; privacy; evaluation protocol; MovieLens.

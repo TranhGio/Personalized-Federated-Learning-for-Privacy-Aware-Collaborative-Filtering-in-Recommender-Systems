@@ -8,8 +8,15 @@
 \newcommand{\PublishedPfedrecNdcg}{0.4436}  % PFedRec paper Table 2, ML-1M (Papers/digested/zhang_2023_pfedrec.md)
 \newcommand{\PublishedPfedrecHr}{0.7326}  % PFedRec paper Table 2, ML-1M
 \newcommand{\PublishedCentralMfNdcg}{0.4137}  % PFedRec paper Table 2, centralized MF on ML-1M
-\newcommand{\OfficialCodeNdcg}{0.4407}  % _manifest.pfr08_verification.ref_ndcg (official code, same machine, config unconfirmed)
+\newcommand{\OfficialCodeNdcg}{0.4407}  % _manifest.pfr08_verification.ref_ndcg = last line of results/official_pfedrec/sh_result_ml-1m.txt (official code, defaults)
 \newcommand{\OfficialCodeHr}{0.7286}  % _manifest.pfr08_verification.ref_hr
+\newcommand{\OfficialCodeLines}{2}  % number of runs recorded in sh_result_ml-1m.txt
+\newcommand{\OfficialCodeRunOneHr}{0.7315}  % sh_result_ml-1m.txt line 1 hr
+\newcommand{\OfficialCodeRunOneNdcg}{0.4453}  % sh_result_ml-1m.txt line 1 ndcg
+\newcommand{\OfficialCodeRunOneBestRound}{95}  % sh_result_ml-1m.txt line 1 best_round (0-based)
+\newcommand{\OfficialCodeBestRound}{89}  % sh_result_ml-1m.txt last line best_round (0-based)
+\newcommand{\OfficialCodeRunDeltaNdcg}{0.0046}  % |ndcg line 1 - ndcg last line|
+\newcommand{\GapOfficialToLeakyEOne}{0.0618}  % official-code run NDCG@10 minus the E1 official-code post-tuning row
 \newcommand{\GapLeakyEOneToPublished}{0.0647}  % published 0.4436 minus E1 official-code cell
 \newcommand{\GapSharedToPublished}{0.0989}  % published 0.4436 minus thesis number
 \newcommand{\PrototypeMomentum}{0.9}  % adaptive federated_config.prototype_momentum
@@ -49,6 +56,8 @@
 \newcommand{\RunAdaptiveBestRound}{83}  % final_metrics.best_round
 \newcommand{\RunAdaptiveHours}{23}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\RunPfedrecNocalShort}{ef41ab}  % run id suffix
+\newcommand{\RunPfedrecNocalId}{20260608-071106-ef41ab}  % run id
+\newcommand{\RunPfedrecNocalCommit}{01d8b72}  % _manifest.git_commit
 \newcommand{\RunPfedrecNocalBestRound}{100}  % final_metrics.best_round
 \newcommand{\NdcgBaseline}{0.1882}  % e81518 final_metrics.best sampled_ndcg@10
 \newcommand{\NdcgBaselineSparse}{0.2469}  % e81518 sampled_ndcg@10/sparse
@@ -179,6 +188,7 @@
 \newcommand{\PtDeltaEOneLeakyMedium}{+0.0090}  % E1_leaky by_scope.medium
 \newcommand{\PtDeltaEOneCleanDense}{\mbox{-0.0371}}  % E1_clean by_scope.dense
 \newcommand{\PtDeltaEOneLeakyDense}{+0.0629}  % E1_leaky by_scope.dense
+\newcommand{\PtTestRowDrawnEOne}{959}  % posttune per-user CSV: users whose test row was drawn in the clean pool at E=1 (test_row_touched)
 \newcommand{\PtContrastEOne}{+0.0608}  % contrasts.a0.00_E1_leaky__minus__a0.00_E1_clean.by_scope.overall.mean_delta_ndcg
 \newcommand{\PtContrastEOneCi}{\mbox{[+0.0558, +0.0658]}}  % contrasts.a0.00_E1_leaky__minus__a0.00_E1_clean.by_scope.overall.ci95_ndcg
 \newcommand{\PtContrastEOneNonZero}{639}  % users whose two trajectories differ (per-user CSV)
@@ -204,6 +214,12 @@
 \newcommand{\HeadAlphaMean}{0.483}  % reeval_alpha_policy_hc_best.json alpha_summary.mean
 \newcommand{\HeadAlphaMin}{0.100}  % alpha_summary.min
 \newcommand{\HeadAlphaMax}{0.904}  % alpha_summary.max
+\newcommand{\HeadAlphaMeanSparse}{0.233}  % alpha_used mean, sparse (reeval_alpha_policy_hc_best_per_user.csv)
+\newcommand{\HeadAlphaMedianSparse}{0.261}  % alpha_used median, sparse
+\newcommand{\HeadAlphaMeanMedium}{0.340}  % alpha_used mean, medium (reeval_alpha_policy_hc_best_per_user.csv)
+\newcommand{\HeadAlphaMedianMedium}{0.342}  % alpha_used median, medium
+\newcommand{\HeadAlphaMeanDense}{0.667}  % alpha_used mean, dense (reeval_alpha_policy_hc_best_per_user.csv)
+\newcommand{\HeadAlphaMedianDense}{0.753}  % alpha_used median, dense
 \newcommand{\NdcgHeadGlobalHead}{0.2510}  % reeval_global_head_best.json metrics.sampled_ndcg@10
 \newcommand{\DeltaHeadGlobalHead}{\mbox{-0.0937}}  % reeval_global_head_best.json minus cached
 \newcommand{\AbsDeltaHeadGlobalHead}{0.0937}  % |reeval_global_head_best.json minus cached|
@@ -239,6 +255,71 @@
 \newcommand{\HeadAlphaStarRecorded}{1.00}  % reeval_alpha_grid_best.json alpha_star_global
 \newcommand{\HeadAlphaGridStep}{0.05}  % grid step
 \newcommand{\HeadAlphaGridSize}{21}  % number of alpha values on the grid
+\newcommand{\HeadTestAlphaPolicyHcDelta}{\mbox{-0.0386}}  % stats_head_counterfactuals.json overall.alpha_policy_hc.mean_delta
+\newcommand{\HeadTestAlphaPolicyHcCi}{\mbox{[-0.0436, -0.0337]}}  % overall.alpha_policy_hc bootstrap 95% CI
+\newcommand{\HeadTestAlphaPolicyHcPHolm}{$<10^{-10}$}  % overall.alpha_policy_hc.p_holm
+\newcommand{\HeadTestAlphaPolicyHcRb}{\mbox{-0.333}}  % overall.alpha_policy_hc.rank_biserial
+\newcommand{\HeadTestAlphaPolicyHcNPos}{1,004}  % overall.alpha_policy_hc.n_pos
+\newcommand{\HeadTestAlphaPolicyHcNNeg}{1,728}  % overall.alpha_policy_hc.n_neg
+\newcommand{\HeadTestAlphaPolicyHcSparseDelta}{\mbox{-0.0787}}  % groups.alpha_policy_hc.sparse.mean_delta
+\newcommand{\HeadTestAlphaPolicyHcMediumDelta}{\mbox{-0.0613}}  % groups.alpha_policy_hc.medium.mean_delta
+\newcommand{\HeadTestAlphaPolicyHcDenseDelta}{\mbox{-0.0093}}  % groups.alpha_policy_hc.dense.mean_delta
+\newcommand{\HeadTestGlobalHeadDelta}{\mbox{-0.0937}}  % stats_head_counterfactuals.json overall.global_head.mean_delta
+\newcommand{\HeadTestGlobalHeadCi}{\mbox{[-0.1014, -0.0862]}}  % overall.global_head bootstrap 95% CI
+\newcommand{\HeadTestGlobalHeadPHolm}{$<10^{-10}$}  % overall.global_head.p_holm
+\newcommand{\HeadTestGlobalHeadRb}{\mbox{-0.456}}  % overall.global_head.rank_biserial
+\newcommand{\HeadTestGlobalHeadNPos}{1,068}  % overall.global_head.n_pos
+\newcommand{\HeadTestGlobalHeadNNeg}{2,402}  % overall.global_head.n_neg
+\newcommand{\HeadTestGlobalHeadSparseDelta}{\mbox{-0.1157}}  % groups.global_head.sparse.mean_delta
+\newcommand{\HeadTestGlobalHeadMediumDelta}{\mbox{-0.1124}}  % groups.global_head.medium.mean_delta
+\newcommand{\HeadTestGlobalHeadDenseDelta}{\mbox{-0.0727}}  % groups.global_head.dense.mean_delta
+\newcommand{\HeadTestGlobalHeadWeightedDelta}{\mbox{-0.1072}}  % stats_head_counterfactuals.json overall.global_head_weighted.mean_delta
+\newcommand{\HeadTestGlobalHeadWeightedCi}{\mbox{[-0.1148, -0.0997]}}  % overall.global_head_weighted bootstrap 95% CI
+\newcommand{\HeadTestGlobalHeadWeightedPHolm}{$<10^{-10}$}  % overall.global_head_weighted.p_holm
+\newcommand{\HeadTestGlobalHeadWeightedRb}{\mbox{-0.510}}  % overall.global_head_weighted.rank_biserial
+\newcommand{\HeadTestGlobalHeadWeightedNPos}{1,037}  % overall.global_head_weighted.n_pos
+\newcommand{\HeadTestGlobalHeadWeightedNNeg}{2,483}  % overall.global_head_weighted.n_neg
+\newcommand{\HeadTestGlobalHeadWeightedSparseDelta}{\mbox{-0.1396}}  % groups.global_head_weighted.sparse.mean_delta
+\newcommand{\HeadTestGlobalHeadWeightedMediumDelta}{\mbox{-0.1251}}  % groups.global_head_weighted.medium.mean_delta
+\newcommand{\HeadTestGlobalHeadWeightedDenseDelta}{\mbox{-0.0838}}  % groups.global_head_weighted.dense.mean_delta
+\newcommand{\HeadTestShuffledDelta}{\mbox{-0.1474}}  % stats_head_counterfactuals.json overall.shuffled.mean_delta
+\newcommand{\HeadTestShuffledCi}{\mbox{[-0.1559, -0.1388]}}  % overall.shuffled bootstrap 95% CI
+\newcommand{\HeadTestShuffledPHolm}{$<10^{-10}$}  % overall.shuffled.p_holm
+\newcommand{\HeadTestShuffledRb}{\mbox{-0.592}}  % overall.shuffled.rank_biserial
+\newcommand{\HeadTestShuffledNPos}{914}  % overall.shuffled.n_pos
+\newcommand{\HeadTestShuffledNNeg}{2,769}  % overall.shuffled.n_neg
+\newcommand{\HeadTestShuffledSparseDelta}{\mbox{-0.1794}}  % groups.shuffled.sparse.mean_delta
+\newcommand{\HeadTestShuffledMediumDelta}{\mbox{-0.1675}}  % groups.shuffled.medium.mean_delta
+\newcommand{\HeadTestShuffledDenseDelta}{\mbox{-0.1224}}  % groups.shuffled.dense.mean_delta
+\newcommand{\HeadTestRandomDelta}{\mbox{-0.2706}}  % stats_head_counterfactuals.json overall.random.mean_delta
+\newcommand{\HeadTestRandomCi}{\mbox{[-0.2801, -0.2611]}}  % overall.random bootstrap 95% CI
+\newcommand{\HeadTestRandomPHolm}{$<10^{-300}$}  % overall.random.p_holm
+\newcommand{\HeadTestRandomRb}{\mbox{-0.824}}  % overall.random.rank_biserial
+\newcommand{\HeadTestRandomNPos}{495}  % overall.random.n_pos
+\newcommand{\HeadTestRandomNNeg}{3,405}  % overall.random.n_neg
+\newcommand{\HeadTestRandomSparseDelta}{\mbox{-0.3545}}  % groups.random.sparse.mean_delta
+\newcommand{\HeadTestRandomMediumDelta}{\mbox{-0.2993}}  % groups.random.medium.mean_delta
+\newcommand{\HeadTestRandomDenseDelta}{\mbox{-0.2243}}  % groups.random.dense.mean_delta
+\newcommand{\HeadTestGlobalHeadColdDelta}{\mbox{-0.3297}}  % stats_head_counterfactuals.json overall.global_head_cold.mean_delta
+\newcommand{\HeadTestGlobalHeadColdCi}{\mbox{[-0.3388, -0.3206]}}  % overall.global_head_cold bootstrap 95% CI
+\newcommand{\HeadTestGlobalHeadColdPHolm}{$<10^{-300}$}  % overall.global_head_cold.p_holm
+\newcommand{\HeadTestGlobalHeadColdRb}{\mbox{-0.937}}  % overall.global_head_cold.rank_biserial
+\newcommand{\HeadTestGlobalHeadColdNPos}{154}  % overall.global_head_cold.n_pos
+\newcommand{\HeadTestGlobalHeadColdNNeg}{3,661}  % overall.global_head_cold.n_neg
+\newcommand{\HeadTestGlobalHeadColdSparseDelta}{\mbox{-0.4200}}  % groups.global_head_cold.sparse.mean_delta
+\newcommand{\HeadTestGlobalHeadColdMediumDelta}{\mbox{-0.3667}}  % groups.global_head_cold.medium.mean_delta
+\newcommand{\HeadTestGlobalHeadColdDenseDelta}{\mbox{-0.2751}}  % groups.global_head_cold.dense.mean_delta
+\newcommand{\BytesUploadBaseline}{2,475}  % Baseline (all-global BPR-MF): uploaded parameters x 4 bytes, KiB
+\newcommand{\BytesUploadPersonalized}{941}  % Personalized (split learning): uploaded parameters x 4 bytes, KiB
+\newcommand{\BytesUploadPfedrec}{463}  % PFedRec: uploaded parameters x 4 bytes, KiB
+\newcommand{\BytesUploadAdaptive}{941}  % Adaptive (dual-level): uploaded parameters x 4 bytes, KiB
+\newcommand{\BytesUploadRatioBaselinePfedrec}{5.3}  % baseline upload / pfedrec upload
+\newcommand{\DsMedianInteractionsSparse}{23}  % median n_interactions of sparse users (cf72e0 per-user CSV)
+\newcommand{\ParamsPerInteractionSparse}{8,593}  % PersonalMLP parameters / median interactions, sparse
+\newcommand{\DsMedianInteractionsMedium}{54}  % median n_interactions of medium users (cf72e0 per-user CSV)
+\newcommand{\ParamsPerInteractionMedium}{3,660}  % PersonalMLP parameters / median interactions, medium
+\newcommand{\DsMedianInteractionsDense}{212}  % median n_interactions of dense users (cf72e0 per-user CSV)
+\newcommand{\ParamsPerInteractionDense}{932}  % PersonalMLP parameters / median interactions, dense
 \newcommand{\ParamsBaselineGlobal}{633,491}  % derived: (U+I)d + U + I + 1
 \newcommand{\ParamsSplitGlobal}{240,891}  % derived: I d + I + 1
 \newcommand{\ParamsPfedrecGlobal}{118,593}  % derived: I d + 1
@@ -262,7 +343,10 @@
 \newcommand{\ColdEvalNdcg}{0.0711}  % 573e19 final_metrics.best (poisoned, cold heads)
 \newcommand{\ColdEvalInLoopNdcg}{0.3478}  % 573e19 in-loop NDCG@10 at the last round (604 users)
 \newcommand{\ColdEvalRatio}{4.9}  % in-loop / cold ratio
+\newcommand{\ColdEvalRatioSameSet}{4.7}  % cf72e0 best NDCG@10 / reeval_random_best.json NDCG@10 (same 6040 users)
 \newcommand{\RunPfedrecColdShort}{573e19}  % run id suffix
+\newcommand{\RunPfedrecColdId}{20260527-085237-573e19}  % run id
+\newcommand{\RunPfedrecColdCommit}{0c3f060}  % _manifest.git_commit
 \newcommand{\CacheMissesPfedrec}{0}  % pfedrec final_metrics.best.d06_cache_misses
 \newcommand{\CacheMissesAdaptive}{0}  % adaptive final_metrics.best.d06_cache_misses
 \newcommand{\InflationBaseline}{5.5}  % in-loop max minus mean of last 10 rounds, NDCG@10 points
@@ -271,6 +355,12 @@
 \newcommand{\InflationAdaptive}{2.1}  % in-loop max minus mean of last 10 rounds, NDCG@10 points
 \newcommand{\StaleAfterBestPct}{83.7}  % percent of users whose last participation in the whole run is after the best round (selected_clients_per_round)
 \newcommand{\StaleInLoopAtBest}{0.3562}  % in-loop NDCG@10 of the 604 clients of the best round (eval_metrics_history)
+\newcommand{\AfterBestUsersPersonalized}{6,037}  % personalized: users whose last participation is after the best round
+\newcommand{\AfterBestPctPersonalized}{100.0}  % personalized: percent of users whose last participation is after the best round
+\newcommand{\BeforeBestUsersPersonalized}{3}  % personalized: users whose last participation is before the best round
+\newcommand{\AfterBestUsersAdaptive}{5,057}  % adaptive: users whose last participation is after the best round
+\newcommand{\AfterBestPctAdaptive}{83.7}  % adaptive: percent of users whose last participation is after the best round
+\newcommand{\BeforeBestUsersAdaptive}{889}  % adaptive: users whose last participation is before the best round
 \newcommand{\StaleBucketZeroN}{604}  % users with staleness_at_best in 0 (clients of the best round) (cf72e0 cached per-user CSV)
 \newcommand{\StaleBucketZeroNdcg}{0.3581}  % mean sampled_ndcg@10 of users with staleness_at_best in 0 (clients of the best round)
 \newcommand{\StaleBucketZeroCi}{\mbox{[0.3303, 0.3864]}}  % percentile bootstrap 95% CI of the bucket mean (10000 resamples, seed 42)
@@ -306,3 +396,18 @@
 \newcommand{\StaleSpreadKOneCi}{\mbox{[-0.0127, +0.0470]}}  % percentile bootstrap 95% CI of (mean 1-5 minus mean >20), independent resampling, 10000 resamples, seed 42
 \newcommand{\StaleCorr}{$-0.009$}  % Pearson r(staleness_at_best, sampled_ndcg@10), all users
 \newcommand{\StaleCorrKOne}{$-0.006$}  % Pearson r(staleness_at_best, sampled_ndcg@10), users with k >= 1
+\newcommand{\DsMedianTrainInteractions}{95}  % median training interactions per user (cf72e0 per-user CSV n_interactions)
+\newcommand{\DsSparseMinInteractions}{19}  % min training interactions in the sparse group
+\newcommand{\DsSparseMaxInteractions}{29}  % max training interactions in the sparse group
+\newcommand{\PtRegisteredCeiling}{0.394}  % posttune/README.md section 8, prediction A5: half of the gap to the published number
+\newcommand{\SoftNumpyPosttune}{2.2.6}  % posttune/stats_wilcoxon.json numpy_version
+\newcommand{\SoftScipyPosttune}{1.16.2}  % posttune/stats_wilcoxon.json scipy_version
+\newcommand{\SoftNumpyHead}{2.4.1}  % stats_head_counterfactuals.json method.software.numpy
+\newcommand{\SoftScipyHead}{1.18.1}  % stats_head_counterfactuals.json method.software.scipy
+\newcommand{\FedscPfedrecNdcg}{0.3180}  % gui_2026_fedsc Table 4 p.12, PFedRec-A1 (90% participation), NDCG@10
+\newcommand{\FedscPfedrecHr}{0.5523}  % gui_2026_fedsc Table 4 p.12, PFedRec-A1, HR@10
+\newcommand{\FedscParticipation}{90}  % gui_2026_fedsc Table 4: PFedRec-A1 = 90% of users per round
+\newcommand{\GpfedrecRerunPfedrecHr}{73.03}  % zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, HR@10 (%)
+\newcommand{\GpfedrecRerunPfedrecNdcg}{44.49}  % zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, NDCG@10 (%)
+\newcommand{\GpfedrecHr}{72.17}  % zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, HR@10 (%)
+\newcommand{\GpfedrecNdcg}{43.61}  % zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, NDCG@10 (%)

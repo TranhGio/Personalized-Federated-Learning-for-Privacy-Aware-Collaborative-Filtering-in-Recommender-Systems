@@ -1,6 +1,6 @@
 % Chapter 3 -- Methodology: problem formulation, the placement taxonomy, the four methods,
 % the offline re-scoring procedures, the post-tuning experiment, and the threat model.
-% Status: basic draft; formulas follow the module code. Pending: attack protocol details.
+% Status (2026-11-29): revised after the advisor's comments; formulas follow the module code.
 \chapter{Methodology}
 \label{ch:method}
 
@@ -32,7 +32,7 @@ Figure~\ref{fig:placement} shows the four placements compared in this thesis.
 \begin{figure}[htbp]
   \centering
   \input{figures/fig_placement}
-  \caption{The four placements of the personal part. Blue boxes are aggregated by the server;
+  \caption{The four placements of the private part. Blue boxes are aggregated by the server;
   dashed red boxes stay on the device. The adaptive method also uploads the user vector
   $\pu$ as its contribution to the global prototype (red arrow), which Section~\ref{sec:method-threat}
   treats as a leakage channel.}
@@ -90,7 +90,8 @@ regularises the global part only, $\frac{\mu}{2}\|\vect{w} - \vect{w}_{\text{ser
 that the private part is free to diverge. The upload is \ParamsSplitGlobal{} parameters. This
 is the placement of FCF and FedMF \cite{ammaduddin2019fcf,chai2021fedmf}, and the
 ``knob-for-knob'' partner of the baseline: the two cited runs share the loss, the dimension
-$d=\DimMf$, the optimiser and the learning rate, and differ only in whether $\pu$ is averaged.
+$d=\DimMf$, the optimiser and the learning rate, and differ in whether $\pu$ is averaged, with
+the caveats of Section~\ref{sec:res-main}.
 
 \subsection{PFedRec: private scoring head on a shared item table}
 \label{sec:method-pfedrec}
@@ -105,7 +106,10 @@ with a BCE loss on the observed items (positives) and four sampled negatives per
 local epoch alternates, per mini-batch, a step on the head with learning rate $\eta_w$ and a
 step on the item rows with learning rate $\eta_w \cdot |\mathcal{I}| \cdot \eta$; the large item
 learning rate compensates for the sparsity of the item gradients. The server averages the item
-tables uniformly over the participating clients, as in the reference implementation. The upload
+tables and the head bias $b$ uniformly over the participating clients; the reference
+implementation averages the bias too but loads only the item table into the next round's
+clients, so its bias stays per user (deviation K6 in Table~\ref{tab:posttune-deviations}; a
+per-user constant does not change that user's ranking at scoring time). The upload
 is \ParamsPfedrecGlobal{} parameters, the smallest of the four.
 
 Two evaluation details matter under $C<1$. First, a client that has not participated for many
@@ -148,7 +152,7 @@ element-wise product of the blended user vector and the item vector,
 \end{equation}
 where $\hat{s}^{\text{CF}}_{ui} = b + b_u + b_i + \tilde{\vect{p}}_u^\top\qi$ and the fusion
 $(\vect{v}_u, c_u)$ is a private linear layer. With hidden sizes \MlpHidden{} the PersonalMLP
-has \ParamsPersonalMlp{} private parameters, against a median of \DsMedianRatings{}
+has \ParamsPersonalMlp{} private parameters, against a median of \DsMedianTrainInteractions{}
 interactions per user. Training uses the BPR loss, FedProx on the global part, and a contrastive
 term between $\pu$ and $\tilde{\vect{p}}_u$ with weight \ContrastiveLambda; the optional
 per-user learnable $\alpha_u$ and item perturbation were disabled in the cited run.
@@ -164,9 +168,9 @@ split learning in the threat model.
 To compare scoring conditions on the same trained model, an offline re-scoring tool reproduces
 the final federated evaluation: it loads the best-round global parameters of a run, the cached
 private parameters of every client, and the same candidate list per user, and recomputes the
-metrics. A \emph{replay trust gate} requires that this reproduction match the run's recorded
+metrics. A \emph{reproduction check} requires that this reproduction match the run's recorded
 per-user and aggregate metrics exactly before any variant is scored; on the cited PFedRec run the
-match is bit-exact (Section~\ref{sec:setup-validity}).
+match is within the tool's tolerance of $10^{-6}$ (Section~\ref{sec:setup-validity}).
 
 On the PFedRec model the tool then answers the placement question with counterfactual heads,
 holding $\Qtab$, $b$ and the candidate lists fixed and replacing $\wu$ at scoring time by:
@@ -220,11 +224,12 @@ lists the known deviations from the reference implementation.
     K3 & Validation item selects the round & None; best round selected on the test item & Inflates our numbers (declared limitation) \\
     K4 & Test item excluded from the negatives & Both pools run & Separates the leak from post-tuning \\
     K5 & $C=1$ & $C=\ParticipationC$, unchanged & The residual gap is left as ``not separated'' \\
+    K6 & Head bias per user (averaged, never loaded) & Head bias global & Different offset during training; no effect on a user's ranking \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\section{Threat Model and Privacy Measurements}
+\section{Threat Model and Communication Count}
 \label{sec:method-threat}
 
 \paragraph{Adversary.} The server is \emph{honest-but-curious}: it follows the protocol, stores
@@ -235,24 +240,23 @@ client's upload individually.
 \paragraph{Leakage channels per placement.}
 \begin{itemize}[leftmargin=2em]
   \item \emph{All-global:} the full user vector and bias of the participating user, and the
-        update pattern of the item table (non-zero rows = interacted items plus sampled
-        negatives).
-  \item \emph{Private user vector:} the item-table update pattern only.
-  \item \emph{Private head:} the item-table update pattern only; the head never leaves the device.
-  \item \emph{Blend with population knowledge:} the item-table update pattern \emph{and} the
+        update of the item table (its non-zero rows are the interacted items plus the sampled
+        negatives, and their values depend on the user).
+  \item \emph{Private user vector:} the item-table update only.
+  \item \emph{Private head:} the item-table update only; the head never leaves the device.
+  \item \emph{Blend with population knowledge:} the item-table update \emph{and} the
         user vector $\pu$, uploaded as the prototype contribution.
 \end{itemize}
-The update pattern is common to all placements and is mitigated by secure aggregation
+The item-table update is common to all placements and is mitigated by secure aggregation
 \cite{bonawitz2017secagg}, which reveals only the sum over the sampled clients. The upload of
 $\pu$ is specific to the adaptive placement and is not mitigated by secure aggregation of the
 item table.
 
-\paragraph{Measurements.} Two quantities are reported in Section~\ref{sec:res-privacy}.
-(i) The communication volume per participating client per round, counted in parameters from
-the architectures (Table~\ref{tab:params-comm}) and \pending{measured in bytes from the actual
-Flower messages}. (ii) A \emph{preference-reconstruction attack}: for every user of the adaptive
-run, the server ranks all $|\mathcal{I}|$ items by $\pu^\top \qi$ with the received $\pu$ and
-its own item table, takes the top 10, and counts how many of them the user actually interacted
-with; the score is compared with a random ranking and with a popularity ranking.
-\pending{attack protocol to be pre-registered and run; report hit counts and the two baselines
-overall and by group, and the effect of secure aggregation as the mitigation}.
+\paragraph{Measurements.} Section~\ref{sec:res-privacy} reports the communication volume per
+participating client per round, counted in parameters from the architectures and converted to
+bytes at four bytes per float32 parameter (Table~\ref{tab:params-comm}); the sizes were not
+measured on the wire. No empirical attack is run. What the server can do with an uploaded user
+vector is already known: with $\pu$ and its own item table it can rank every item by
+$\pu^\top\qi$ and read the user's taste directly \cite{singhal2021fedrecon}, and the thesis
+treats that channel as a property of the placement rather than as something to demonstrate
+again.

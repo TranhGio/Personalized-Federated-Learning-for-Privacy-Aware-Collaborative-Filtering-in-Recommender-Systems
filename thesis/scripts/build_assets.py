@@ -21,6 +21,7 @@ Python 3.9 compatible (typing module, no ``X | Y``).
 from __future__ import annotations
 
 import csv
+import re
 import json
 import math
 import os
@@ -300,7 +301,7 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
         rd = runs[key]
         cal = "yes" if key == "pfedrec" else "no"
         hours = rd.wall_hours
-        rows.append((rd.spec.label, rd.spec.short_id, rd.git_commit, str(rd.best_round), cal,
+        rows.append((rd.spec.label, str(rd.best_round), cal,
                      rd.validity["status"], f"{hours:.0f}" if hours else "--"))
         num.add(f"Run{macro_name(key)}Id", rd.spec.run_id, "run id")
         num.add(f"Run{macro_name(key)}Short", rd.spec.short_id, "run id suffix")
@@ -309,12 +310,14 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
         if hours:
             num.add(f"Run{macro_name(key)}Hours", f"{hours:.0f}", "wall-clock hours from run-id timestamp to results timestamp")
     hours = nocal.wall_hours
-    rows.append((nocal.spec.label, nocal.spec.short_id, nocal.git_commit, str(nocal.best_round), "no",
+    rows.append((nocal.spec.label, str(nocal.best_round), "no",
                  nocal.validity["status"], f"{hours:.0f}" if hours else "--"))
     num.add("RunPfedrecNocalShort", nocal.spec.short_id, "run id suffix")
+    num.add("RunPfedrecNocalId", nocal.spec.run_id, "run id")
+    num.add("RunPfedrecNocalCommit", nocal.git_commit, "_manifest.git_commit")
     num.add("RunPfedrecNocalBestRound", str(nocal.best_round), "final_metrics.best_round")
-    body = [r"\begin{tabular}{llllllr}", r"\toprule",
-            r"Method & Run & Commit & Best round & Calibration & Validity & Hours$^{\dagger}$ \\",
+    body = [r"\begin{tabular}{llllr}", r"\toprule",
+            r"Method & Best round & Calibration & Validity & Hours$^{\dagger}$ \\",
             r"\midrule"]
     for r in rows:
         body.append(" & ".join(r) + r" \\")
@@ -401,18 +404,18 @@ def table_main_groups(runs: Dict[str, RunData]) -> None:
 
 def table_last_round(runs: Dict[str, RunData]) -> None:
     """In-loop last-round metrics (604 sampled clients) next to the best-round full-population metrics."""
-    body = [r"\begin{tabular}{lrrrrr}", r"\toprule",
-            r"Method & Best round & Best, 6040 users & In-loop at best (604) & In-loop at 100 (604) & Full pop.\ at 100 \\",
+    body = [r"\begin{tabular}{lrrrr}", r"\toprule",
+            r"Method & Best round & Best, 6040 users & In-loop at best (604) & In-loop at 100 (604) \\",
             r"\midrule"]
     for key in ("baseline", "personalized", "pfedrec", "adaptive"):
         rd = runs[key]
         inloop_best = rd.history[rd.best_round]["sampled_ndcg@10"]
         inloop_last = rd.history[max(rd.history)]["sampled_ndcg@10"]
         body.append(f"{rd.spec.label} & {rd.best_round} & {f4(metric(rd.best, 'ndcg@10'))} & "
-                    f"{f4(inloop_best)} & {f4(inloop_last)} & \\pending{{re-score}} \\\\")
+                    f"{f4(inloop_best)} & {f4(inloop_last)} \\\\")
     body += [r"\bottomrule", r"\end{tabular}"]
     write_table("tab_last_round.tex", "\n".join(body),
-                "eval_metrics_history (in-loop, sampled clients) vs final_metrics.best; full-pop round-100 column pending")
+                "eval_metrics_history (in-loop, sampled clients) vs final_metrics.best")
 
 
 def table_pfedrec_rows(runs: Dict[str, RunData], nocal: RunData, qu: dict, num: Numbers) -> None:
@@ -432,7 +435,7 @@ def table_pfedrec_rows(runs: Dict[str, RunData], nocal: RunData, qu: dict, num: 
                     f" & {f4(metric(m, 'hr@10'))} & {f4(metric(m, 'mrr'))} \\\\")
     body.append(r"\midrule")
     b = nocal.best
-    body.append(f"PFedRec without final calibration (run {nocal.spec.short_id}, best round {nocal.best_round}) & "
+    body.append(f"PFedRec without final calibration (best round {nocal.best_round}) & "
                 f"{f4(metric(b, 'ndcg@10'))} & " + " & ".join(f4(metric(b, 'ndcg@10', g)) for g in GROUPS) +
                 f" & {f4(metric(b, 'hr@10'))} & -- \\\\")
     body += [r"\bottomrule", r"\end{tabular}"]
@@ -542,6 +545,9 @@ def table_posttune_contrasts(stats: dict, per_user: List[Dict[str, str]], num: N
     for r in per_user:
         by_cell[(r["pid"], r["epochs"], r["pool"])] = float(r["sampled_ndcg@10"])
         group_of[r["pid"]] = r["user_group"]
+    drawn = {r["pid"] for r in per_user if str(r["epochs"]) == "1" and r["pool"] == "clean"
+             and str(r.get("test_row_touched", "")).strip().lower() in ("1", "true", "1.0")}
+    num.add("PtTestRowDrawnEOne", f"{len(drawn):,}", "posttune per-user CSV: users whose test row was drawn in the clean pool at E=1 (test_row_touched)")
     body = [r"\begin{tabular}{llrrrr}", r"\toprule",
             r"Contrast & Group & $\Delta$NDCG@10 (official $-$ clean) & 95\% CI & $p$ one-sided & $n_{\neq 0}$ \\",
             r"\midrule"]
@@ -628,6 +634,11 @@ def table_head_counterfactuals(num: Numbers) -> None:
             num.add("HeadAlphaMean", f"{a['mean']:.3f}", "reeval_alpha_policy_hc_best.json alpha_summary.mean")
             num.add("HeadAlphaMin", f"{a['min']:.3f}", "alpha_summary.min")
             num.add("HeadAlphaMax", f"{a['max']:.3f}", "alpha_summary.max")
+            arows = list(csv.DictReader((CF72E0 / "reeval_alpha_policy_hc_best_per_user.csv").open()))
+            for g in GROUPS:
+                av = [float(r["alpha_used"]) for r in arows if r["user_group"] == g]
+                num.add(f"HeadAlphaMean{GROUP_LABEL[g]}", f"{statistics.mean(av):.3f}", f"alpha_used mean, {g} (reeval_alpha_policy_hc_best_per_user.csv)")
+                num.add(f"HeadAlphaMedian{GROUP_LABEL[g]}", f"{statistics.median(av):.3f}", f"alpha_used median, {g}")
     body += [r"\bottomrule", r"\end{tabular}"]
     write_table("tab_head_counterfactuals.tex", "\n".join(body),
                 "reeval_<variant>_best.json of run cf72e0; same globals, same 100 candidates per user")
@@ -643,6 +654,39 @@ def table_head_counterfactuals(num: Numbers) -> None:
     num.add("HeadAlphaStarRecorded", f"{float(grid['alpha_star_global']):.2f}", "reeval_alpha_grid_best.json alpha_star_global")
     num.add("HeadAlphaGridStep", f"{sorted(float(k) for k in grid['metrics_by_alpha'])[1]:.2f}", "grid step")
     num.add("HeadAlphaGridSize", str(len(grid["metrics_by_alpha"])), "number of alpha values on the grid")
+
+
+def table_head_tests(num: Numbers) -> None:
+    """Paired per-user tests of every counterfactual head against the own calibrated head."""
+    stats = load_json(CF72E0 / "stats_head_counterfactuals.json")
+    labels = [("alpha_policy_hc", "Blend with population head, hierarchical-conditional $\\alpha_u$"),
+              ("global_head", "Population-mean head"), ("global_head_weighted", "Population head, weighted"),
+              ("shuffled", "Another user's head"), ("random", "Freshly initialised head per user"),
+              ("global_head_cold", "One shared freshly initialised head")]
+
+    def ptxt(p: float) -> str:
+        return r"$<10^{-300}$" if p == 0.0 else pfmt(p)
+
+    body = [r"\begin{tabular}{lrcrrr}", r"\toprule",
+            r"Head used at scoring time & $\Delta$NDCG@10 & 95\% CI & $p$ (Holm) & $n_+/n_-/n_0$ & $r_{rb}$ \\",
+            r"\midrule"]
+    for key, lab in labels:
+        o = stats["overall"][key]
+        mk = macro_name(key)
+        body.append(f"{lab} & {signed(o['mean_delta'])} & {ci(o['ci_lo'], o['ci_hi'])} & {ptxt(o['p_holm'])} & "
+                    f"{o['n_pos']:,}/{o['n_neg']:,}/{o['n_zero']:,} & {signed(o['rank_biserial'], 3)} \\\\")
+        num.add(f"HeadTest{mk}Delta", signed(o["mean_delta"]), f"stats_head_counterfactuals.json overall.{key}.mean_delta")
+        num.add(f"HeadTest{mk}Ci", ci(o["ci_lo"], o["ci_hi"]), f"overall.{key} bootstrap 95% CI")
+        num.add(f"HeadTest{mk}PHolm", ptxt(o["p_holm"]), f"overall.{key}.p_holm")
+        num.add(f"HeadTest{mk}Rb", signed(o["rank_biserial"], 3), f"overall.{key}.rank_biserial")
+        num.add(f"HeadTest{mk}NPos", f"{o['n_pos']:,}", f"overall.{key}.n_pos")
+        num.add(f"HeadTest{mk}NNeg", f"{o['n_neg']:,}", f"overall.{key}.n_neg")
+        for g in GROUPS:
+            gb = stats["groups"][key][g]
+            num.add(f"HeadTest{mk}{GROUP_LABEL[g]}Delta", signed(gb["mean_delta"]), f"groups.{key}.{g}.mean_delta")
+    body += [r"\bottomrule", r"\end{tabular}"]
+    write_table("tab_head_tests.tex", "\n".join(body),
+                "stats_head_counterfactuals.json: paired per-user tests vs the own calibrated head (Wilcoxon, Pratt, Holm over 6 rows)")
 
 
 def table_params_comm(runs: Dict[str, RunData], num: Numbers) -> None:
@@ -669,14 +713,24 @@ def table_params_comm(runs: Dict[str, RunData], num: Numbers) -> None:
         ("PFedRec", pf_global, pf_local, pf_global),
         ("Adaptive (dual-level)", split_global, ad_local, split_global + d_mf),
     ]
-    body = [r"\begin{tabular}{lrrr}", r"\toprule",
-            r"Method & Global parameters (aggregated) & Local parameters per client & Uploaded per participating client per round$^{\dagger}$ \\",
+    body = [r"\begin{tabular}{lrrrr}", r"\toprule",
+            r"Method & Global (aggregated) & Local per client & Uploaded per participation$^{\dagger}$ & Upload (KiB) \\",
             r"\midrule"]
     for lab, g, l, up in rows:
-        body.append(f"{lab} & {g:,} & {l:,} & {up:,} \\\\")
+        body.append(f"{lab} & {g:,} & {l:,} & {up:,} & {4 * up / 1024:,.0f} \\\\")
     body += [r"\bottomrule", r"\end{tabular}"]
     write_table("tab_params_comm.tex", "\n".join(body),
-                "derived from federated_config dims (users 6040, items 3706); measured byte counts are pending")
+                "derived from federated_config dims (users 6040, items 3706); bytes = parameters x 4 (float32), not measured on the wire")
+    for lab, g, l, up in rows:
+        mk = {"Baseline": "Baseline", "Personalized": "Personalized", "PFedRec": "Pfedrec", "Adaptive": "Adaptive"}[lab.split()[0]]
+        num.add(f"BytesUpload{mk}", f"{4 * up / 1024:,.0f}", f"{lab}: uploaded parameters x 4 bytes, KiB")
+    num.add("BytesUploadRatioBaselinePfedrec", f"{base_global / pf_global:.1f}", "baseline upload / pfedrec upload")
+    # PersonalMLP parameters per training interaction of the median user of each group (cf72e0 per-user CSV)
+    rows_csv = list(csv.DictReader((CF72E0 / "reeval_cached_best_per_user.csv").open()))
+    for g in GROUPS:
+        med = statistics.median(int(r["n_interactions"]) for r in rows_csv if r["user_group"] == g)
+        num.add(f"DsMedianInteractions{GROUP_LABEL[g]}", f"{med:.0f}", f"median n_interactions of {g} users (cf72e0 per-user CSV)")
+        num.add(f"ParamsPerInteraction{GROUP_LABEL[g]}", f"{mlp / med:,.0f}", f"PersonalMLP parameters / median interactions, {g}")
     num.add("ParamsBaselineGlobal", f"{base_global:,}", "derived: (U+I)d + U + I + 1")
     num.add("ParamsSplitGlobal", f"{split_global:,}", "derived: I d + I + 1")
     num.add("ParamsPfedrecGlobal", f"{pf_global:,}", "derived: I d + 1")
@@ -730,6 +784,7 @@ def table_asymmetries(runs: Dict[str, RunData]) -> None:
             f"Best round (selected on the test item) & {runs['baseline'].best_round} & {runs['personalized'].best_round} & "
             f"{runs['pfedrec'].best_round} & {runs['adaptive'].best_round} \\\\",
             r"Extra upload beyond the global part & none & none & none & $p_u$ (prototype) \\",
+            r"Private state restored at the best round & n/a (all global) & no & no (re-aligned by calibration) & yes (cache snapshot) \\",
             r"\bottomrule", r"\end{tabular}"]
     write_table("tab_asymmetries.tex", "\n".join(body), "configuration asymmetries between the four cited runs")
 
@@ -743,7 +798,7 @@ A1 & Clean negatives, $E=1$: NDCG@10 below the reference; $E=3$ below $E=1$ & \N
 A2 & Official-code negatives, $E=1$: $\Delta \geq +0.010$, one-sided $p<0.05$; $E=3 \geq E=1$ & $\Delta$ \PtDeltaEOneLeaky{} \PtCiEOneLeaky{}; $E=3$: \NdcgEThreeLeaky{} & Correct \\
 A3 & Official $-$ clean $\geq +0.010$ at both $E$ & \PtContrastEOne{} and \PtContrastEThree{} & Correct \\
 A4 & Dense users have the largest $|\Delta|$ in all four cells & holds in 4/4 cells (Table~\ref{tab:posttune-groups}) & Correct \\
-A5 & No cell reaches 0.394 (half of the gap to the published 0.4436) & $E=3$, official-code negatives: \NdcgEThreeLeaky{} & Refuted \\
+A5 & No condition reaches \PtRegisteredCeiling{} (half of the gap to the published \PublishedPfedrecNdcg) & $E=3$, official-code negatives: \NdcgEThreeLeaky{} & Refuted \\
 \bottomrule
 \end{tabular}"""
     write_table("tab_predictions.tex", body, "posttune/README.md section 8 predictions vs RESULT.md section 4 (numbers via macros)")
@@ -775,7 +830,12 @@ def staleness_numbers(runs: Dict[str, RunData], cached: List[Dict[str, str]], nu
     hist = {int(k): v for k, v in cold["eval_metrics_history"].items()}
     num.add("ColdEvalInLoopNdcg", f4(hist[max(hist)]["sampled_ndcg@10"]), "573e19 in-loop NDCG@10 at the last round (604 users)")
     num.add("ColdEvalRatio", f"{hist[max(hist)]['sampled_ndcg@10'] / fm['best']['sampled_ndcg@10']:.1f}", "in-loop / cold ratio")
+    rnd = load_json(CF72E0 / "reeval_random_best.json")["metrics"]
+    num.add("ColdEvalRatioSameSet", f"{metric(runs['pfedrec'].best, 'ndcg@10') / metric(rnd, 'ndcg@10'):.1f}",
+            "cf72e0 best NDCG@10 / reeval_random_best.json NDCG@10 (same 6040 users)")
     num.add("RunPfedrecColdShort", PFEDREC_COLD.short_id, "run id suffix")
+    num.add("RunPfedrecColdId", PFEDREC_COLD.run_id, "run id")
+    num.add("RunPfedrecColdCommit", str(cold["_manifest"].get("git_commit", "--"))[:7], "_manifest.git_commit")
     # cache-miss counter of the valid runs
     for key in ("pfedrec", "adaptive"):
         b = runs[key].best
@@ -811,6 +871,19 @@ def staleness_numbers(runs: Dict[str, RunData], cached: List[Dict[str, str]], nu
             "percent of users whose last participation in the whole run is after the best round (selected_clients_per_round)")
     num.add("StaleInLoopAtBest", f4(runs["pfedrec"].history[best_round]["sampled_ndcg@10"]),
             "in-loop NDCG@10 of the 604 clients of the best round (eval_metrics_history)")
+    for key in ("personalized", "adaptive"):
+        sel_k = runs[key].results["selected_clients_per_round"]
+        best_k = runs[key].best_round
+        last_k: Dict[int, int] = {}
+        for rnd, ids in enumerate(sel_k, start=1):
+            for pid in ids:
+                last_k[int(pid)] = rnd
+        n_after = sum(1 for r in last_k.values() if r > best_k)
+        n_before = sum(1 for r in last_k.values() if r < best_k)
+        mk = macro_name(key)
+        num.add(f"AfterBestUsers{mk}", f"{n_after:,}", f"{key}: users whose last participation is after the best round")
+        num.add(f"AfterBestPct{mk}", f"{100.0 * n_after / 6040:.1f}", f"{key}: percent of users whose last participation is after the best round")
+        num.add(f"BeforeBestUsers{mk}", f"{n_before:,}", f"{key}: users whose last participation is before the best round")
 
     def boot_ci(vals: List[float]) -> Tuple[float, float]:
         arr = np.asarray(vals)
@@ -927,7 +1000,7 @@ def figures(runs: Dict[str, RunData], stale: List[int], per_user: List[Dict[str,
     ax.barh([lab for _, lab in variants][::-1], vals[::-1], color="#1f77b4")
     for y, v in enumerate(vals[::-1]):
         ax.text(v + 0.004, y, f"{v:.3f}", va="center", fontsize=8)
-    ax.set_xlabel("NDCG@10 (run cf72e0, same item table and candidates)")
+    ax.set_xlabel("NDCG@10 (cited PFedRec run, same item table and candidates)")
     ax.set_xlim(0, 0.42)
     fig.tight_layout()
     fig.savefig(FIGURES / "fig_head_counterfactuals.pdf", metadata=PDF_META)
@@ -990,8 +1063,21 @@ def main() -> None:
     num.add("PublishedCentralMfNdcg", "0.4137", "PFedRec paper Table 2, centralized MF on ML-1M")
     pfr = runs["pfedrec"].results["_manifest"].get("pfr08_verification", {})
     if pfr:
-        num.add("OfficialCodeNdcg", f4(pfr["ref_ndcg"]), "_manifest.pfr08_verification.ref_ndcg (official code, same machine, config unconfirmed)")
+        num.add("OfficialCodeNdcg", f4(pfr["ref_ndcg"]), "_manifest.pfr08_verification.ref_ndcg = last line of results/official_pfedrec/sh_result_ml-1m.txt (official code, defaults)")
         num.add("OfficialCodeHr", f4(pfr["ref_hr"]), "_manifest.pfr08_verification.ref_hr")
+        # the two result lines of the released code, copied verbatim from the training machine
+        lines = [l for l in (RES.parent / "official_pfedrec" / "sh_result_ml-1m.txt").read_text().splitlines() if l.strip()]
+        parsed = [dict(re.findall(r"([a-z_]+): ([0-9.a-z]+)", l)) for l in lines]
+        assert abs(float(parsed[-1]["ndcg"]) - pfr["ref_ndcg"]) < 1e-9, "last sh_result line must be the cited reference"
+        assert all(p["clients_sample_ratio"] == "1.0" and p["num_round"] == "100" for p in parsed)
+        num.add("OfficialCodeLines", str(len(parsed)), "number of runs recorded in sh_result_ml-1m.txt")
+        num.add("OfficialCodeRunOneHr", f4(float(parsed[0]["hr"])), "sh_result_ml-1m.txt line 1 hr")
+        num.add("OfficialCodeRunOneNdcg", f4(float(parsed[0]["ndcg"])), "sh_result_ml-1m.txt line 1 ndcg")
+        num.add("OfficialCodeRunOneBestRound", parsed[0]["best_round"], "sh_result_ml-1m.txt line 1 best_round (0-based)")
+        num.add("OfficialCodeBestRound", parsed[-1]["best_round"], "sh_result_ml-1m.txt last line best_round (0-based)")
+        num.add("OfficialCodeRunDeltaNdcg", f4(abs(float(parsed[0]["ndcg"]) - float(parsed[-1]["ndcg"]))), "|ndcg line 1 - ndcg last line|")
+        num.add("GapOfficialToLeakyEOne", f4(pfr["ref_ndcg"] - metric(qu["metrics_by_cell"]["a0.00_E1_leaky"], "ndcg@10")),
+                "official-code run NDCG@10 minus the E1 official-code post-tuning row")
     leaky_e1 = metric(qu["metrics_by_cell"]["a0.00_E1_leaky"], "ndcg@10")
     num.add("GapLeakyEOneToPublished", f4(0.4436 - leaky_e1), "published 0.4436 minus E1 official-code cell")
     num.add("GapSharedToPublished", f4(0.4436 - metric(qu["baseline_metrics"], "ndcg@10")), "published 0.4436 minus thesis number")
@@ -1012,11 +1098,33 @@ def main() -> None:
     table_posttune_contrasts(stats, per_user, num)
     table_posttune_cells(qu)
     table_head_counterfactuals(num)
+    table_head_tests(num)
     table_params_comm(runs, num)
     table_hyperparams(runs)
     table_asymmetries(runs)
     table_predictions(num)
     stale = staleness_numbers(runs, cached, num)
+    # dataset and statistics-software macros used in the prose
+    rows_all = list(csv.DictReader((CF72E0 / "reeval_cached_best_per_user.csv").open()))
+    n_int = [int(r["n_interactions"]) for r in rows_all]
+    num.add("DsMedianTrainInteractions", f"{statistics.median(n_int):.0f}", "median training interactions per user (cf72e0 per-user CSV n_interactions)")
+    sparse_int = [int(r["n_interactions"]) for r in rows_all if r["user_group"] == "sparse"]
+    num.add("DsSparseMinInteractions", str(min(sparse_int)), "min training interactions in the sparse group")
+    num.add("DsSparseMaxInteractions", str(max(sparse_int)), "max training interactions in the sparse group")
+    num.add("PtRegisteredCeiling", "0.394", "posttune/README.md section 8, prediction A5: half of the gap to the published number")
+    num.add("SoftNumpyPosttune", str(stats.get("numpy_version", "--")), "posttune/stats_wilcoxon.json numpy_version")
+    num.add("SoftScipyPosttune", str(stats.get("scipy_version", "--")), "posttune/stats_wilcoxon.json scipy_version")
+    hc = load_json(CF72E0 / "stats_head_counterfactuals.json")["method"]["software"]
+    num.add("SoftNumpyHead", str(hc.get("numpy", "--")), "stats_head_counterfactuals.json method.software.numpy")
+    num.add("SoftScipyHead", str(hc.get("scipy", "--")), "stats_head_counterfactuals.json method.software.scipy")
+    # literature values quoted in the prose (source: Papers/digested/, page in the comment)
+    num.add("FedscPfedrecNdcg", "0.3180", "gui_2026_fedsc Table 4 p.12, PFedRec-A1 (90% participation), NDCG@10")
+    num.add("FedscPfedrecHr", "0.5523", "gui_2026_fedsc Table 4 p.12, PFedRec-A1, HR@10")
+    num.add("FedscParticipation", "90", "gui_2026_fedsc Table 4: PFedRec-A1 = 90% of users per round")
+    num.add("GpfedrecRerunPfedrecHr", "73.03", "zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, HR@10 (%)")
+    num.add("GpfedrecRerunPfedrecNdcg", "44.49", "zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, NDCG@10 (%)")
+    num.add("GpfedrecHr", "72.17", "zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, HR@10 (%)")
+    num.add("GpfedrecNdcg", "43.61", "zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, NDCG@10 (%)")
     print("figures:")
     figures(runs, stale, per_user, cached)
     num.write(TABLES / "numbers.tex")

@@ -1,6 +1,6 @@
 # Paper Knowledge Base — Index
 
-> **Last updated**: 2026-10-27
+> **Last updated**: 2026-11-29
 >
 > This index is the entry point for the AI agent to find relevant papers.
 > Read this file FIRST when you need to find prior work on a specific topic.
@@ -8,8 +8,8 @@
 ---
 
 ## Quick Stats
-- **Total papers digested**: 20
-- **Topics covered**: 8 (Surveys, FL Core Algorithms, FL Personalization, FedRecSys, MF & BPR, Privacy, Communication Efficiency, Non-IID)
+- **Total papers digested**: 21
+- **Topics covered**: 9 (Surveys, FL Core Algorithms, FL Personalization, FedRecSys, Evaluation Protocol & Leakage, MF & BPR, Privacy, Communication Efficiency, Non-IID)
 
 ---
 
@@ -41,10 +41,17 @@
 - [zhang_2023_pfedrec](zhang_2023_pfedrec.md) — PFedRec: HR@10=73.26, NDCG@10=44.36 on ML-1M (IJCAI 2023)
 - [zhang_2024_gpfedrec](zhang_2024_gpfedrec.md) — GPFedRec: HR@10=72.17, NDCG@10=43.61 on ML-1M (Light variant 72.95/45.48), C=1.0 — does NOT beat its own PFedRec re-run (73.03/44.49) (KDD 2024)
 - [li_2024_fedrap](li_2024_fedrap.md) — FedRAP: claims HR@10=93.24, NDCG@10=71.87 on ML-1M — **not comparable / not a target** (best round selected on test HR in released code; full participation) (ICLR 2024)
+- [gui_2026_fedsc](gui_2026_fedsc.md) — FedSC: train-all/aggregate-γ-subset + score with own locally trained item table; re-evaluates PFedRec/FedRAP/GPFedRec on a fixed-negative protocol (PFedRec ML-1M 55.23/31.80 at 90% participation); γ studied only in [0.7, 1.0] (TOIS 44(3), 2026)
 - [singhal_2021_fedrecon](singhal_2021_fedrecon.md) — FedRecon: ML-1M explicit-rating MF (RMSE 0.907 on unseen users) + Gboard deployment; its LOO+99neg numbers come only from PFedRec's re-run: 63.28/36.59 (NeurIPS 2021)
 - [hu_2025_p2fedrec](hu_2025_p2fedrec.md) — P2FedRec: privacy-preserving via relationship graphs + two-server ASS+HE + edge-LDP (SIGMOD 2025)
 - [zhang_2024_fedca](zhang_2024_fedca.md) — FedCA: HR@10=83.48, NDCG@10=71.18 on ML-1M with PMF backbone (arXiv 2024)
 - [zhang_2022_lightfr](zhang_2022_lightfr.md) — LightFR: binary codes for 8x communication reduction; HR@10=50.14 on ML-1M (TOIS 2022)
+
+### Evaluation Protocol & Leakage
+- [he_2017_ncf](he_2017_ncf.md) — Source of the leave-one-out + 99 sampled negatives protocol
+- [gui_2026_fedsc](gui_2026_fedsc.md) — Claims (code reading, no controlled ablation) that released PFedRec/FedRAP/GPFedRec resample training negatives each round so the model learns all non-interacted items as negatives and the test positive wins by elimination; fixed-negative re-run with a validation item (2nd-to-last) gives PFedRec ML-1M 55.2/31.8 vs published 73.26/44.36; participation γ in [0.7, 1.0] only (TOIS 2026, p.19, p.21)
+- [li_2024_fedrap](li_2024_fedrap.md) — Released code selects best round on test HR; ML-1M 93.24/71.87 not comparable
+- [singhal_2021_fedrecon](singhal_2021_fedrecon.md) — Cold-eval failure class (K_r=0: unseen users with random local state score ~0)
 
 ### Matrix Factorization & BPR
 - [he_2017_ncf](he_2017_ncf.md) — NCF/NeuMF: neural interaction function replacing inner product; HR@10=73.0, NDCG@10=44.7 on ML-1M (WWW 2017)
@@ -99,6 +106,7 @@
 - [deng_2020_apfl](deng_2020_apfl.md) — Direct ancestor of the adaptive module's α-blend and per-user learnable α. Its theory is consistent with the thesis finding α* = 1.0.
 - [jiang_2023_fedthe](jiang_2023_fedthe.md) — **Closest prior art to the capstone α-PFedRec head blend** (Stage-A NO-GO). Its in-distribution evidence (weights ≈0.93–0.98 on local head) predicts the NO-GO.
 - [li_2024_fedrap](li_2024_fedrap.md) — Prior art for the adaptive module's `enable-item-perturbation` flag (q_global + δ_i); opposite regularizer direction.
+- [gui_2026_fedsc](gui_2026_fedsc.md) — **Cite for "stale private state" (Fig. 1 p.3, §4.3 p.12) and for negative-sampling leakage in the PFedRec/FedRAP/GPFedRec code (§5.2 (v), p.21).** Independent PFedRec ML-1M number 55.23/31.80 (Table 4, 90% participation; shared-table inference inferred from Eq. 3, not stated for their PFedRec run). Caveats: no C<0.7, no controlled leak ablation, own-table inference helps +3 NDCG (Table 5) vs thesis clean-negative post-tuning lowering the score.
 - [zhang_2024_gpfedrec](zhang_2024_gpfedrec.md) — "Borrow from similar users" rung of the counterfactual chain; its population-mean ablation mirrors the thesis's −9.4-pt mean-head result.
 
 ### Tier 3 — Supplementary references
@@ -141,6 +149,10 @@
 - li_2024_fedrap → extends → zhang_2023_pfedrec (same local Linear(k,1) head + persistent additive local item table D_i)
 - li_2024_fedrap → prior art for → adaptive `enable-item-perturbation` (q_global + δ_i)
 - zhang_2024_gpfedrec → builds on → zhang_2023_pfedrec, he_2020_lightgcn (1-layer propagation)
+- gui_2026_fedsc → audits (negative-resampling leakage in released code) → zhang_2023_pfedrec, li_2024_fedrap, zhang_2024_gpfedrec
+- gui_2026_fedsc → baseline re-runs → zhang_2023_pfedrec (ML-1M 55.23/31.80 at 90% participation vs published 73.26/44.36), singhal_2021_fedrecon (54.24/30.20)
+- gui_2026_fedsc → same model as → zhang_2023_pfedrec (local Linear head + item table); adds train-all/aggregate-γ and own-table inference
+- gui_2026_fedsc → frames stale local state of unsampled users (does not use FedRecon's or Reddi's staleness argument; FedRecon only cited as a baseline) → singhal_2021_fedrecon, reddi_2021_adaptive_fedopt
 - zhang_2024_gpfedrec → contrasts with → thesis adaptive EMA global prototype (per-client neighbourhood aggregate vs single population prototype)
 - zhang_2024_fedca → extends → pFedGraph (similarity), FedFast (complementarity)
 - zhang_2022_lightfr → extends → FCF (Ammad-Ud-Din 2019), hashing methods
