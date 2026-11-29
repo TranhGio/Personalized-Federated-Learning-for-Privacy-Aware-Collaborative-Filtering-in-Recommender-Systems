@@ -1,7 +1,7 @@
 % Chapter 2 -- Literature Review
 % Status: basic draft built from Papers/digested/*.md. The comparison table of
-% published numbers (Table 2.1) must be checked cell by cell against the digests
-% before submission; cells marked \pending were not verified.
+% published numbers (Table 2.1) were checked against the digests and the PDFs on 2026-11-29;
+% n/s marks values the papers do not state.
 \chapter{Literature Review}
 \label{ch:literature}
 
@@ -84,21 +84,26 @@ from the last local epoch, not with the server's table. The paper reports
 \PublishedPfedrecNdcg{} \ndcg{} and \PublishedPfedrecHr{} \hr{} on ML-1M with full
 participation ($C=1$), 100 rounds, one local epoch and a validation item (the second-latest
 interaction). Its released code excludes every interacted item, including the held-out test
-item, from the training negatives.
+item, from the training negatives (Appendix~\ref{app:official-code}). Gui et al.~\cite{gui2026fedsc}
+re-ran PFedRec, FedRAP and GPFedRec under a protocol with a validation item and training
+negatives drawn once, obtained \FedscPfedrecNdcg{} \ndcg{} and \FedscPfedrecHr{} \hr{} for
+PFedRec on ML-1M at \FedscParticipation\% participation, and attribute the distance to the
+published numbers to a data leak in the released code, whose training negatives are redrawn in
+every round from all non-interacted items.
 
 \paragraph{FedRAP} \cite{li2024fedrap} adds an additive private item table $\vect{D}_u$ to a
 sparse global one, with curriculum regularisers; its released code selects the best round on the
 test metric and its published ML-1M numbers are therefore not used as a target here.
 \paragraph{GPFedRec} \cite{zhang2024gpfedrec} aggregates item tables per client along a
-server-side user-similarity graph; its own PFedRec re-run on ML-1M (\pending{73.03/44.49, verify
-in the digest}) is above its proposed method. \paragraph{CoFedRec} \cite{he2024cofedrec} clusters
-clients by item category and adds supervised contrastive learning; \paragraph{FedCA}
-\cite{zhang2024fedca} combines similarity and complementarity in aggregation; \paragraph{LightFR}
-\cite{zhang2022lightfr} learns binary codes for communication efficiency; \paragraph{P2FedRec}
-\cite{hu2025p2fedrec} adds secret sharing, homomorphic encryption and local differential privacy
-on top of relationship-aware aggregation. \paragraph{FedDAE} \pending{digest of FedDAE (AAAI
-2025) once the PDF is available; add to Table~\ref{tab:lit-numbers} and to the comparison in
-Section~\ref{sec:lit-positioning}}. Surveys of the area
+server-side user-similarity graph; its own PFedRec re-run on ML-1M (\GpfedrecRerunPfedrecHr{} \hr{} and
+\GpfedrecRerunPfedrecNdcg{} \ndcg{}, Table~3 of the paper) is above its proposed method
+(\GpfedrecHr{} and \GpfedrecNdcg).
+
+\paragraph{Other methods} CoFedRec \cite{he2024cofedrec} clusters clients by item category
+and adds supervised contrastive learning; FedCA \cite{zhang2024fedca} combines similarity and
+complementarity in aggregation; LightFR \cite{zhang2022lightfr} learns binary codes for
+communication efficiency; P2FedRec \cite{hu2025p2fedrec} adds secret sharing, homomorphic
+encryption and local differential privacy on top of relationship-aware aggregation. Surveys of the area
 \cite{zhang2025survey,yin2025devicers} organise these methods by which part is personalised
 and by the aggregation rule, which is the organisation adopted in Chapter~\ref{ch:method}.
 
@@ -106,23 +111,25 @@ and by the aggregation rule, which is the organisation adopted in Chapter~\ref{c
   \caption{Published ML-1M numbers of related methods with the protocol details that affect
   comparability. ``Own table'' = the client scores with its own post-tuned item table;
   ``test excluded'' = the held-out test item is removed from the training negatives. Numbers are
-  as reported in the papers or in their re-runs; every cell must be re-checked against
-  \code{Papers/digested/} before submission.}
+  as reported in the papers or in their re-runs; n/s = not stated in the paper; $^{c}$ = read from
+  the released code, not stated in the paper; $^{d}$ = chronological 80/10/10 split with several
+  test items per user, not leave-one-out, so not comparable with the other rows.}
   \label{tab:lit-numbers}
   \centering\small
   \fittable{\begin{tabular}{lrrllll}
     \toprule
     Method & \hr{} & \ndcg{} & $C$ & Own table & Val.\ item & Test excl. \\
     \midrule
-    NCF / NeuMF (centralised) \cite{he2017ncf} & 0.730 & 0.447 & -- & -- & yes & \pending{?} \\
-    FedRecon (PFedRec re-run) \cite{singhal2021fedrecon,zhang2023pfedrec} & 0.633 & 0.366 & 1.0 & no & yes & yes \\
-    PFedRec \cite{zhang2023pfedrec} & \PublishedPfedrecHr & \PublishedPfedrecNdcg & 1.0 & yes & yes & yes \\
-    GPFedRec \cite{zhang2024gpfedrec} & 0.722 & 0.436 & 1.0 & yes & yes & \pending{?} \\
-    CoFedRec \cite{he2024cofedrec} & 0.778 & 0.488 & \pending{?} & \pending{?} & \pending{?} & \pending{?} \\
-    FedRAP \cite{li2024fedrap} & 0.932 & 0.719 & 1.0 & yes & no (best round on test) & yes \\
-    LightFR \cite{zhang2022lightfr} & 0.501 & -- & \pending{?} & no & \pending{?} & \pending{?} \\
+    NCF / NeuMF (centralised) \cite{he2017ncf} & 0.730 & 0.447 & -- & -- & yes (random) & no$^{c}$ \\
+    FedRecon (PFedRec re-run) \cite{singhal2021fedrecon,zhang2023pfedrec} & 0.633 & 0.366 & 1.0$^{c}$ & no & yes & yes$^{c}$ \\
+    PFedRec \cite{zhang2023pfedrec} & \PublishedPfedrecHr & \PublishedPfedrecNdcg & 1.0$^{c}$ & yes & yes & yes$^{c}$ \\
+    GPFedRec \cite{zhang2024gpfedrec} & 0.722 & 0.436 & 1.0 & yes & yes & yes$^{c}$ \\
+    CoFedRec \cite{he2024cofedrec} & 0.778 & 0.488 & n/s & yes & yes & n/s \\
+    FedRAP \cite{li2024fedrap} & 0.932 & 0.719 & 1.0$^{c}$ & yes & no (best round on test)$^{c}$ & yes$^{c}$ \\
+    PFedRec, re-run of \cite{gui2026fedsc} & 0.552 & 0.318 & 0.9 & n/s & yes & n/s (fixed once) \\
+    LightFR$^{d}$ \cite{zhang2022lightfr} & 0.501 & 0.271 & 0.6 & no & yes (10\% split) & n/s \\
     \midrule
-    This thesis, PFedRec (Section~\ref{sec:res-pfedrec}) & \HrPfedrec & \NdcgPfedrec & \ParticipationC & no & no & no (clean) \\
+    This thesis, PFedRec (Section~\ref{sec:res-pfedrec}) & \HrPfedrec & \NdcgPfedrec & \ParticipationC & no & no & yes \\
     \bottomrule
   \end{tabular}}
 \end{table}
@@ -141,9 +148,10 @@ secure aggregation \cite{bonawitz2017secagg}, which hides individual updates beh
 local differential privacy and cryptographic aggregation \cite{hu2025p2fedrec}, and binary codes
 that resist inversion \cite{zhang2022lightfr}. GPFedRec and FedRAP apply Laplace or Gaussian
 noise but do not report the resulting $\varepsilon$ \cite{zhang2024gpfedrec,li2024fedrap}. The
-threat model of Section~\ref{sec:method-threat} and the attack of Section~\ref{sec:res-privacy}
-follow this line: the server is honest-but-curious, and the attack is exactly the
-$\pu^\top\Qtab^\top$ ranking that the adaptive method's upload of $\pu$ makes possible.
+threat model of Section~\ref{sec:method-threat} follows this line: the server is
+honest-but-curious, and the inference that the adaptive method's upload of $\pu$ makes possible
+is exactly this $\pu^\top\Qtab^\top$ ranking, which Section~\ref{sec:res-privacy} states without
+running an attack.
 
 \section{Evaluation Pitfalls in Federated Recommendation}
 \label{sec:lit-pitfalls}
@@ -159,10 +167,18 @@ between methods.
         at a disadvantage that has nothing to do with the placement of personalisation.
   \item \textbf{Validation item.} Selecting the best round on the test item inflates the result;
         PFedRec and FedRAP hold out a second item for validation, many re-implementations do not.
-  \item \textbf{Test item in the negative pool.} Excluding every interacted item, including the
-        held-out test item, from the training negatives is common in released code. With a shared
-        table the leak is diluted across users; with any per-user fine-tuning of the item table it
-        is not (Section~\ref{sec:res-pfedrec}).
+  \item \textbf{Test item in the negative pool.} Released FedRec code builds the set of items
+        excluded from the training negatives from all of a user's interactions, including the
+        held-out test item, and redraws the negatives in every round; the test item is therefore
+        never pushed down during training, while the evaluation negatives can be. Gui et
+        al.~\cite{gui2026fedsc}, after reading the released code of PFedRec, FedRAP and GPFedRec,
+        attribute the distance between their re-runs and the published numbers to this leak,
+        which they describe as the model being trained, over the rounds, on the test negatives;
+        their own protocol draws the training negatives once. The private part of a client is
+        updated only by that client, so the missing test-item negative is not averaged away
+        there, and every placement with a private part is exposed to the leak during training.
+        The runs of this thesis share the exclusion (Section~\ref{sec:setup-protocol}); the leak
+        is isolated and measured for the post-tuning step only (Section~\ref{sec:res-pfedrec}).
 \end{enumerate}
 To these the cross-device setting adds a fifth, specific to stateful clients: the evaluation
 must load each client's trained local state, and a scoring pass that silently uses a cold
@@ -173,11 +189,12 @@ must load each client's trained local state, and a scoring pass that silently us
 \label{sec:lit-positioning}
 
 The methods above each propose a placement and report it under its own protocol. This thesis
-holds the protocol fixed (cross-device, $C=\ParticipationC$, shared candidate lists, clean
-negatives, no validation item declared as such) and varies the placement: all-global, private
-user vector, private head, and blend with population knowledge. It measures the protocol
-effects that the literature leaves implicit (post-tuning with and without the test-item leak;
-staleness at low participation) and reports the privacy cost of each placement in the same
-threat model. The adaptive method of Chapter~\ref{ch:method} is the thesis's own design and is
+holds the protocol fixed (cross-device, $C=\ParticipationC$, shared candidate lists, a shared
+exclusion table that removes the held-out item from the training negatives, declared in
+Section~\ref{sec:setup-protocol}, and no validation item, declared as such) and varies the
+placement: all-global, private user vector, private head, and blend with population knowledge.
+It isolates the post-tuning share of the test-item leak reported by Gui et
+al.~\cite{gui2026fedsc}, describes the staleness of private parts at $C=\ParticipationC$, and
+reports the privacy cost of each placement in the same threat model. The adaptive method of Chapter~\ref{ch:method} is the thesis's own design and is
 reported as a negative result in the sense of the FedTHE observation that blending helps mainly
 under test-time shift.

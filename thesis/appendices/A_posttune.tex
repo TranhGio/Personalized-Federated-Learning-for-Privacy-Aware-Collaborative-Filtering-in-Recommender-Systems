@@ -8,7 +8,8 @@ file \path{posttune/README.md} in the directory of run \RunPfedrecShort{} under
 \path{RESULT.md} in the same directory. Inputs: the restored
 best-round item table (SHA-256 \PtGlobalsSha), the \DsUsers{} calibrated heads, and the
 candidate lists of the run's own evaluation. The run took \PtElapsedSec{} s on a CPU for the
-four cells. Trust checks: the replay of the reference matched the run bit-exactly; no
+four cells. Trust checks: the replay of the reference matched the run within the registered tolerance of
+$10^{-6}$; no
 non-finite value in any $\Qu$; untouched rows bit-identical to $\Qtab$ on a sample of users;
 the test item was drawn at least once for \PtNHitClean{} users in the clean pool and for
 \PtNHitLeaky{} in the official-code pool; and no user's score decreased in the official-code
@@ -56,4 +57,5 @@ following rule: if official $-$ clean at $E=1$ is at least $+0.010$ with one-sid
 then ``part of the gap to the published number comes from the official code excluding the test
 item from the negatives during post-tuning''; otherwise ``the difference in the negative pool is
 negligible and the residual gap is not separated between $C$ and K1--K3''. The first branch
-applied (\PtContrastEOne, CI \PtContrastEOneCi).
+applied (\PtContrastEOne, CI \PtContrastEOneCi); the thesis states it more cautiously, as
+``can contribute to'' (Section~\ref{sec:res-pfedrec}).

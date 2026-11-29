@@ -1,6 +1,6 @@
 % Chapter 5 -- Results
-% Status: sections 5.1, 5.3, 5.4 and 5.7 have audited numbers; 5.2 partial; 5.5 partial;
-% 5.6 pending (privacy measurements). Every number is a macro or an \input table.
+% Status (2026-11-29): all sections revised after the advisor's comments; every number is a
+% macro or an \input table; no placeholder left in this chapter.
 \chapter{Results}
 \label{ch:results}
 
@@ -17,7 +17,8 @@ through the rest of the chapter.
   same leave-one-out and 99-negative protocol but an untuned configuration ($d=\CentralBprDim$,
   \CentralBprEpochs{} epochs, \CentralBprNeg{} negative); the PFedRec paper reports
   \PublishedCentralMfNdcg{} for a tuned centralised MF, so ``federated beats centralised'' is not
-  claimed.}
+  claimed. Differences between methods are differences of means from one seed; no paired test
+  is available between methods.}
   \label{tab:main}
   \centering\small
   \fittable{\input{tables/tab_main}}
@@ -27,14 +28,21 @@ through the rest of the chapter.
   \centering
   \includegraphics[width=0.9\linewidth]{figures/fig_group_bars.pdf}
   \caption{\ndcg{} of the four placements overall and by user group (best round, full
-  population).}
+  population; means from one seed).}
   \label{fig:group-bars}
 \end{figure}
 
 First, keeping the user vector on the device is worth \GainPersonalizedVsBaselinePct\% \ndcg{}
 over averaging it (\NdcgBaseline{} to \NdcgPersonalized) and
 \GainPersonalizedVsBaselineSparsePct\% on sparse users, in the one pair of runs that differ in
-nothing else (same loss, dimension, optimiser, learning rate, strategy and seed). Second, the
+nothing else (same loss, dimension, optimiser, learning rate, strategy and seed). One caveat
+applies even to this pair: both runs exclude the test item from the training negatives
+(Section~\ref{sec:setup-protocol}), and the two placements are exposed to that leak
+differently, since the user vector is averaged across clients in the baseline and kept on the
+device in Personalized, so part of the difference may be due to the leak rather than to the
+placement. The pair is also not perfectly matched: the two runs were trained from different
+code revisions (Appendix~\ref{app:repro}), and only Personalized scores private vectors that
+are ahead of the restored table (Section~\ref{sec:setup-validity}). Second, the
 private head on a shared item table is far ahead of the three BPR-based placements
 (\NdcgPfedrec{} against at most \NdcgPersonalized), and the ordering holds in every group. Third,
 the adaptive blend is below the plain private user vector overall (\NdcgAdaptive{} against
@@ -42,10 +50,10 @@ the adaptive blend is below the plain private user vector overall (\NdcgAdaptive
 baseline (\NdcgAdaptiveSparse{} against \NdcgBaselineSparse). The original hypothesis H1 is
 refuted on this run.
 
-\pending{paired per-user Wilcoxon tests with Holm correction and effect sizes for the six pairs
-of methods, overall and by group; requires per-user scores of the Baseline, Personalized and
-Adaptive runs (Section~\ref{sec:setup-stats}). Until then the differences in
-Table~\ref{tab:main} are point estimates from one seed}.
+Per-user scores exist for the PFedRec run only (Section~\ref{sec:setup-stats}), so the
+differences between the four methods in Table~\ref{tab:main} are comparisons of means from one
+seed, without a paired test; the paired tests of this chapter concern re-scorings of the PFedRec
+run.
 
 \section{Best Round versus Last Round}
 \label{sec:res-last-round}
@@ -53,13 +61,14 @@ Table~\ref{tab:main} are point estimates from one seed}.
 Table~\ref{tab:last-round} places the in-loop metric at the selected best round and at round
 \NRounds{} next to the full-population number. The ordering of the methods is the same at round
 \NRounds{} as at the best round. The Personalized run peaks early (round
-\RunPersonalizedBestRound) and its in-loop metric at round \NRounds{} is below its peak, while
-the other three peak at round 83 and are close to their last-round value.
+\RunPersonalizedBestRound) and the other three at round \RunPfedrecBestRound; from the peak to
+round \NRounds{} the in-loop metric of Personalized, PFedRec and Adaptive changes little, while
+the Baseline's falls well below its peak (Table~\ref{tab:last-round}).
 
 \begin{table}[htbp]
-  \caption{Best-round and last-round \ndcg. In-loop columns are computed on the
-  \ClientsPerRound{} clients sampled in that round; the full-population column at round \NRounds{}
-  requires a re-score from the round-\NRounds{} checkpoint.}
+  \caption{Best-round and last-round \ndcg{} (one seed). In-loop columns are computed on the
+  \ClientsPerRound{} clients sampled in that round; no full-population re-score at round
+  \NRounds{} was made.}
   \label{tab:last-round}
   \centering\scriptsize
   \fittable{\input{tables/tab_last_round}}
@@ -81,7 +90,7 @@ PFedRec run with the item table, the bias and the 100 candidates per user held f
 the head replaced (Section~\ref{sec:method-reeval}).
 
 \begin{table}[htbp]
-  \caption{Counterfactual heads on the PFedRec run \RunPfedrecShort. Every row scores the same
+  \caption{Counterfactual heads on the cited PFedRec run. Every row scores the same
   item table and the same candidates; only the head differs. The blend row uses the
   hierarchical-conditional $\alpha_u$ rule of the adaptive method (mean $\alpha_u=\HeadAlphaMean$,
   range \HeadAlphaMin--\HeadAlphaMax).}
@@ -106,10 +115,27 @@ $\alpha^\star=\HeadAlphaStarGlobal$ (the own head), and the data-driven rule of 
 method, applied to this head, gives \NdcgHeadAlphaPolicyHc{} (\DeltaHeadAlphaPolicyHc), again
 with the largest loss on sparse users (\NdcgHeadAlphaPolicyHcSparse). Hypothesis H3 holds on
 this run. The two ``fresh head'' rows reproduce the cold-evaluation error of
-Section~\ref{sec:setup-validity}: a freshly initialised head per user gives \NdcgHeadRandom{}
-and one shared fresh head \NdcgHeadGlobalHeadCold, which is why a cold evaluation looks like a
-broken model rather than like a crash. \pending{paired Wilcoxon tests of each row against the
-own-head reference; the per-user scores of all rows are committed}.
+Section~\ref{sec:setup-validity}: a freshly initialised head per user, which is what the error produced, gives
+\NdcgHeadRandom{}, and one shared fresh head, a stricter floor, \NdcgHeadGlobalHeadCold; this is
+why a cold evaluation looks like a broken model rather than like a crash. Table~\ref{tab:head-tests} gives the paired tests: every
+row is below the own head, with Holm-adjusted two-sided $p$ at most \HeadTestAlphaPolicyHcPHolm{}
+and a rank-biserial effect from \HeadTestAlphaPolicyHcRb{} for the blend to
+\HeadTestGlobalHeadColdRb{} for the shared fresh head; in every row the loss is largest in the
+sparse group (blend: \HeadTestAlphaPolicyHcSparseDelta{} against
+\HeadTestAlphaPolicyHcDenseDelta{} for dense users).
+
+\begin{table}[htbp]
+  \caption{Paired per-user tests of each counterfactual head against the own calibrated head
+  (\DsUsers{} users): mean difference in \ndcg{} with a bootstrap 95\% CI (10\,000 resamples),
+  two-sided Wilcoxon signed-rank $p$ under Pratt's treatment of ties, Holm-adjusted over the six
+  rows, the counts of users whose score rose, fell or did not change, and the matched-pairs
+  rank-biserial effect size $r_{rb}$. The tests were computed after the results were known and
+  were not pre-registered; $p$ is two-sided under Pratt's rule and $r_{rb}$ is computed over the
+  non-zero differences.}
+  \label{tab:head-tests}
+  \centering\small
+  \fittable{\input{tables/tab_head_tests}}
+\end{table}
 
 \section{PFedRec: the Reproduction Gap and Post-tuning}
 \label{sec:res-pfedrec}
@@ -117,16 +143,17 @@ own-head reference; the per-user scores of all rows are committed}.
 The PFedRec paper reports \PublishedPfedrecNdcg{} \ndcg{} and \PublishedPfedrecHr{} \hr{} on
 ML-1M; the reproduction under the thesis protocol gives \NdcgPfedrec{} and \HrPfedrec. The
 official code run on the same machine and data gives \OfficialCodeNdcg{} and \OfficialCodeHr{}
-(\pending{confirm the participation fraction, rounds and local epochs of that run}), so the gap
-is not a machine or data artefact. Two protocol causes were put forward: the participation
+(launched from the released code with its default arguments, among them $C=1$ and 100 rounds;
+Appendix~\ref{app:official-code} records its rules and the two result lines), so the gap is not
+a machine or data artefact. Two protocol causes were put forward: the participation
 fraction ($C=\ParticipationC$ here, $C=1$ in the paper) and the inference protocol (the official
 code scores with a client-side post-tuned item table). The second cause was measured with the
 registered experiment of Section~\ref{sec:method-posttune}.
 
 \begin{table}[htbp]
-  \caption{The three registered PFedRec rows (posttune README, rule fixed before the run) and
+  \caption{The three registered PFedRec rows (rule fixed before the run, Appendix~\ref{app:posttune}) and
   the run without final calibration. Post-tuning rows use $E=1$, the official default; the
-  $E=3$ cells are in Appendix~\ref{app:posttune}.}
+  $E=3$ conditions are in Appendix~\ref{app:posttune}.}
   \label{tab:pfedrec-rows}
   \centering\small
   \fittable{\input{tables/tab_pfedrec_rows}}
@@ -134,13 +161,15 @@ registered experiment of Section~\ref{sec:method-posttune}.
 
 Table~\ref{tab:pfedrec-rows} gives the registered three-row report. With clean negatives,
 post-tuning \emph{lowers} \ndcg{} from \NdcgPfedrec{} to \NdcgEOneClean; with the official-code
-negatives, which exclude the held-out test item, it \emph{raises} it to \NdcgEOneLeaky. The
-paired statistics are in Table~\ref{tab:posttune-wilcoxon}, the per-group values in
+negatives, which exclude the held-out test item, it \emph{raises} it to \NdcgEOneLeaky.
+``Clean'' refers to the negative pool of the post-tuning step only; the training of the run
+itself, including its calibration epoch, used the official-code pool
+(Section~\ref{sec:setup-protocol}). The paired statistics are in Table~\ref{tab:posttune-wilcoxon}, the per-group values in
 Appendix~\ref{app:posttune}.
 
 \begin{table}[htbp]
-  \caption{Paired Wilcoxon tests of each post-tuning cell against the shared-table reference
-  (\DsUsers{} users). $p$ one-sided tests the registered hypothesis ``cell $>$ reference'' with
+  \caption{Paired Wilcoxon tests of each post-tuning condition against the shared-table reference
+  (\DsUsers{} users). $p$ one-sided tests the registered hypothesis ``condition $>$ reference'' with
   zero differences discarded; $p$ Pratt keeps them. Rows marked W$^-$=0 have no user whose score
   decreased, so their $p$-values follow from the construction (Section~\ref{sec:method-posttune})
   and the evidence is the confidence interval.}
@@ -175,29 +204,43 @@ shows the two per-user distributions.
 \end{figure}
 
 \paragraph{The size of the leak.} The two trajectories of a user differ only in the draws that
-hit the test item, so the contrast official $-$ clean is non-zero for exactly
-\PtContrastEOneNonZero{} users at $E=1$ and \PtContrastEThreeNonZero{} at $E=3$
+hit the test item. At $E=1$ the clean pool drew the test item for \PtTestRowDrawnEOne{} users;
+for \PtContrastEOneNonZero{} of them \ndcg{} changed, the others having \ndcg{} $=0$ under both
+pools, and at $E=3$ the contrast is non-zero for \PtContrastEThreeNonZero{} users
 (Table~\ref{tab:posttune-contrasts}). The overall difference of \PtContrastEOne{} \ndcg{}
-(CI \PtContrastEOneCi) is therefore an average of about \PtContrastEOnePerUser{} \ndcg{} per
-affected user: drawing the test item once as a negative is enough to remove it from the top 10.
+(CI \PtContrastEOneCi) is a mean over all \DsUsers{} users and corresponds to about
+\PtContrastEOnePerUser{} \ndcg{} per affected user, none of whom lost: drawing the test item
+once as a negative is enough to remove it from the top 10.
 The effect is concentrated in dense users (\PtContrastEOneDense{} against
 \PtContrastEOneSparse{} for sparse users), who have more interactions and therefore more draws.
 
 \begin{table}[htbp]
   \caption{Contrast between the official-code and the clean negative pool at the same number of
-  post-tuning epochs; $n_{\neq 0}$ is the number of users whose two trajectories differ.}
+  post-tuning epochs; $n_{\neq 0}$ is the number of users whose \ndcg{} differs between the two
+  pools.}
   \label{tab:posttune-contrasts}
   \centering\small
   \fittable{\input{tables/tab_posttune_contrasts}}
 \end{table}
 
-\paragraph{Consequence for the limitation statement.} The registered rule selected the
-sentence: \emph{part of the gap to the published number comes from the official code excluding
-the test item from the training negatives during post-tuning}. Post-tuning itself, with clean
-negatives, does not close the gap; it widens it. The row with the official-code negatives
-(\NdcgEOneLeaky) is still \GapLeakyEOneToPublished{} below the published number, a residue
-not separated between $C$ and the deviations K1--K3 of
-Table~\ref{tab:posttune-deviations}. The $E=3$ cell with official-code negatives exceeds the published
+\paragraph{Consequence for the limitation statement.} The registered rule selected the first
+of its two sentences (Appendix~\ref{app:posttune}); the thesis words it more cautiously.
+Relative to a clean post-tuned table, the exclusion of the test item from the post-tuning
+negatives is worth \PtContrastEOne{} \ndcg{} and \emph{can contribute} that much to the gap to
+the published number; relative to the reported shared-table number, the official inference
+protocol as a whole closes \PtDeltaEOneLeaky{} of the \GapSharedToPublished{} gap, and
+\GapLeakyEOneToPublished{} remains, a residue not separated between $C$ and the deviations
+K1--K3 and K6 of Table~\ref{tab:posttune-deviations}. The effect was measured on this thesis's
+model and restored table; the share of the same leak during training, which the released code
+and this thesis's runs both have, is not measured. Post-tuning itself, with clean negatives, does
+not close the gap; it widens it. A leak of this kind was reported earlier by Gui et
+al.~\cite{gui2026fedsc} from reading the released code; the contrast here isolates its
+post-tuning share. They reproduced PFedRec independently, with a validation item, Adam and
+training negatives drawn once, and report \FedscPfedrecNdcg{} \ndcg{} on ML-1M at
+\FedscParticipation\% participation: close to the \NdcgPfedrec{} of this thesis at
+$C=\ParticipationC$ under a different protocol, and far from the published
+\PublishedPfedrecNdcg; the two reproductions were made independently and neither confirms the
+other. The $E=3$ condition with official-code negatives exceeds the published
 \PublishedPfedrecNdcg{} already at $C=\ParticipationC$; it refuted prediction A5 and appears
 only in Appendix~\ref{app:posttune} and in the threats to validity
 (Section~\ref{sec:disc-threats}), as a diagnostic of the evaluation protocol and not as a
@@ -206,59 +249,72 @@ result of the method.
 \section{The Adaptive Method as a Negative Result}
 \label{sec:res-adaptive}
 
-The adaptive method ranks third overall and last on sparse users (Table~\ref{tab:main}). Three
-causes were identified; two are measured here and one in Section~\ref{sec:res-privacy}.
+The adaptive method ranks third overall and last on sparse users (Table~\ref{tab:main}; means
+from one seed). Three causes were identified: one is supported indirectly on the PFedRec head,
+one is a capacity count, and one is a property of the protocol (Section~\ref{sec:res-privacy}).
 
 \paragraph{The blending weight pulls taste toward the mean.} The counterfactual of
 Section~\ref{sec:res-placement} applies the same hierarchical-conditional rule to the PFedRec
 head and loses \AbsDeltaHeadAlphaPolicyHc{} \ndcg{}, most on sparse users, where the rule assigns
 the lowest $\alpha_u$ (mean $\alpha_u = \HeadAlphaMean$ overall). On the grid, the best single
 weight is the fully local one. This is indirect evidence, measured on the PFedRec head rather
-than on the adaptive run's user vector; \pending{direct measurement on the adaptive run: the
-distance of the blended vector $\tilde{\vect{p}}_u$ to the prototype and to $\pu$ by group, and
-a re-score with $\alpha_u=1$ (no blend) from the run's cached state}.
+than on the adaptive run's user vector; a direct measurement on the adaptive run (the distance
+of the blended vector to the prototype and to $\pu$ by group, and a re-score with $\alpha_u=1$)
+needs a re-scoring adapter for its model, which does not exist, and is left to future work.
 
 \paragraph{The per-user network is too large for the data.} The PersonalMLP has
-\ParamsPersonalMlp{} private parameters per client, trained on a median of \DsMedianRatings{}
+\ParamsPersonalMlp{} private parameters per client, trained on a median of \DsMedianTrainInteractions{}
 interactions and on at most \ExpectedParticipations{} participations in expectation, each of
-one local epoch. \pending{parameters-per-interaction by group and, if time permits, a re-score
-with the MLP branch zeroed from the cached state}.
+one local epoch: \ParamsPerInteractionSparse{} parameters per training interaction for the
+median sparse user (\DsMedianInteractionsSparse{} interactions), \ParamsPerInteractionMedium{}
+for the median medium user and \ParamsPerInteractionDense{} for the median dense user. A
+re-score with the network branch disabled would separate its cost from that of the blend; it
+needs the same adapter and is left to future work.
 
 \paragraph{Uploading the user vector weakens privacy.} Section~\ref{sec:res-privacy}.
 
 \section{Privacy and Communication}
 \label{sec:res-privacy}
 
-Table~\ref{tab:params-comm} gives the parameters each placement aggregates, keeps private, and
-uploads per participation, derived from the architectures. The private-head placement uploads
-the least (\ParamsPfedrecGlobal{} parameters), the split-learning placements about twice as
-much, and the all-global baseline \ParamsBaselineGlobal, including every user vector. The
+Table~\ref{tab:params-comm} gives the parameters each placement aggregates, keeps private and
+uploads per participation, derived from the architectures, and the upload in bytes at four bytes
+per parameter. The private-head placement uploads the least (\ParamsPfedrecGlobal{} parameters,
+\BytesUploadPfedrec{} KiB per participation), the split-learning placements about twice as much,
+and the all-global baseline \ParamsBaselineGlobal{} parameters (\BytesUploadBaseline{} KiB,
+\BytesUploadRatioBaselinePfedrec{} times the private head), including every user vector. The
 adaptive method uploads the global part plus the \ParamsAdaptiveUploadExtra{} floats of $\pu$.
+These are architectural counts; the Flower messages add serialisation overhead that was not
+measured.
 
 \begin{table}[htbp]
-  \caption{Parameters per placement. $^{\dagger}$Counted from the architecture; the measured
-  size of the Flower messages is pending.}
+  \caption{Parameters and upload per placement. $^{\dagger}$Counted from the architecture; the
+  byte column assumes float32 and excludes message framing.}
   \label{tab:params-comm}
   \centering\small
   \fittable{\input{tables/tab_params_comm}}
 \end{table}
 
-\pending{byte-level table measured from the actual Flower messages (upload and download per
-client per round, per method)}.
+\paragraph{What the server learns.} Under the threat model of Section~\ref{sec:method-threat}
+the server sees, for every placement, which rows of the item table a participating client
+updated, that is, the client's interacted items plus its sampled negatives; secure aggregation
+\cite{bonawitz2017secagg} would reduce this to the sum over the \ClientsPerRound{} clients of a
+round. The all-global baseline additionally uploads every user vector, and the adaptive
+placement uploads $\pu$ as its prototype contribution; with $\pu$ and the item table the server
+can rank all \DsItems{} items for that user, a known consequence of uploading a user vector
+\cite{singhal2021fedrecon} that secure aggregation of the item table does not mitigate. The
+private user vector and the private head upload no user parameter directly; their item-table
+updates still carry user-specific values, the gradient of the user's positives and sampled
+negatives \cite{chai2021fedmf}, which secure aggregation also mitigates. No empirical attack is run in this thesis; the privacy contribution is this analysis
+and Table~\ref{tab:params-comm}.
 
-\pending{preference-reconstruction attack on the adaptive run: for every user, top-10 of
-$\pu^\top\Qtab^\top$ over all \DsItems{} items versus the user's interacted items; hits overall
-and by group against the random and popularity baselines; one paragraph on secure aggregation
-as the mitigation and on why it does not cover the $\pu$ upload}.
-
-\section{The Cost of Stale Private Parts}
+\section{Staleness in the Calibrated Run}
 \label{sec:res-staleness}
 
 At the best round of the PFedRec run the median client was \StaleMedian{} rounds stale and
 \StaleOverTen\% of the clients more than ten rounds (Figure~\ref{fig:staleness}). The cited run
 calibrates every head for one epoch against the restored item table before scoring; the
-otherwise comparable run without calibration (\RunPfedrecNocalShort, best round
-\RunPfedrecNocalBestRound) scores \NdcgPfedrecNocal, a difference of \DeltaPfedrecCalibration{}
+otherwise comparable run without calibration (best round \RunPfedrecNocalBestRound;
+Appendix~\ref{app:repro}) scores \NdcgPfedrecNocal, a difference of \DeltaPfedrecCalibration{}
 that is confounded by the best round (\RunPfedrecBestRound{} against
 \RunPfedrecNocalBestRound), by the code version and by run-to-run training variation: the two
 runs share the same client sequence, yet their in-loop scores at the same round differ by up to
@@ -293,35 +349,11 @@ calibration epoch removed, because the run has no pre-calibration score of the s
   \fittable{\input{tables/tab_staleness_buckets}}
 \end{table}
 
-The cost of the stale private part itself therefore remains unmeasured, and the measurement has
-to be designed around the two caveats. The private part must be scored against the shared table
-of the last round, $r_g=\NRounds$, not of the best round: then the age of every cached part is
-$r_g$ minus the user's last participation, no bucket is a selection sample, and the clients of
-round $r_g$ form a control stratum of age zero. Three measurements are possible on that basis.
-(A)~A paired re-score of one run before and after one local epoch of its private part against
-the frozen table of round $r_g$, per user, stratified by age and by user group, with the
-age-zero stratum as a control so that the effect of one extra epoch on a fresh part is separated
-from the repair of a stale one (a difference in differences); the epoch must use the clean
-negative pool of Section~\ref{sec:method-posttune}. It needs the saved shared table of the run
-and a re-scoring adapter for the module. Of the cited runs, only the Adaptive run was trained
-with the code that saves the best-round and last-round tables (to be confirmed on the saved
-files, together with the absence of a calibration pass in its log); its saved population
-prototype is the one of the best round, so a replay at $r_g$ pairs the last-round table with
-the best-round prototype, a deviation to declare and to bound. The Personalized run and the
-PFedRec run without calibration predate that code, and the calibrated PFedRec run has
-overwritten its heads. The replay also needs its own trust check, because the existing gate
-compares with the best-round score: the clients of round $r_g$, scored with the caches written
-in that round, must reproduce the in-loop score of round $r_g$ recorded by the run. The offline tool has the calibration epoch for
-the Personalized and PFedRec models (the Personalized variant restores the table after the epoch
-instead of freezing it during the epoch, a deviation to declare; both use the official-code
-negative pool, so a clean-pool option has to be added) and no adapter yet for the Adaptive
-model. (B)~The observational reading of Table~\ref{tab:staleness-buckets} repeated on the
-per-user scores of a run without calibration against the last-round table, which needs the
-same saved state and comes out of the ``before'' arm of (A). (C)~Controlled ageing: re-fit the
-private part against the table of round $r_g-k$ and score against the table of round $r_g$ for
-$k\in\{0,5,10,20,40\}$, which needs the table of every round and therefore a new training run
-that saves it. \decision{choice among (A), (B) and (C); recommendation: (A) and (B) on the
-Adaptive run once its adapter is written and its saved tables are confirmed, and one new
-Personalized run that saves the table of every round, after that saving is added to the code
-and tested (the cited run took \RunPersonalizedHours{}~h), so that (A), (B) and (C) are all
-available for the user-vector placement}. \pending{the chosen measurement, pre-registered before it is run}.
+The cost of the stale private part before calibration is therefore not measured in this thesis.
+FedRecon frames the problem for stateful clients in cross-device federated learning, where a
+client is rarely re-sampled and its local parameters are missing or stale, and avoids it by
+reconstructing the local part from scratch at every participation \cite{singhal2021fedrecon};
+FedSC observes the same staleness for clients that stay unsampled for several consecutive rounds
+and answers it by training every client in every round and scoring with the client's latest
+local state \cite{gui2026fedsc}, which is not available at $C=\ParticipationC$. The measurement
+that would isolate the cost is left to future work (Section~\ref{sec:conc-future}).

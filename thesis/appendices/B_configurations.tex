@@ -12,7 +12,8 @@
 \end{table}
 
 \begin{table}[htbp]
-  \caption{Full-population metrics of the four methods by user group at the best round.}
+  \caption{Full-population metrics of the four methods by user group at the best round (means
+  from one seed).}
   \label{tab:main-groups}
   \centering\small
   \fittable{\input{tables/tab_main_groups}}
@@ -21,6 +22,28 @@
 \section*{Adaptive $\alpha$ rule}
 \label{app:alpha-rule}
 
-\pending{the exact hierarchical-conditional rule as implemented (factor definitions,
-normalisations, thresholds, penalties and the $[0.1, 0.95]$ clipping), copied from
-\code{adaptive\_alpha.py}; and the distribution of $\alpha_u$ by group on the cited run}.
+The rule (\code{adaptive\_alpha.py}, class \code{HierarchicalConditionalAlpha}, default
+configuration, used by the cited run) maps four statistics of a user's training data to
+$\alpha_u \in [0.1, 0.95]$: the number of interactions $n$, the number of distinct items
+$n_{\mathrm{u}}$ (equal to $n$ on this data), the entropy $H$ of the genre distribution of the
+user's items, and the standard deviation $s$ of the user's ratings.
+\begin{align*}
+  f_q &= \sigma\bigl(0.05\,(n - 100)\bigr), &
+  f_c &= \min(n_{\mathrm{u}}/100,\ 1), \\
+  f_d &= \min(H/3,\ 1), &
+  f_s &= 1 - \min(s/1.5,\ 1), \\
+  v &= \sqrt{f_q f_c}, &
+  q &= \frac{2 f_d f_s}{f_d + f_s}\ (0 \text{ if } f_d + f_s = 0), \\
+  \alpha^{(0)}_u &= 0.55\,v + 0.45\,q,
+\end{align*}
+where $\sigma$ is the logistic function. Four conditional rules are then applied in this order:
+(1) if $n < 20$, multiply by $1 - 0.5\,(1 - n/20)$; (2) if $f_d < 0.25$ and $f_q > 0.6$, add
+$0.15$ (capped at 1); (3) if $f_s < 0.3$, multiply by $0.7$; (4) if $f_c > 0.7$ and
+$f_d < 0.3$, add $0.10$ (capped at 1). The result is clipped to $[0.1, 0.95]$. The rule is
+deterministic in the user statistics and the cited run did not refine $\alpha_u$ by gradient, so
+the values below are those of the run. Over the \DsUsers{} users the mean is \HeadAlphaMean{}
+(range \HeadAlphaMin{} to \HeadAlphaMax); by group the mean (median) is
+\HeadAlphaMeanSparse{} (\HeadAlphaMedianSparse) for sparse, \HeadAlphaMeanMedium{}
+(\HeadAlphaMedianMedium) for medium and \HeadAlphaMeanDense{} (\HeadAlphaMedianDense) for dense
+users, so the rule assigns the smallest weight to the private part exactly where the population
+prototype is least adequate (Section~\ref{sec:disc-adaptive}).

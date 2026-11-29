@@ -1,0 +1,2 @@
+2026-04-03 18-13-01-latent_dim: 32-lr: 0.1-clients_sample_ratio: 1.0-num_round: 100-negatives: 4-lr_eta: 80-batch_size: 256-hr: 0.7314569536423841-ndcg: 0.4453293898861762-best_round: 95-optimizer: sgd-l2_regularization: 0.0
+2026-04-03 19-47-11-latent_dim: 32-lr: 0.1-clients_sample_ratio: 1.0-num_round: 100-negatives: 4-lr_eta: 80-batch_size: 256-hr: 0.7286423841059603-ndcg: 0.4407401988138434-best_round: 89-optimizer: sgd-l2_regularization: 0.0
