@@ -20,9 +20,10 @@ Every method scores a user--item pair with a function $\hat{s}_{ui} = f(\theta_u
 u, i)$ of private parameters $\theta_u$ and global parameters $\vect{w}$. The \emph{placement}
 of personalisation is the choice of what goes into $\theta_u$. At evaluation the candidate set
 $\mathcal{C}_u$ of user $u$ is $t_u$ plus 99 items sampled from the items $u$ never interacted
-with, identical across methods (Section~\ref{sec:setup-protocol}); the metrics are \hr{},
-\ndcg{} and \mrr{} of $t_u$ within $\mathcal{C}_u$, averaged over all $N$ users and within the
-sparse, medium and dense groups.
+with, drawn by one sampler for all methods (Section~\ref{sec:setup-protocol} states where the
+lists coincide); the metrics are \hr{} and \ndcg{} of $t_u$ within $\mathcal{C}_u$, averaged
+over all $N$ users and within the sparse, medium and dense groups, and \mrr{} for the
+post-tuning re-scores of Section~\ref{sec:method-posttune}.
 
 \section{A Taxonomy of Placements}
 \label{sec:method-taxonomy}
@@ -33,9 +34,9 @@ Figure~\ref{fig:placement} shows the four placements compared in this thesis.
   \centering
   \input{figures/fig_placement}
   \caption{The four placements of the private part. Blue boxes are aggregated by the server;
-  dashed red boxes stay on the device. The adaptive method also uploads the user vector
-  $\pu$ as its contribution to the global prototype (red arrow), which Section~\ref{sec:method-threat}
-  treats as a leakage channel.}
+  dashed red boxes stay on the device. The adaptive method keeps $\pu$ on the device but also
+  uploads it as its contribution to the global prototype (red arrow), which
+  Section~\ref{sec:method-threat} treats as a leakage channel.}
   \label{fig:placement}
 \end{figure}
 
@@ -43,21 +44,43 @@ Figure~\ref{fig:placement} shows the four placements compared in this thesis.
   \item \textbf{None (all-global).} Every parameter, including the user vectors, is aggregated.
         A user vector is updated only when its owner participates, and the aggregation mixes it
         with the stale copies held by the other sampled clients.
-  \item \textbf{Private user vector (split learning).} The user vector and bias never leave the
+  \item \textbf{Private user vector.} The user vector and bias never leave the
         device; the item table and biases are aggregated.
-  \item \textbf{Private scoring head.} There is no user vector. Each client owns a linear head
-        over the shared item table; the item table is aggregated.
-  \item \textbf{Blend with population knowledge.} The private user vector is interpolated with a
-        global prototype by a per-user weight $\alpha_u$, and a private neural scorer is added.
+  \item \textbf{Private scoring head.} There is no separate user vector. Each client owns the
+        weights of a linear head over the shared item table; the item table is aggregated.
+  \item \textbf{Blend with population knowledge.} The user vector, kept on the device but also
+        uploaded as a contribution to a global prototype, is interpolated with that prototype
+        by a per-user weight $\alpha_u$, and a private neural scorer is added.
 \end{enumerate}
+
+Placements 2--4 are forms of parameter splitting, or partially local federated learning
+\cite{singhal2021fedrecon}: a fixed subset of the parameters is never aggregated and is kept on
+the device while the rest is averaged (placement 4 nevertheless uploads a copy of the user
+vector for the prototype, Section~\ref{sec:method-threat}). Unlike split learning
+\cite{vepakomma2018splitnn}, there is no cut layer and no exchange of activations and
+gradients. Placements 2 and 3
+are also closer as ranking functions than their names suggest. Without the per-user constant
+$b + b_u$, which does not change a user's ranking, the Personalized score~\eqref{eq:mf} is
+$\pu^\top\qi + b_i$; the PFedRec score~\eqref{eq:pfedrec} ranks items by $\wu^\top\qi$, because
+the sigmoid is monotone and the head bias $b$ of that score is the same for every item. For ranking, the weight vector
+$\wu$ of a linear head on the shared table therefore plays the role of a user vector, and
+the PFedRec ranking function is a special case of the Personalized one (no item bias,
+$d=\DimPfedrec$ instead of $\DimMf$). What separates the two configurations is how they are
+trained: the loss and the number of negatives per positive, the optimiser and its learning
+rates, the regularisation, the aggregation weights, the update schedule and the final
+calibration of the private part (Table~\ref{tab:asymmetries}). The distinction between them is
+therefore operational: the PFedRec margin cannot come from a richer class of ranking functions,
+and Section~\ref{sec:disc-fairness} reads it accordingly.
 
 \section{The Four Methods}
 \label{sec:method-methods}
 
 All four methods use the same data split, the same exclusion table for negative sampling and the
-same scoring routine (Chapter~\ref{ch:setup}); they differ in the model, the loss and the
-placement. Table~\ref{tab:hyperparams} in Appendix~\ref{app:config} lists the configurations of
-the cited runs.
+same candidate sampler and scoring routine (Chapter~\ref{ch:setup}); they differ in the model,
+the loss, the training configuration and the placement, and the baseline module also departs
+from the protocol in its round index and client weights (Section~\ref{sec:method-baseline}).
+Table~\ref{tab:hyperparams} in Appendix~\ref{app:config} lists the configurations of the cited
+runs and Table~\ref{tab:asymmetries} their asymmetries.
 
 \subsection{Baseline: all-global BPR-MF}
 \label{sec:method-baseline}
@@ -73,36 +96,48 @@ trained with the BPR loss \cite{rendle2009bpr}
     \log \sigma\big(\hat{s}_{ui} - \hat{s}_{uj}\big) + \lambda \|\theta\|^2,
   \label{eq:bpr}
 \end{equation}
-where $\mathcal{N}_u(i)$ are negatives sampled from the items $u$ has not interacted with.
-Every parameter is global: the server runs FedAvg \cite{mcmahan2017fedavg}, weighting the
-sampled clients by their number of positives. The client uploads \ParamsBaselineGlobal{}
-parameters per participation. This placement is the lower bound: its user vectors are averaged
-with copies that other clients never trained.
+where $\mathcal{N}_u(i)$ are negatives sampled from the items $u$ has not interacted with (one
+per positive in the cited runs) and the regulariser is applied as the optimiser's weight decay.
+Every parameter is global: the server runs FedAvg \cite{mcmahan2017fedavg}. In the cited run
+every sampled client has the same weight: the clients of this module do not report the example
+count that its server reads, so the configured weighting by the number of positives was not
+applied. The module also does not pass the round index to its clients, with the consequences
+described in Section~\ref{sec:setup-protocol}. The client uploads \ParamsBaselineGlobal{}
+parameters per participation. This placement is the reference without personalisation: its
+user vectors are averaged with copies that other clients never trained.
 
-\subsection{Personalized: split learning with a private user vector}
+\subsection{Personalized: a private user vector}
 \label{sec:method-personalized}
 
 The same model and loss as the baseline, with the parameter set split into
 $\theta_u = \{\pu, b_u\}$ (private, cached on the device) and $\vect{w} = \{\Qtab, \vect{b}_I,
 b\}$ (global). In each participation the client loads $\theta_u$ from its cache, trains all
-parameters on $\mathcal{D}_u$, saves $\theta_u$ and returns only $\vect{w}$. The FedProx variant
-regularises the global part only, $\frac{\mu}{2}\|\vect{w} - \vect{w}_{\text{server}}\|^2$, so
-that the private part is free to diverge. The upload is \ParamsSplitGlobal{} parameters. This
-is the placement of FCF and FedMF \cite{ammaduddin2019fcf,chai2021fedmf}, and the
-``knob-for-knob'' partner of the baseline: the two cited runs share the loss, the dimension
-$d=\DimMf$, the optimiser and the learning rate, and differ in whether $\pu$ is averaged, with
-the caveats of Section~\ref{sec:res-main}.
+parameters on $\mathcal{D}_u$, saves $\theta_u$ and returns only $\vect{w}$. The clients add a
+proximal term with $\mu=\ProximalMu$ on the global part only,
+$\frac{\mu}{2}\|\vect{w} - \vect{w}_{\text{server}}\|^2$, so that the private part is free to
+diverge. They do so although the strategy of the cited run is recorded as FedAvg; the clients
+of the baseline run apply the same term to every parameter. The upload is
+\ParamsSplitGlobal{} parameters. This is the placement of FCF and FedMF
+\cite{ammaduddin2019fcf,chai2021fedmf}, and the BPR partner of the baseline. The two cited runs
+share the loss, the dimension $d=\DimMf$, the optimiser and the learning rate, and their
+designed difference is whether $\pu$ is averaged. They also differ in implementation details
+of the two modules (client weights, the round index that seeds the negatives and the
+candidates, the initial scale of the user vector), in how the private part is restored, and in
+the number of distinct training negatives a client draws and hence in their exposure to the
+training-time test-item leak (Section~\ref{sec:res-main}).
 
 \subsection{PFedRec: private scoring head on a shared item table}
 \label{sec:method-pfedrec}
 
-PFedRec \cite{zhang2023pfedrec} has no user vector. Each client owns a linear head
+PFedRec \cite{zhang2023pfedrec} has no separate user vector. Each client owns a linear head
 $\wu \in \mathbb{R}^{d}$ and scores
 \begin{equation}
-  \hat{s}_{ui} = \sigma\big(\wu^\top \qi + b\big), \qquad d=\DimPfedrec,
+  \hat{s}_{ui} = \sigma\big(\wu^\top \qi + b\big), \qquad d=\DimPfedrec.
   \label{eq:pfedrec}
 \end{equation}
-with a BCE loss on the observed items (positives) and four sampled negatives per positive. One
+The model is trained with a BCE loss on the observed items (positives) and four sampled
+negatives per positive; for ranking, $\wu$ plays the role of a user vector
+(Section~\ref{sec:method-taxonomy}). One
 local epoch alternates, per mini-batch, a step on the head with learning rate $\eta_w$ and a
 step on the item rows with learning rate $\eta_w \cdot |\mathcal{I}| \cdot \eta$; the large item
 learning rate compensates for the sparsity of the item gradients. The server averages the item
@@ -123,7 +158,7 @@ with the shared table $\Qtab$, and Section~\ref{sec:method-posttune} measures th
 \subsection{Adaptive: dual-level personalisation with a hierarchical-conditional \texorpdfstring{$\alpha$}{alpha}}
 \label{sec:method-adaptive}
 
-The adaptive method is the thesis's own design on top of the split-learning placement. It has
+The adaptive method is the thesis's own design on top of the private-user-vector placement. It has
 two levels.
 
 \paragraph{Level 1: blended user vector.} The server keeps a global prototype
@@ -155,12 +190,20 @@ $(\vect{v}_u, c_u)$ is a private linear layer. With hidden sizes \MlpHidden{} th
 has \ParamsPersonalMlp{} private parameters, against a median of \DsMedianTrainInteractions{}
 interactions per user. Training uses the BPR loss, FedProx on the global part, and a contrastive
 term between $\pu$ and $\tilde{\vect{p}}_u$ with weight \ContrastiveLambda; the optional
-per-user learnable $\alpha_u$ and item perturbation were disabled in the cited run.
+per-user learnable $\alpha_u$ and item perturbation were disabled in the cited run. In a
+client's first participation, when no private state is cached yet, the client trains without
+the contrastive term and, from the second round on, with $\alpha_u=0$ (the prototype only); in
+the first round no prototype exists yet, so the \ClientsPerRound{} clients of that round train
+with their own initial vector. The cited run also ends with a final calibration: after the
+best-round state is restored (Section~\ref{sec:setup-validity}), every client trains for one
+local epoch against the restored global part, without the proximal term, and only its private
+part is kept. The result files of this run do not record that step; it is documented by the
+launch script and the run log (Appendix~\ref{app:repro}).
 
 \paragraph{What is transmitted.} The global part (\ParamsSplitGlobal{} parameters) and, in
 addition, the user vector $\pu$ (\ParamsAdaptiveUploadExtra{} floats) as the client's
 contribution to the prototype. The second upload is what distinguishes this placement from
-split learning in the threat model.
+Personalized in the threat model.
 
 \section{Offline Re-scoring and Counterfactual Heads}
 \label{sec:method-reeval}
@@ -169,18 +212,23 @@ To compare scoring conditions on the same trained model, an offline re-scoring t
 the final federated evaluation: it loads the best-round global parameters of a run, the cached
 private parameters of every client, and the same candidate list per user, and recomputes the
 metrics. A \emph{reproduction check} requires that this reproduction match the run's recorded
-per-user and aggregate metrics exactly before any variant is scored; on the cited PFedRec run the
-match is within the tool's tolerance of $10^{-6}$ (Section~\ref{sec:setup-validity}).
+aggregate and per-group metrics and user counts within $10^{-6}$ before any variant is scored;
+on the cited PFedRec run every compared value matches exactly
+(Section~\ref{sec:setup-validity}).
 
-On the PFedRec model the tool then answers the placement question with counterfactual heads,
-holding $\Qtab$, $b$ and the candidate lists fixed and replacing $\wu$ at scoring time by:
+On the PFedRec model the tool then measures how much the trained model depends on its private
+heads, holding $\Qtab$, $b$ and the candidate lists fixed and replacing $\wu$ at scoring time by:
 \begin{itemize}[leftmargin=2em]
   \item the population-mean head $\bar{\vect{w}}$ (uniform mean of all $N$ calibrated heads),
         and a variant weighted by interaction count;
-  \item the blend $\alpha_u \wu + (1-\alpha_u)\bar{\vect{w}}$ for every $\alpha$ on a grid of
-        \HeadAlphaGridSize{} values with step \HeadAlphaGridStep, and for the
-        hierarchical-conditional rule of Section~\ref{sec:method-adaptive} applied to the
-        PFedRec head;
+  \item the blend $\alpha \wu + (1-\alpha)\bar{\vect{w}}$ with a weight $\alpha$ common to all
+        users, for every $\alpha$ on a grid of \HeadAlphaGridSize{} values with step
+        \HeadAlphaGridStep;
+  \item the blend $\alpha_u \wu + (1-\alpha_u)\bar{\vect{w}}$ with the per-user weight of the
+        hierarchical-conditional rule of Section~\ref{sec:method-adaptive};
+  \item as diagnostics, the blend with a weight chosen per bucket of users (activity group,
+        interaction decile or staleness) on one half of the users and applied to the other
+        half, and with a per-user oracle weight picked on that user's own test item;
   \item another user's head (a random permutation of the heads);
   \item a freshly initialised head per user, and one shared freshly initialised head, which
         reproduce the cold-evaluation failure deliberately.
@@ -190,13 +238,17 @@ Each variant yields a per-user \ndcg{}, so the comparison with the own-head refe
 \section{Post-tuning Re-score of PFedRec}
 \label{sec:method-posttune}
 
-The second re-scoring experiment measures how much of the gap between the reproduced PFedRec
-number and the published one is due to the reference implementation's inference protocol. It
-was pre-registered (Appendix~\ref{app:posttune}) and then run once. For every user $u$:
+The second re-scoring experiment approximates the reference implementation's inference
+protocol, the client-side post-tuning of the item table, on the trained model of this thesis
+and measures what post-tuning and its negative-sampling pool change in the score;
+Table~\ref{tab:posttune-deviations} lists where it departs from the reference, and the share of
+the gap that is due to the participation fraction is not addressed. It was pre-registered
+(Appendix~\ref{app:posttune}) and then run once. For every user $u$:
 \begin{enumerate}[leftmargin=2em]
   \item initialise $\Qu \leftarrow \Qtab$ (the restored best-round table) and freeze the
         calibrated head $(\wu, b)$;
-  \item fine-tune only the rows of $\Qu$ on $\mathcal{D}_u$ for $E \in \{1, 3\}$ epochs with the
+  \item fine-tune only the rows of $\Qu$ on $\mathcal{D}_u$ for $E \in \{1, 3\}$ epochs (one
+        trajectory of three epochs, scored after its first and after its third epoch) with the
         run's own item learning rate (\PtLrItem), BCE, four negatives per positive, batch 256,
         plain SGD;
   \item score $u$ with $\Qu$ on the same 100 candidates.
@@ -205,13 +257,13 @@ Step 2 is run with two negative-sampling pools. The \emph{clean} pool draws nega
 items $u$ has not trained on, so the held-out test item can be drawn, as a client that does not
 know the future would do. The \emph{official-code} pool additionally excludes the test item, as
 the released PFedRec code does. The two pools are the only difference between the two
-trajectories, so the contrast official $-$ clean isolates the test-item leak, and the contrast
-clean $-$ reference isolates the effect of post-tuning itself. Table~\ref{tab:posttune-deviations}
-lists the known deviations from the reference implementation.
+trajectories, so the contrast official $-$ clean isolates the effect of excluding the test item
+within this post-tuning step (not during training), and the contrast clean $-$ reference the
+effect of this post-tuning variant itself.
 
 \begin{table}[htbp]
   \caption{Known deviations of the post-tuning re-score from the reference implementation and
-  their expected effect (registered before the run).}
+  their expected effect (K1--K5 registered before the run; K6 added later).}
   \label{tab:posttune-deviations}
   \centering\small
   \begin{tabular}{p{0.04\linewidth}>{\raggedright\arraybackslash}p{0.28\linewidth}
@@ -221,7 +273,7 @@ lists the known deviations from the reference implementation.
     \midrule
     K1 & Alternates head and item updates per batch & Head frozen, item rows only & Post-tuning is weaker here; the head was already calibrated \\
     K2 & Private table is the one after the user's last participation ($C=1$: always the last round) & Every user starts from the restored best-round table & Removes staleness from the measurement; isolates post-tuning \\
-    K3 & Validation item selects the round & None; best round selected on the test item & Inflates our numbers (declared limitation) \\
+    K3 & Validation item selects the round & None; best round selected on the test item & Expected to bias the result upward (declared limitation) \\
     K4 & Test item excluded from the negatives & Both pools run & Separates the leak from post-tuning \\
     K5 & $C=1$ & $C=\ParticipationC$, unchanged & The residual gap is left as ``not separated'' \\
     K6 & Head bias per user (averaged, never loaded) & Head bias global & Different offset during training; no effect on a user's ranking \\
@@ -240,17 +292,29 @@ client's upload individually.
 \paragraph{Leakage channels per placement.}
 \begin{itemize}[leftmargin=2em]
   \item \emph{All-global:} the full user vector and bias of the participating user, and the
-        update of the item table (its non-zero rows are the interacted items plus the sampled
-        negatives, and their values depend on the user).
+        update of the item table.
   \item \emph{Private user vector:} the item-table update only.
-  \item \emph{Private head:} the item-table update only; the head never leaves the device.
+  \item \emph{Private head:} the item-table update and the scalar head bias; the head weights
+        never leave the device.
   \item \emph{Blend with population knowledge:} the item-table update \emph{and} the
         user vector $\pu$, uploaded as the prototype contribution.
 \end{itemize}
-The item-table update is common to all placements and is mitigated by secure aggregation
-\cite{bonawitz2017secagg}, which reveals only the sum over the sampled clients. The upload of
-$\pu$ is specific to the adaptive placement and is not mitigated by secure aggregation of the
-item table.
+The item-table update is common to all placements and carries user-dependent information. Its
+data-gradient part is non-zero only on the rows of the user's positives and sampled negatives,
+but what is uploaded is the parameter change after the local optimiser. The three BPR modules
+train with Adam and a weight decay of $10^{-5}$ (the modules' default; the result files do not
+record it). The decay gives every row a non-zero gradient, so the other rows change too. The
+PFedRec run uses plain SGD without weight decay, so only the rows used in training change. How
+accurately a server could recover the interaction set from either kind of update is not
+quantified in this thesis. Secure aggregation \cite{bonawitz2017secagg} would reveal only the
+sum over the sampled clients. A user-vector upload is
+not specific to the adaptive placement: the all-global baseline uploads the whole user table,
+in which only the participating user's row has changed. Relative to Personalized and PFedRec,
+which upload no user vector, the adaptive placement adds this channel. Secure aggregation of
+the item table does not mitigate it. Applied to the prototype contributions it would hide an
+individual $\pu$, since the server needs only their weighted sum; in the all-global baseline it
+would not, because each user row is changed by one client only, so the sum over the sampled
+clients still reveals it.
 
 \paragraph{Measurements.} Section~\ref{sec:res-privacy} reports the communication volume per
 participating client per round, counted in parameters from the architectures and converted to

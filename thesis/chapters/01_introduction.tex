@@ -22,7 +22,7 @@ the user vector is by construction specific to one client. The field has therefo
 \emph{personalised} federated learning \cite{arivazhagan2019fedper,deng2020apfl,collins2021fedrep},
 but it has not converged on \emph{where} the private part should live. Four placements are
 common: no private part at all, with the user vectors averaged like every other parameter; a
-private user vector that never leaves the device, as in split learning
+private user vector that never leaves the device, as in partially local federated learning
 \cite{singhal2021fedrecon}; a private scoring function on top of a shared item table, as in
 PFedRec \cite{zhang2023pfedrec}; and a blend between a private part and population knowledge,
 as in APFL \cite{deng2020apfl} and FedTHE \cite{jiang2023fedthe}. Published comparisons of these
@@ -57,13 +57,15 @@ the comparison can be trusted?}
 \end{quote}
 
 The problem has three parts. First, the four placements must be compared on the same data, the
-same protocol and the same per-user scoring so that differences within a model family are
-attributable to the placement. Second, the comparison with the strongest published method (PFedRec) must separate the
-effect of the protocol, in particular the participation fraction and the client-side post-tuning
-of the item table at inference, from the effect of the method, because the published number
-(\PublishedPfedrecNdcg{} \ndcg{} on MovieLens 1M) is obtained under a different protocol. Third,
-the evaluation of stateful clients must be shown to be valid: every number must come from a
-warm, reproducible scoring of all \DsUsers{} users.
+same protocol and the same per-user scoring, so that within one model family the placement is
+the designed difference between runs. Second, the gap to the strongest published method
+(PFedRec) must be treated as a measurement problem: the published number
+(\PublishedPfedrecNdcg{} \ndcg{} on MovieLens 1M) is obtained under a different protocol, so the
+contribution of the protocol elements that can be isolated here, the client-side post-tuning of
+the item table at inference and its negative-sampling pool, must be measured, and the
+differences that cannot be isolated, among them the participation fraction, must be named.
+Third, the evaluation of stateful clients must be shown to be valid: every full-population
+number must come from a scoring of all \DsUsers{} users with their trained private state.
 
 \section{Objectives}
 \label{sec:intro-objectives}
@@ -75,51 +77,63 @@ reproducible. The specific objectives are:
 \begin{enumerate}[label=O\arabic*, leftmargin=2.5em]
   \item to implement four federated CF methods, one per placement, on a common framework with a
         common data split, candidate sampling and scoring routine;
-  \item to compare them per user on \ndcg{}, \hr{} and \mrr{}, overall and by user activity
-        group, with paired tests where per-user scores exist;
-  \item to measure, rather than assume, the causes of the gap between the PFedRec reproduction
-        and its published number;
-  \item to analyse the adaptive method as a negative result with identified causes;
+  \item to compare them on \ndcg{} and \hr{} over the full population, overall and by user
+        activity group, with paired per-user tests where per-user scores exist;
+  \item to measure, rather than assume, the contribution of post-tuning and its
+        negative-sampling pool to the gap between the PFedRec reproduction and its published
+        number, and to name the components that remain unresolved;
+  \item to analyse the adaptive method as a negative result, separating what was measured
+        from plausible explanations and design limitations;
   \item to state the privacy exposure and count the upload of each placement under an
         honest-but-curious server;
   \item to establish and document an evaluation procedure for stateful clients, including an
-        offline re-scoring tool that reproduces the federated evaluation to numerical precision.
+        offline re-scoring tool whose reproduction of a run's recorded evaluation is checked
+        before any variant is scored.
 \end{enumerate}
 
 \section{Research Questions and Hypotheses}
 \label{sec:intro-rq}
 
 \begin{description}[leftmargin=3em, style=nextline]
-  \item[RQ1] Which placement of the private part gives the best ranking quality under the
-        cross-device protocol, overall and for sparse users?
+  \item[RQ1] Under the cross-device protocol, which of the four placements, each in its own
+        configuration, gives the best ranking quality overall and for sparse users, and how far
+        can the differences be attributed to the placement itself?
   \item[RQ2] Does blending the private part with population knowledge, with a data-driven
         $\alpha_u$, improve over keeping the private part fully local?
-  \item[RQ3] How much of the gap between the reproduced and the published PFedRec number is due
-        to the scoring protocol (post-tuning and the negative-sampling pool) rather than to the
-        participation fraction?
-  \item[RQ4] What do the placements cost in uploaded bytes and in what an honest-but-curious
-        server can infer about a user?
-  \item[RQ5] What evaluation safeguards are necessary for stateful clients, and what does a calibrated run
-        show about stale private parts at low participation?
+  \item[RQ3] What contribution of post-tuning and its negative-sampling pool can be quantified
+        in the gap between the reproduced and the published PFedRec number, and which components
+        remain unresolved?
+  \item[RQ4] What does each placement upload per participation, in parameters and bytes, and
+        through which channels can an honest-but-curious server learn about a user?
+  \item[RQ5] What evaluation safeguards detect invalid scoring of stateful clients, and what
+        does a calibrated run show about stale private parts at low participation?
 \end{description}
 
-The hypotheses below were formulated before the corresponding experiments were run; H1 is the
-original thesis hypothesis and is reported as refuted.
+The four hypotheses have different standing. H1 is the original thesis hypothesis, stated
+before the federated runs, and is reported as refuted. H4 was registered before its experiment
+together with the predictions A1--A5 (Appendix~\ref{app:posttune}). H2 and H3 were not
+registered: they were written down after the corresponding runs and re-scorings (the
+re-scorings behind H3 had been set up to look for a gain from blending) and are stated in the
+narrower form that these runs can address. Their assessment in
+Section~\ref{sec:disc-hypotheses} is therefore descriptive, not a confirmatory test.
 
 \begin{hypothesis}[H1, original]
 The adaptive method beats the three other placements on \ndcg{}, including on sparse users.
 \end{hypothesis}
 \begin{hypothesis}[H2]
-Keeping the user vector private beats averaging it, in an otherwise identical configuration.
+Keeping the user vector private beats averaging it under matched BPR hyper-parameters.
 \end{hypothesis}
 \begin{hypothesis}[H3]
 On the PFedRec model, replacing the private head by the population-mean head lowers \ndcg{}, and
-no blend $\alpha_u \wu + (1-\alpha_u)\bar{\vect{w}}$ with $\alpha_u<1$ recovers the loss.
+neither a common blend $\alpha \wu + (1-\alpha)\bar{\vect{w}}$ with $\alpha<1$ on a grid nor the
+hierarchical-conditional per-user weight $\alpha_u$ of the adaptive method improves overall
+\ndcg{} over the private head.
 \end{hypothesis}
 \begin{hypothesis}[H4]
 Scoring PFedRec with a client-side post-tuned item table lowers \ndcg{} when the test item can be
 drawn as a training negative and raises it when the test item is excluded from the negatives, as
-in the official code (registered as predictions A1--A5, Appendix~\ref{app:posttune}).
+in the official code (registered with the predictions A1--A5, of which A1--A3 state this
+hypothesis; Appendix~\ref{app:posttune}).
 \end{hypothesis}
 
 \section{Scope and Limitations}
@@ -127,49 +141,63 @@ in the official code (registered as predictions A1--A5, Appendix~\ref{app:posttu
 
 The study uses one dataset (MovieLens 1M), one random seed for the federated runs, one
 cross-device protocol ($N=\NClients$, $C=\ParticipationC$, $R=\NRounds$) and four methods that
-differ in more than the placement (loss, embedding dimension, optimiser; Section~\ref{sec:disc-fairness}).
+differ in more than the placement (loss, embedding dimension, optimiser and implementation
+details of the modules; Sections~\ref{sec:res-main} and~\ref{sec:disc-fairness}).
 Statistical statements are paired per-user tests on a single run, so they describe variability
 across users, not across seeds. The best round of each run is selected on the held-out test item
-because the protocol has no validation item; the inflation this causes is reported in
-Section~\ref{sec:setup-validity}. The participation fraction is not varied, so the share of the
-PFedRec gap that is due to $C$ is bounded only indirectly. The training negatives of the
-federated runs, including the calibration epoch of the PFedRec run, exclude the held-out test
-item, as the released PFedRec code does (Section~\ref{sec:setup-protocol}); the size of this leak is measured for the post-tuning step
-only, and the runs were not repeated without it.
+because the protocol has no validation item; the bias of this test-based selection was not
+estimated, and Section~\ref{sec:setup-validity} reports only a descriptive peak-to-tail gap of
+the in-loop metric. The participation fraction is not varied, so the share of the PFedRec gap
+that is due to $C$ is not isolated in this study. Through an implementation error of this
+thesis, the training negatives of the federated runs, including the calibration epoch of the
+PFedRec run, exclude the held-out test item, the same exclusion as in the released PFedRec code
+(Section~\ref{sec:setup-protocol}); the effect of this leak is measured for the post-tuning
+step only, and the runs were not repeated without it.
 
 \section{Contributions}
 \label{sec:intro-contributions}
 
 \begin{enumerate}[label=C\arabic*, leftmargin=2.5em]
-  \item \textbf{A placement study under one cross-device protocol.} Four placements of the
-        private part are compared on \DsUsers{} clients (Chapter~\ref{ch:results}). The
-        comparison is controlled only within the BPR family: keeping the user vector private
-        improves \ndcg{} by \GainPersonalizedVsBaselinePct\% over averaging it in an otherwise
-        identical BPR configuration, with the caveats of Section~\ref{sec:res-main} (a shared
-        training-time leak, different code revisions, the restore mismatch of Personalized). The private head on a shared item table reaches
-        \NdcgPfedrec{} with the paper's hyper-parameters, which differ from the BPR methods in loss,
-        optimiser, dimension and calibration; on that model the private head is worth
-        \AbsDeltaHeadGlobalHead{} \ndcg{} against the population head and a data-driven blend adds
-        nothing ($\alpha^\star=\HeadAlphaStarGlobal$ on a grid of \HeadAlphaGridSize{} values).
-        Differences between methods are comparisons of means from one seed; paired per-user tests
-        are reported where per-user scores exist.
-  \item \textbf{A negative result with identified causes.} The adaptive method is analysed rather
-        than discarded: the blending weight pulls taste toward the mean, the per-user network has
-        \ParamsPersonalMlp{} parameters for a median of \DsMedianTrainInteractions{} training
-        interactions, and the
-        upload of the user vector weakens the privacy boundary (Sections~\ref{sec:res-adaptive}
-        and~\ref{sec:disc-adaptive}).
+  \item \textbf{A comparison of four placements, each at its own configuration, under one
+        cross-device protocol.} Four placements of the
+        private part are compared on \DsUsers{} clients (Chapter~\ref{ch:results}). Only the BPR
+        pair shares its hyper-parameters: Personalized (private user vector) scored
+        \NdcgPersonalized{} \ndcg{} against \NdcgBaseline{} for the Baseline (averaged user vector;
+        +\GainPersonalizedVsBaselinePct\%) in these runs, a difference that cannot be attributed
+        to the placement alone (a training-time test-item leak, implementation differences
+        between the two modules and the restore mismatch of Personalized;
+        Section~\ref{sec:res-main}). The private head on a shared item table reaches
+        \NdcgPfedrec{} with the paper's hyper-parameters plus a final calibration of the heads, a
+        configuration that differs from the BPR methods in loss, number of training negatives,
+        optimiser and dimension. On that model, substituting the population-mean
+        head for the private heads at scoring time lowers \ndcg{} by \AbsDeltaHeadGlobalHead,
+        and neither a common mixing weight $\alpha<1$ on the \HeadAlphaGridSize-point grid (the
+        best weight is $\alpha^\star=\HeadAlphaStarGlobal$, the own head) nor the tested
+        hierarchical-conditional rule improves overall \ndcg{} over the own head.
+        Differences between methods are comparisons of means from one seed and are descriptive;
+        the comparisons within the PFedRec model hold its training fixed and are reported with
+        paired per-user tests (Section~\ref{sec:disc-fairness}).
+  \item \textbf{A negative result with plausible explanations.} The adaptive method is analysed
+        rather than discarded. Two explanations of its accuracy are stated with the evidence
+        available, neither tested by an ablation on the adaptive run: the blending weight pulls
+        taste toward the mean (measured indirectly, on the PFedRec head), and the per-user network
+        has \ParamsPersonalMlp{} parameters for a median of \DsMedianTrainInteractions{} training
+        interactions (a capacity count). Separately, its upload of the user vector is a privacy
+        drawback (Sections~\ref{sec:res-adaptive} and~\ref{sec:disc-adaptive}).
   \item \textbf{A privacy analysis.} A threat model for an honest-but-curious server and the
         parameters and bytes uploaded per placement (Section~\ref{sec:res-privacy}); no
         empirical attack is run.
-  \item \textbf{Valid evaluation of stateful clients.} A cold-state evaluation error (on
-        the cited run, a fresh head per user scores \ColdEvalRatioSameSet{} times lower than the
-        trained heads on the same users), the counters and the offline
-        re-scoring tool that prevent it, the declaration of the training-time test-item leak and
-        of the best-round-restore mismatch, and a measured decomposition of the PFedRec
-        reproduction gap that isolates the post-tuning step, complementing the leak reported by
-        Gui et al.~\cite{gui2026fedsc} (Sections~\ref{sec:setup-validity},
-        \ref{sec:res-pfedrec} and~\ref{sec:res-staleness}).
+  \item \textbf{Valid evaluation of stateful clients.} A cold-state evaluation error
+        (re-created on the cited run, a fresh head per user scores \NdcgHeadRandom{} against
+        \NdcgPfedrec{} for the trained heads on the same users), the cache-miss counters, validity records and offline
+        re-scoring tool that detect it, and the identification of the best-round-restore
+        mismatch. A measurement of the effect of the post-tuning negative pool on the PFedRec
+        model, with the remaining components of the reproduction gap named but not isolated;
+        this measurement complements the earlier report of the leak by Gui et
+        al.~\cite{gui2026fedsc} (Sections~\ref{sec:setup-validity}, \ref{sec:res-pfedrec}
+        and~\ref{sec:res-staleness}). The training-time test-item leak of this thesis's own
+        runs is an implementation error, declared as a limitation and not claimed as a
+        contribution.
 \end{enumerate}
 
 \section{Thesis Structure}

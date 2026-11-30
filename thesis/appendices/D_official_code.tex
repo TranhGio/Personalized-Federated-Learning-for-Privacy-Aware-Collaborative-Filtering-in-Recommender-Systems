@@ -19,12 +19,14 @@ training set.
 Method \code{\_sample\_negative} (lines 77--81), called in the constructor on the \emph{full}
 rating frame, and method \code{store\_all\_train\_data} (lines 87--89); the statements are shown
 simplified, each is one line in the file:
+{\small
 \begin{verbatim}
 interacted  = ratings.groupby('userId')['itemId'].apply(set)  # L77-78
 negative_items = item_pool - interacted                       # L79
 eval_negs   = random.sample(negative_items, 198)              # L80
 train_negs  = random.sample(negative_items, num_negatives)    # L87-89
 \end{verbatim}
+}
 The set \code{interacted\_items} is built from all of a user's interactions, so it contains the
 test and the validation item, and \code{negative\_items} never contains them. The 198 samples are
 the 99 validation and the 99 test negatives, drawn once. Every training positive receives

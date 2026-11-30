@@ -4,11 +4,14 @@
 \toprule
 Aspect & Baseline & Personalized & PFedRec & Adaptive \\
 \midrule
-Loss & BPR & BPR & BCE (4 negatives) & BPR \\
+Loss (training negatives per positive) & BPR (1) & BPR (1) & BCE (4) & BPR (1) \\
 Embedding dimension & 64 & 64 & 32 & 64 \\
-Optimizer & Adam & Adam & SGD (alternating) & Adam \\
+Optimizer (weight decay) & Adam ($10^{-5}$) & Adam ($10^{-5}$) & SGD, alternating (0) & Adam ($10^{-5}$) \\
+Proximal term applied by the clients & $\mu=0.01$, all parameters & $\mu=0.01$, global part & none & $\mu=0.01$, global part \\
+Client weights in the aggregation & uniform$^{\ast}$ & training examples & uniform & training examples \\
+Round index sent to the clients & no$^{\ast}$ & yes & yes & yes \\
 Strategy & fedavg & fedavg & fedavg & fedprox \\
-Final calibration of the local part & n/a & no & yes (1 epoch, items frozen) & no \\
+Final calibration of the local part & n/a & no & yes (1 epoch, items frozen) & yes (1 epoch after the restore) \\
 Best round (selected on the test item) & 83 & 33 & 83 & 83 \\
 Extra upload beyond the global part & none & none & none & $p_u$ (prototype) \\
 Private state restored at the best round & n/a (all global) & no & no (re-aligned by calibration) & yes (cache snapshot) \\

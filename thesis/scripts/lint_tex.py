@@ -28,9 +28,10 @@ MAIN = THESIS / "main.tex"
 # Macros that LaTeX, the packages or fptmse.sty define; anything else that looks like a
 # custom macro (capitalised, letters only) must come from tables/numbers.tex.
 KNOWN_PREFIXES = ("Ds", "Run", "Ndcg", "Hr", "Pt", "Head", "Params", "Stale", "Cold", "Cache",
-                  "Inflation", "Gain", "Delta", "Published", "Official", "Central", "Dim", "Mlp",
+                  "PeakToTail", "Gain", "Delta", "Published", "Official", "Central", "Dim", "Mlp",
                   "N", "Participation", "Seed", "Clients", "Expected", "Gap", "Prototype",
-                  "Contrastive", "Alpha", "Fedsc", "Gpfedrec", "AfterBest", "BeforeBest", "Bytes", "Soft")
+                  "Contrastive", "Alpha", "Fedsc", "Gpfedrec", "AfterBest", "BeforeBest", "Bytes", "Soft",
+                  "Proximal", "TrainLoss")
 
 
 def strip_comments(text: str) -> str:

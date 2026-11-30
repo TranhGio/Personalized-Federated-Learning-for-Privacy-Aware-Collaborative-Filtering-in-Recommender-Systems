@@ -74,7 +74,7 @@ class RunSpec:
 RUNS: List[RunSpec] = [
     RunSpec("baseline", "baseline", "20260725-093704-e81518", "Baseline (all-global BPR-MF)",
             "none (all parameters global)"),
-    RunSpec("personalized", "personalized", "20260610-064423-f18e64", "Personalized (split learning)",
+    RunSpec("personalized", "personalized", "20260610-064423-f18e64", "Personalized (private user vector)",
             "user vector kept on device"),
     RunSpec("pfedrec", "pfedrec", "20260726-083121-cf72e0", "PFedRec (+ final calibration)",
             "private scoring head", "final head calibration, 1 epoch"),
@@ -214,10 +214,25 @@ def load_run(spec: RunSpec) -> RunData:
     fm = results["final_metrics"]
     history = {int(k): v for k, v in results["eval_metrics_history"].items()}
     cfg = dict(results["federated_config"])
+    # Training negatives per positive: the value the clients USED, derived from the training
+    # metrics (num_training_examples = num_positives * (1 + negatives)). The manifest field
+    # num_train_negatives is the mode-profile value (4) and is NOT what the BPR modules ran
+    # with (their run config sets num-negatives = 1); review finding 2026-11-29.
+    th = results.get("train_metrics_history") or {}
+    ratios = {round(float(v["num_training_examples"]) / float(v["num_positives"]), 6)
+              for v in th.values() if v.get("num_positives")}
+    if len(ratios) != 1:
+        raise ValueError(f"{spec.key}: training negatives per positive not constant: {sorted(ratios)}")
+    used_neg = int(round(ratios.pop())) - 1
+    if cfg.get("num_negatives") not in (None, used_neg):
+        raise ValueError(f"{spec.key}: configured num_negatives {cfg['num_negatives']} != used {used_neg}")
+    cfg["num_negatives"] = used_neg
+    # Round index: logged by the clients; a constant value means the server never sent it
+    # (the client then falls back to 1 for the negative-sampling and candidate seeds).
+    cfg["_round_index_sent"] = len({v.get("round_num") for v in th.values()}) > 1
     # Values that the BPR modules take from the mode profile
     # (scripts/foundation/fedrec_foundation/mode.py, thesis_crossdevice_main) rather than
-    # from federated_config; the manifest records the negatives actually used.
-    cfg.setdefault("num_negatives", results["_manifest"].get("num_train_negatives"))
+    # from federated_config.
     if cfg.get("mode") == "thesis_crossdevice_main":
         cfg.setdefault("local_epochs", 1)
         cfg.setdefault("optimizer", "adam")
@@ -295,11 +310,66 @@ Dense users ($[100, \infty)$) & %s \\
     write_table("tab_dataset.tex", body, "MovieLens 1M statistics from data/ml-1m/ratings.dat; groups by training count")
 
 
+# Final calibration: results.json has no calibration block for any run. PFedRec cf72e0 carries
+# the launch label thesis_run_label = "ablation_final_calibration=true" in its manifest
+# (checked in table_runs). Adaptive 869730 carries no label: its launch wrapper
+# .bug-investigation/run_rerun_adaptive_dual_warm_v2.sh passes final-calibration-enabled=true
+# (one epoch on every client after the snapshot restore, globals discarded). Its run log stays
+# on the training machine (git-ignored); the two "[D-06.7]" lines of that log, read there on
+# 2026-11-30, are kept verbatim in CALIBRATION_LOG_EXCERPT.txt next to results.json and are
+# checked below, so the "yes" of Tables 4.2 and 6.1 has a file in the repository behind it.
+ADAPTIVE_CALIBRATION_EXCERPT = "CALIBRATION_LOG_EXCERPT.txt"
+
+
+def check_adaptive_calibration_excerpt(run_dir: Path, num_users: int = 6040) -> None:
+    """Raise unless the log excerpt of the Adaptive run reports a complete calibration pass.
+
+    Parameters
+    ----------
+    run_dir : Path
+        Result directory of the cited Adaptive run.
+    num_users : int
+        Number of clients the pass must have covered.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the excerpt file is absent.
+    ValueError
+        If no line of it reads "Calibration pass complete: N/N clients succeeded (0 errors)".
+    """
+    path = run_dir / ADAPTIVE_CALIBRATION_EXCERPT
+    if not path.is_file():
+        raise FileNotFoundError(
+            f"{path} is missing: the thesis states that the Adaptive run ends with a final "
+            "calibration (3.3.4, 4.4, 5.5, 6.2, 6.4, 6.6, Appendix C, Tables 4.2 and 6.1)")
+    wanted = f"[D-06.7] Calibration pass complete: {num_users}/{num_users} clients succeeded (0 errors)"
+    lines = [ln for ln in path.read_text().splitlines() if not ln.startswith("#")]
+    if not any(wanted in ln for ln in lines):
+        raise ValueError(f"{path}: no line reports a complete calibration pass of {num_users} clients")
+
+
+def calibration_cell(key: str, long: bool = False) -> str:
+    """Text of the 'final calibration' cell of one cited run (Tables 4.2 and 6.1)."""
+    if key == "pfedrec":
+        return "yes (1 epoch, items frozen)" if long else "yes"
+    if key == "adaptive":
+        return "yes (1 epoch after the restore)" if long else "yes"
+    if key == "baseline":
+        return "n/a" if long else "no"
+    return "no"
+
+
 def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
+    labels = {k: str(rd.results["_manifest"].get("thesis_run_label", "")) for k, rd in runs.items()}
+    if labels["pfedrec"] != "ablation_final_calibration=true" or "calibration" in labels["adaptive"] \
+            or "calibration" in str(nocal.results["_manifest"].get("thesis_run_label", "")):
+        raise ValueError(f"calibration labels of the manifests changed ({labels}); Appendix C describes them")
+    check_adaptive_calibration_excerpt(runs["adaptive"].spec.dir)
     rows = []
     for key in ("baseline", "personalized", "pfedrec", "adaptive"):
         rd = runs[key]
-        cal = "yes" if key == "pfedrec" else "no"
+        cal = calibration_cell(key)
         hours = rd.wall_hours
         rows.append((rd.spec.label, str(rd.best_round), cal,
                      rd.validity["status"], f"{hours:.0f}" if hours else "--"))
@@ -324,6 +394,39 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
     body += [r"\bottomrule", r"\end{tabular}"]
     write_table("tab_runs.tex", "\n".join(body),
                 "run provenance from results.json (_manifest.git_commit, final_metrics.best_round) and EVAL_VALIDITY.json")
+
+
+def effective_weighting(runs: Dict[str, RunData]) -> Dict[str, str]:
+    """Classify the client weights each run actually used: 'uniform' or 'training examples'.
+
+    The server averages the clients' reported ``num_positives`` with the same weights it
+    passes to the aggregation, so the logged per-round mean identifies them: it equals the
+    plain mean of the selected clients' interaction counts under uniform weights and the
+    count-weighted mean when clients are weighted by their number of training examples
+    (proportional to their positives). Checked on rounds 1, 50 and 100.
+    """
+    rows = list(csv.DictReader((CF72E0 / "reeval_cached_best_per_user.csv").open()))
+    n_int = {int(r["pid"]): int(r["n_interactions"]) for r in rows}
+    out: Dict[str, str] = {}
+    for key, rd in runs.items():
+        sel = rd.results["selected_clients_per_round"]
+        th = rd.results["train_metrics_history"]
+        kinds = set()
+        for rnd in (1, 50, 100):
+            pids = [int(p) for p in sel[rnd - 1]]
+            uniform = sum(n_int[p] for p in pids) / len(pids)
+            weighted = sum(n_int[p] ** 2 for p in pids) / sum(n_int[p] for p in pids)
+            logged = float(th[str(rnd)]["num_positives"])
+            if abs(logged - uniform) < 1e-6 * max(1.0, uniform):
+                kinds.add("uniform")
+            elif abs(logged - weighted) < 1e-6 * max(1.0, weighted):
+                kinds.add("training examples")
+            else:
+                raise ValueError(f"{key} round {rnd}: logged mean {logged} is neither uniform nor weighted")
+        if len(kinds) != 1:
+            raise ValueError(f"{key}: inconsistent weighting across rounds: {kinds}")
+        out[key] = kinds.pop()
+    return out
 
 
 def table_main(runs: Dict[str, RunData], nocal: RunData, centralized: dict, num: Numbers) -> None:
@@ -381,25 +484,27 @@ def table_main(runs: Dict[str, RunData], nocal: RunData, centralized: dict, num:
 
 def table_main_groups(runs: Dict[str, RunData]) -> None:
     """Per-group table with user counts, NDCG@10, HR@10 for the four methods."""
-    body = [r"\begin{tabular}{llrrrr}", r"\toprule",
-            r"Method & Group & Users & NDCG@10 & HR@10 & MRR \\", r"\midrule"]
+    # None of the four federated runs logged MRR in final_metrics.best (checked below), so
+    # the table has no MRR column; MRR exists only for the re-scorings of the PFedRec run.
+    # (The baseline's final_metrics.last holds a sampled_mrr from an end-of-run server-side
+    # diagnostic evaluation; it is not the protocol's scoring and is not used.)
+    body = [r"\begin{tabular}{llrrr}", r"\toprule",
+            r"Method & Group & Users & NDCG@10 & HR@10 \\", r"\midrule"]
     for key in ("baseline", "personalized", "pfedrec", "adaptive"):
         rd = runs[key]
         b = rd.best
+        if any("mrr" in k.lower() for k in b):
+            raise ValueError(f"{key}: final_metrics.best has an MRR key; add the column back")
         first = True
         for g in ("overall",) + GROUPS:
             gg = None if g == "overall" else g
-            try:
-                mrr = f4(metric(b, "mrr", gg))
-            except KeyError:
-                mrr = "--"
             body.append(f"{rd.spec.label if first else ''} & {g} & {n_users(b, gg):,} & "
-                        f"{f4(metric(b, 'ndcg@10', gg))} & {f4(metric(b, 'hr@10', gg))} & {mrr} \\\\")
+                        f"{f4(metric(b, 'ndcg@10', gg))} & {f4(metric(b, 'hr@10', gg))} \\\\")
             first = False
         body.append(r"\midrule")
     body[-1] = r"\bottomrule"
     body.append(r"\end{tabular}")
-    write_table("tab_main_groups.tex", "\n".join(body), "final_metrics.best per group; MRR only where the run logged it")
+    write_table("tab_main_groups.tex", "\n".join(body), "final_metrics.best per group (the best-round blocks hold no MRR)")
 
 
 def table_last_round(runs: Dict[str, RunData]) -> None:
@@ -481,7 +586,7 @@ def table_posttune_wilcoxon(stats: dict, per_user: List[Dict[str, str]], cached:
         if d < 0 and float(r["sampled_ndcg@10"]) == 0.0 and r["test_row_touched"] == "1":
             zero_losers[cell] += 1
     body = [r"\begin{tabular}{lrrrrrr}", r"\toprule",
-            r"Cell & $\Delta$NDCG@10 [95\% CI] & $n_+/n_-/n_0$ & $p$ one-sided & $p$ two-sided & $p$ Pratt & $r$ \\",
+            r"Condition & $\Delta$NDCG@10 [95\% CI] & $n_+/n_-/n_0$ & $p$ one-sided & $p$ two-sided & $p$ Pratt & $r$ \\",
             r"\midrule"]
     for cell in cells:
         s = _scope(stats, cell, "overall")
@@ -517,7 +622,7 @@ def table_posttune_wilcoxon(stats: dict, per_user: List[Dict[str, str]], cached:
 
     # per-group appendix table
     body = [r"\begin{tabular}{llrrrrrr}", r"\toprule",
-            r"Cell & Group & $\Delta$NDCG@10 & 95\% CI & $\Delta$HR@10 & $p$ one-sided & $p$ Pratt & $n_+/n_-/n_0$ \\",
+            r"Condition & Group & $\Delta$NDCG@10 & 95\% CI & $\Delta$HR@10 & $p$ one-sided & $p$ Pratt & $n_+/n_-/n_0$ \\",
             r"\midrule"]
     for cell in cells:
         for g in GROUPS:
@@ -590,7 +695,7 @@ def table_posttune_cells(qu: dict) -> None:
         (lab, cells[c]) for c, lab in (("a0.00_E1_clean", "$E=1$, clean"), ("a0.00_E1_leaky", "$E=1$, official-code"),
                                        ("a0.00_E3_clean", "$E=3$, clean"), ("a0.00_E3_leaky", "$E=3$, official-code"))]
     body = [r"\begin{tabular}{llrrrr}", r"\toprule",
-            r"Cell & Metric & Overall & Sparse & Medium & Dense \\", r"\midrule"]
+            r"Condition & Metric & Overall & Sparse & Medium & Dense \\", r"\midrule"]
     for lab, m in rows:
         for j, (name, met) in enumerate((("NDCG@10", "ndcg@10"), ("HR@10", "hr@10"), ("MRR", "mrr"))):
             cols = [f4(metric(m, met, g)) for g in (None,) + GROUPS]
@@ -654,6 +759,78 @@ def table_head_counterfactuals(num: Numbers) -> None:
     num.add("HeadAlphaStarRecorded", f"{float(grid['alpha_star_global']):.2f}", "reeval_alpha_grid_best.json alpha_star_global")
     num.add("HeadAlphaGridStep", f"{sorted(float(k) for k in grid['metrics_by_alpha'])[1]:.2f}", "grid step")
     num.add("HeadAlphaGridSize", str(len(grid["metrics_by_alpha"])), "number of alpha values on the grid")
+    # per-user oracle alpha: fitted on the held-out test item, a diagnostic only (review FB-03)
+    oracle = load_json(CF72E0 / "reeval_alpha_oracle_user_best.json")
+    num.add("HeadAlphaOracleUserNdcg", f4(metric(oracle["metrics"], "ndcg@10")),
+            "reeval_alpha_oracle_user_best.json metrics.sampled_ndcg@10; alpha fitted per user on the test item (diagnostic, never a result)")
+    hist = oracle["alpha_histogram"]
+    if sum(hist.values()) != int(oracle["metrics"]["evaluated_users"]):
+        raise ValueError("oracle alpha histogram does not cover all users")
+    num.add("HeadAlphaOracleUserKeepOne", f"{int(hist['1.00']):,}",
+            "reeval_alpha_oracle_user_best.json alpha_histogram['1.00']: users for whom the oracle keeps alpha = 1 (ties go to the larger alpha)")
+    # How much of that count is the tie rule (reeval.py oracle_user: v >= best_v, so ties go
+    # to the largest alpha): recomputed from the per-user grid scores.
+    grows = list(csv.DictReader((CF72E0 / "reeval_alpha_grid_best_per_user.csv").open()))
+    gcols = sorted((c for c in grows[0] if c.startswith("ndcg@a")), key=lambda c: float(c.split("@a")[1]))
+    if len(gcols) != len(grid["metrics_by_alpha"]) or float(gcols[-1].split("@a")[1]) != 1.0:
+        raise ValueError("alpha grid per-user CSV does not match the grid")
+    keep_one = all_tied = strict_one = 0
+    for r in grows:
+        vals = [float(r[c]) for c in gcols]
+        if vals[-1] == max(vals):
+            keep_one += 1
+            if len(set(vals)) == 1:
+                all_tied += 1
+            if all(x < vals[-1] for x in vals[:-1]):
+                strict_one += 1
+    if keep_one != int(hist["1.00"]):
+        raise ValueError(f"oracle alpha = 1 count recomputed from the grid ({keep_one}) != histogram ({hist['1.00']})")
+    num.add("HeadAlphaOracleUserAllTied", f"{all_tied:,}",
+            "reeval_alpha_grid_best_per_user.csv: users with the same NDCG@10 at all grid weights (the oracle's tie rule assigns them alpha = 1)")
+    num.add("HeadAlphaOracleUserStrictOne", f"{strict_one:,}",
+            "reeval_alpha_grid_best_per_user.csv: users whose NDCG@10 at alpha = 1 is strictly above every other grid weight")
+    # cross-fitted bucket weights: alpha chosen per bucket on one half of the users (even/odd
+    # pid) and applied to the other half; three bucketings (activity group, interaction decile,
+    # staleness). The only blend with a data-driven weight that is not fitted on the scored item.
+    cross = load_json(CF72E0 / "reeval_alpha_oracle_group_best.json")
+    fams = cross["bucket_tables"]["families"]
+    if sorted(fams) != ["n_interactions_decile", "staleness", "user_group"]:
+        raise ValueError(f"unexpected cross-fit families: {sorted(fams)}")
+    best_cross = max(float(f["crossfit"]["sampled_ndcg@10"]) for f in fams.values())
+    if abs(best_cross - float(cross["bucket_tables"]["best_crossfit_ndcg"])) > 1e-12:
+        raise ValueError("best cross-fitted NDCG does not match the recorded value")
+    ref_ndcg = metric(load_json(CF72E0 / "reeval_cached_best.json")["metrics"], "ndcg@10")
+    if abs(float(cross["verdict"]["reference_ndcg"]) - ref_ndcg) > 1e-12:
+        raise ValueError("cross-fit reference differs from the cached reference")
+    if best_cross >= ref_ndcg:
+        raise ValueError("a cross-fitted blend beats the own head; the text of 5.3/6.1 must change")
+    num.add("HeadAlphaCrossfitNdcg", f4(best_cross),
+            "reeval_alpha_oracle_group_best.json bucket_tables.best_crossfit_ndcg (best of 3 bucketings, fit on one half of the users, applied to the other)")
+    num.add("HeadAlphaCrossfitDelta", signed(best_cross - ref_ndcg),
+            "best cross-fitted NDCG@10 minus cached (= verdict.delta_gate)")
+    # The same bucket weights fitted AND scored on the same users (in-sample, i.e. selected on
+    # the scored users' test items) do exceed the own head; 5.3 says so.
+    in_sample = [float(f["in_sample"]["sampled_ndcg@10"]) for f in fams.values()]
+    if not all(v > ref_ndcg for v in in_sample):
+        raise ValueError("an in-sample bucket fit no longer exceeds the own head; rewrite 5.3")
+    num.add("HeadAlphaInSampleGainMax", f4(max(in_sample) - ref_ndcg),
+            "reeval_alpha_oracle_group_best.json bucket_tables.families.*.in_sample: largest in-sample bucket-fit NDCG@10 minus cached")
+    # common weights by user group: the claim 'no common weight < 1 improves' is about overall
+    # NDCG@10; record where it fails per group so the text can say so.
+    top = max(grid["metrics_by_alpha"], key=float)
+    if float(top) != 1.0 or best_alpha != 1.0:
+        raise ValueError("alpha grid: the best overall weight is no longer 1; rewrite 5.3")
+    better: Dict[str, List[float]] = {}
+    for g in GROUPS:
+        ref_g = float(grid["metrics_by_alpha"][top][f"sampled_ndcg@10/{g}"])
+        better[g] = [float(v[f"sampled_ndcg@10/{g}"]) - ref_g for k, v in grid["metrics_by_alpha"].items()
+                     if k != top and float(v[f"sampled_ndcg@10/{g}"]) > ref_g]
+    if better["sparse"] or better["medium"] or not better["dense"]:
+        raise ValueError(f"alpha grid per-group pattern changed: { {g: len(v) for g, v in better.items()} }")
+    num.add("HeadAlphaDenseBetterCount", str(len(better["dense"])),
+            "reeval_alpha_grid_best.json: number of common weights < 1 whose dense-group NDCG@10 exceeds that of alpha = 1 (none in sparse/medium)")
+    num.add("HeadAlphaDenseGainMax", f4(max(better["dense"])),
+            "largest such dense-group gain over alpha = 1")
 
 
 def table_head_tests(num: Numbers) -> None:
@@ -684,6 +861,10 @@ def table_head_tests(num: Numbers) -> None:
         for g in GROUPS:
             gb = stats["groups"][key][g]
             num.add(f"HeadTest{mk}{GROUP_LABEL[g]}Delta", signed(gb["mean_delta"]), f"groups.{key}.{g}.mean_delta")
+        # 5.3 states that in every row the loss is smallest in the dense group
+        gd = {g: float(stats["groups"][key][g]["mean_delta"]) for g in GROUPS}
+        if not (gd["dense"] > gd["sparse"] and gd["dense"] > gd["medium"] and max(gd.values()) < 0):
+            raise ValueError(f"{key}: the dense group no longer has the smallest loss ({gd}); rewrite 5.3")
     body += [r"\bottomrule", r"\end{tabular}"]
     write_table("tab_head_tests.tex", "\n".join(body),
                 "stats_head_counterfactuals.json: paired per-user tests vs the own calibrated head (Wilcoxon, Pratt, Holm over 6 rows)")
@@ -709,7 +890,7 @@ def table_params_comm(runs: Dict[str, RunData], num: Numbers) -> None:
     ad_local = split_local + mlp + 3  # concat fusion: Linear(2,1) = 3 params
     rows = [
         ("Baseline (all-global BPR-MF)", base_global, 0, base_global),
-        ("Personalized (split learning)", split_global, split_local, split_global),
+        ("Personalized (private user vector)", split_global, split_local, split_global),
         ("PFedRec", pf_global, pf_local, pf_global),
         ("Adaptive (dual-level)", split_global, ad_local, split_global + d_mf),
     ]
@@ -744,10 +925,16 @@ def table_params_comm(runs: Dict[str, RunData], num: Numbers) -> None:
 
 
 def table_hyperparams(runs: Dict[str, RunData]) -> None:
+    # Footnote marks are explained in the caption (thesis/appendices/B_configurations.tex):
+    # a = value the clients used (derived in load_run), b = code default not recorded in the
+    # result files, c = configured weighting not applied, d = proximal term applied by the
+    # clients whatever the recorded strategy.
+    weights = effective_weighting(runs)
     keys = [("strategy", "Strategy"), ("model_type", "Model type"), ("embedding_dim", "Embedding dim"),
             ("latent_dim", "Latent dim"), ("learning_rate", "Learning rate"), ("lr", "Learning rate (head)"),
             ("lr_eta", "Item LR multiplier $\\eta$"), ("local_epochs", "Local epochs"),
-            ("num_negatives", "Training negatives"), ("proximal_mu", "FedProx $\\mu$"), ("dropout", "Dropout"),
+            ("num_negatives", "Training negatives$^{a}$"), ("_weight_decay", "Weight decay"),
+            ("proximal_mu", "Proximal coefficient $\\mu$ (applied$^{d}$)"), ("dropout", "Dropout"),
             ("fraction_train", "Participation $C$"), ("num_rounds", "Rounds $R$"), ("weight_policy", "Aggregation weights"),
             ("loss", "Loss"), ("optimizer", "Optimizer"), ("fusion_type", "Fusion"), ("mlp_hidden_dims", "PersonalMLP hidden"),
             ("prototype_momentum", "Prototype momentum"), ("checkpoint_rule", "Checkpoint rule"), ("run_seed", "Seed")]
@@ -759,7 +946,24 @@ def table_hyperparams(runs: Dict[str, RunData]) -> None:
         vals = []
         present = False
         for k in order:
+            if key == "_weight_decay":
+                # BPR modules: optim.Adam(weight_decay=run_config 'weight-decay', default 1e-5)
+                # in every reachable revision of the three task.py files; not recorded in
+                # results.json. PFedRec: l2_regularization of its federated_config.
+                present = True
+                if k == "pfedrec":
+                    vals.append(f"{float(runs[k].cfg['l2_regularization']):g}")
+                else:
+                    vals.append(r"$10^{-5}$\,$^{b}$")
+                continue
             v = runs[k].cfg.get(key)
+            if key == "weight_policy" and v is not None:
+                configured = {"num_positives": "training examples", "num_training_examples": "training examples",
+                              "uniform": "uniform"}[str(v)]
+                if weights[k] != configured:
+                    present = True
+                    vals.append(weights[k] + "$^{c}$")
+                    continue
             if v is None:
                 vals.append("--")
             else:
@@ -768,19 +972,42 @@ def table_hyperparams(runs: Dict[str, RunData]) -> None:
         if present:
             body.append(f"{lab} & " + " & ".join(vals) + r" \\")
     body += [r"\bottomrule", r"\end{tabular}"]
-    write_table("tab_hyperparams.tex", "\n".join(body), "federated_config of each cited run (results.json)")
+    write_table("tab_hyperparams.tex", "\n".join(body),
+                "federated_config of each cited run (results.json); negatives and effective weights derived from the training metrics")
 
 
 def table_asymmetries(runs: Dict[str, RunData]) -> None:
+    weights = effective_weighting(runs)
+    order = ("baseline", "personalized", "pfedrec", "adaptive")
+    neg = {k: int(runs[k].cfg["num_negatives"]) for k in order}
+    if [neg[k] for k in order] != [1, 1, 4, 1]:
+        raise ValueError(f"training negatives changed ({neg}); the text states one / four in words")
+    sent = {k: bool(runs[k].cfg["_round_index_sent"]) for k in order}
+    if [sent[k] for k in order] != [False, True, True, True]:
+        raise ValueError(f"round-index pattern changed ({sent}); sections 4.2 and 5.1 describe it")
+    if [weights[k] for k in order] != ["uniform", "training examples", "uniform", "training examples"]:
+        raise ValueError(f"effective weights changed ({weights}); sections 3.3.1, 4.3.1 and 5.1 describe them")
+    mu = {k: runs[k].cfg.get("proximal_mu") for k in order}
+    if not (mu["baseline"] == mu["personalized"] == mu["adaptive"] == 0.01 and mu["pfedrec"] is None):
+        raise ValueError(f"proximal coefficients changed ({mu})")
+    yn = lambda b: "yes" if b else r"no$^{\ast}$"  # noqa: E731
+    wtxt = lambda k: weights[k] + (r"$^{\ast}$" if k == "baseline" else "")  # noqa: E731
     body = [r"\begin{tabular}{lllll}", r"\toprule",
             r"Aspect & Baseline & Personalized & PFedRec & Adaptive \\", r"\midrule",
-            r"Loss & BPR & BPR & BCE (4 negatives) & BPR \\",
+            f"Loss (training negatives per positive) & BPR ({neg['baseline']}) & BPR ({neg['personalized']}) & "
+            f"BCE ({neg['pfedrec']}) & BPR ({neg['adaptive']}) \\\\",
             f"Embedding dimension & {runs['baseline'].cfg['embedding_dim']} & {runs['personalized'].cfg['embedding_dim']} & "
             f"{runs['pfedrec'].cfg['latent_dim']} & {runs['adaptive'].cfg['embedding_dim']} \\\\",
-            r"Optimizer & Adam & Adam & SGD (alternating) & Adam \\",
+            r"Optimizer (weight decay) & Adam ($10^{-5}$) & Adam ($10^{-5}$) & SGD, alternating (0) & Adam ($10^{-5}$) \\",
+            f"Proximal term applied by the clients & $\\mu={mu['baseline']:g}$, all parameters & "
+            f"$\\mu={mu['personalized']:g}$, global part & none & $\\mu={mu['adaptive']:g}$, global part \\\\",
+            "Client weights in the aggregation & " + " & ".join(wtxt(k) for k in order) + r" \\",
+            "Round index sent to the clients & "
+            + " & ".join(yn(sent[k]) for k in order) + r" \\",
             f"Strategy & {runs['baseline'].cfg['strategy']} & {runs['personalized'].cfg['strategy']} & "
             f"{runs['pfedrec'].cfg['strategy']} & {runs['adaptive'].cfg['strategy']} \\\\",
-            r"Final calibration of the local part & n/a & no & yes (1 epoch, items frozen) & no \\",
+            "Final calibration of the local part & "
+            + " & ".join(calibration_cell(k, long=True) for k in order) + r" \\",
             f"Best round (selected on the test item) & {runs['baseline'].best_round} & {runs['personalized'].best_round} & "
             f"{runs['pfedrec'].best_round} & {runs['adaptive'].best_round} \\\\",
             r"Extra upload beyond the global part & none & none & none & $p_u$ (prototype) \\",
@@ -797,7 +1024,7 @@ def table_predictions(num: Numbers) -> None:
 A1 & Clean negatives, $E=1$: NDCG@10 below the reference; $E=3$ below $E=1$ & \NdcgEOneClean{} ($\Delta$ \PtDeltaEOneClean{}, CI \PtCiEOneClean{}); $E=3$: \NdcgEThreeClean{} & Correct on the mean \\
 A2 & Official-code negatives, $E=1$: $\Delta \geq +0.010$, one-sided $p<0.05$; $E=3 \geq E=1$ & $\Delta$ \PtDeltaEOneLeaky{} \PtCiEOneLeaky{}; $E=3$: \NdcgEThreeLeaky{} & Correct \\
 A3 & Official $-$ clean $\geq +0.010$ at both $E$ & \PtContrastEOne{} and \PtContrastEThree{} & Correct \\
-A4 & Dense users have the largest $|\Delta|$ in all four cells & holds in 4/4 cells (Table~\ref{tab:posttune-groups}) & Correct \\
+A4 & Dense users have the largest $|\Delta|$ in all four conditions & holds in 4/4 conditions (Table~\ref{tab:posttune-groups}) & Correct \\
 A5 & No condition reaches \PtRegisteredCeiling{} (half of the gap to the published \PublishedPfedrecNdcg) & $E=3$, official-code negatives: \NdcgEThreeLeaky{} & Refuted \\
 \bottomrule
 \end{tabular}"""
@@ -841,12 +1068,15 @@ def staleness_numbers(runs: Dict[str, RunData], cached: List[Dict[str, str]], nu
         b = runs[key].best
         if "d06_cache_misses" in b:
             num.add(f"CacheMisses{macro_name(key)}", str(int(b["d06_cache_misses"])), f"{key} final_metrics.best.d06_cache_misses")
-    # best-round inflation: in-loop max minus mean of the last 10 in-loop rounds
+    # descriptive peak-to-tail gap: in-loop max minus mean of the last 10 in-loop rounds.
+    # It mixes model drift, client and candidate sampling; it is NOT an estimate (nor a bound)
+    # of the bias of test-based best-round selection (review FB-04).
     for key in ("baseline", "personalized", "pfedrec", "adaptive"):
         h = runs[key].history
         vals = [h[r]["sampled_ndcg@10"] for r in sorted(h)]
-        infl = max(vals) - statistics.mean(vals[-10:])
-        num.add(f"Inflation{macro_name(key)}", f"{100 * infl:.1f}", "in-loop max minus mean of last 10 rounds, NDCG@10 points")
+        gap = max(vals) - statistics.mean(vals[-10:])
+        num.add(f"PeakToTail{macro_name(key)}", f"{100 * gap:.1f}",
+                f"{key} results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)")
     # NDCG@10 by "staleness at the best round" bucket on the calibrated run.
     # k = rounds between the best round r* and the user's last participation up to r* (reeval
     # staleness_at_best). Caveats recorded as macros: the k = 0 bucket is exactly the in-loop
@@ -1083,6 +1313,10 @@ def main() -> None:
     num.add("GapSharedToPublished", f4(0.4436 - metric(qu["baseline_metrics"], "ndcg@10")), "published 0.4436 minus thesis number")
     acfg = runs["adaptive"].results.get("adaptive_config", {})
     num.add("PrototypeMomentum", str(runs["adaptive"].cfg["prototype_momentum"]), "adaptive federated_config.prototype_momentum")
+    mus = {runs[k].cfg["proximal_mu"] for k in ("baseline", "personalized", "adaptive")}
+    if len(mus) != 1:
+        raise ValueError(f"proximal_mu differs between the BPR runs: {mus}")
+    num.add("ProximalMu", f"{mus.pop():g}", "federated_config.proximal_mu of the baseline, personalized and adaptive runs (identical)")
     num.add("ContrastiveLambda", str(acfg.get("contrastive_lambda", "--")), "adaptive_config.contrastive_lambda")
     num.add("AlphaMin", str(acfg.get("alpha_min", "--")), "adaptive_config.alpha_min")
     num.add("AlphaMax", str(acfg.get("alpha_max", "--")), "adaptive_config.alpha_max")
@@ -1112,6 +1346,40 @@ def main() -> None:
     num.add("DsSparseMinInteractions", str(min(sparse_int)), "min training interactions in the sparse group")
     num.add("DsSparseMaxInteractions", str(max(sparse_int)), "max training interactions in the sparse group")
     num.add("PtRegisteredCeiling", "0.394", "posttune/README.md section 8, prediction A5: half of the gap to the published number")
+    # --- review round 2 (2026-11-30): facts of the cited runs that the text now states -------
+    # Logged training loss of the last round of the three BPR runs: close to ln 2, the BPR
+    # loss of equal scores (4.3.1).
+    for key in ("baseline", "personalized", "adaptive"):
+        th = runs[key].results["train_metrics_history"]
+        last = float(th[str(max(int(k) for k in th))]["train_loss"])
+        if abs(last - math.log(2.0)) > 0.02:
+            raise ValueError(f"{key}: last-round training loss {last:.4f} is no longer close to ln 2; rewrite 4.3.1")
+        num.add(f"TrainLossLast{macro_name(key)}", f"{last:.3f}",
+                f"{runs[key].spec.short_id} train_metrics_history[last round].train_loss")
+    # Cold-start rate recorded by the Personalized run: a server-side probe that looked in the
+    # wrong directory (fixed in the next revision of that server), not evidence of cold starts.
+    cs = runs["personalized"].results["cold_starts"]
+    if float(cs["cold_start_rate"]) != 1.0 or float(runs["pfedrec"].results["cold_starts"]["cold_start_rate"]) != 0.1:
+        raise ValueError("recorded cold-start rates changed; section 4.4 describes them")
+    num.add("ColdStartRatePersonalizedRecorded", f"{float(cs['cold_start_rate']):.1f}",
+            "f18e64 results.json cold_starts.cold_start_rate (spurious: probe path bug)")
+    # Manifest values that the text corrects from the run data (Appendix B note a, Appendix C).
+    manifests = {k: load_json(runs[k].spec.dir / "manifest.json") for k in runs}
+    mneg = {int(m["num_train_negatives"]) for m in manifests.values()}
+    mround = {int(m["final_eval_round_index"]) for m in manifests.values()}
+    if len(mneg) != 1 or len(mround) != 1:
+        raise ValueError(f"manifests disagree: num_train_negatives {mneg}, final_eval_round_index {mround}")
+    num.add("RunManifestTrainNegatives", str(mneg.pop()), "manifest.json num_train_negatives (mode-profile value, same in the four manifests; the BPR clients used 1)")
+    num.add("RunFinalEvalRound", str(mround.pop()), "manifest.json final_eval_round_index (same in the four manifests; the baseline server did not send it)")
+    # Scale for the Adaptive-vs-Baseline difference on sparse users (5.1): standard error of a
+    # sparse-group mean, from the per-user scores of the PFedRec run (the only run that has them).
+    sp = [float(r["sampled_ndcg@10"]) for r in rows_all if r["user_group"] == "sparse"]
+    se_sparse = statistics.stdev(sp) / math.sqrt(len(sp))
+    d_sparse = abs(metric(runs["adaptive"].best, "ndcg@10", "sparse") - metric(runs["baseline"].best, "ndcg@10", "sparse"))
+    if d_sparse > 1.5 * se_sparse:
+        raise ValueError("Adaptive-vs-Baseline sparse difference is no longer of the size of one standard error; rewrite 5.1")
+    num.add("NdcgSparseSePfedrec", f4(se_sparse), "sd / sqrt(n) of NDCG@10 over the sparse users of reeval_cached_best_per_user.csv")
+    num.add("DeltaAdaptiveVsBaselineSparse", f4(d_sparse), "|869730 - e81518| sampled_ndcg@10/sparse")
     num.add("SoftNumpyPosttune", str(stats.get("numpy_version", "--")), "posttune/stats_wilcoxon.json numpy_version")
     num.add("SoftScipyPosttune", str(stats.get("scipy_version", "--")), "posttune/stats_wilcoxon.json scipy_version")
     hc = load_json(CF72E0 / "stats_head_counterfactuals.json")["method"]["software"]
@@ -1121,6 +1389,8 @@ def main() -> None:
     num.add("FedscPfedrecNdcg", "0.3180", "gui_2026_fedsc Table 4 p.12, PFedRec-A1 (90% participation), NDCG@10")
     num.add("FedscPfedrecHr", "0.5523", "gui_2026_fedsc Table 4 p.12, PFedRec-A1, HR@10")
     num.add("FedscParticipation", "90", "gui_2026_fedsc Table 4: PFedRec-A1 = 90% of users per round")
+    num.add("FedscGammaGrid", r"\{0.7, 0.8, 0.9, 1.0\}", "gui_2026_fedsc §5.4 p.23, Table 6, Table A1: sampling ratios gamma studied")
+    num.add("FedscGammaMin", "0.7", "gui_2026_fedsc Sec. 5.4 p.23 and Table 6 (ML-1M): lowest sampling ratio studied; for the PFedRec rows gamma is the training participation (also X = 70 in the ML-100K pilot, Table 1)")
     num.add("GpfedrecRerunPfedrecHr", "73.03", "zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, HR@10 (%)")
     num.add("GpfedrecRerunPfedrecNdcg", "44.49", "zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, NDCG@10 (%)")
     num.add("GpfedrecHr", "72.17", "zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, HR@10 (%)")
