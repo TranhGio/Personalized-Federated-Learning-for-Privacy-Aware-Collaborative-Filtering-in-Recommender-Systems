@@ -175,7 +175,7 @@ python test_models.py
 ```bibtex
 @mastersthesis{vinh2026personalizedfl,
   title={Personalized Federated Learning for Privacy-Aware Collaborative Filtering in Recommender Systems},
-  author={Dang Vinh},
+  author={Nguyen Dang Vinh},
   year={2026}
 }
 ```

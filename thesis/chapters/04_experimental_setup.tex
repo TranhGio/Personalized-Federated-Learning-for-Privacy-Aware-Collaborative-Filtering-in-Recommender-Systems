@@ -184,7 +184,8 @@ the restored table. On the Personalized run (best round \RunPersonalizedBestRoun
 best round, so their vectors were last trained against a later table than the restored one, and
 the others were last trained at or before it; no calibration follows. The Adaptive module
 snapshots every client's private state at each new best round and restores that snapshot before
-the full-population evaluation, so its private parts and its table come from the same round;
+the full-population evaluation (it deletes the snapshot at the end of the run), so its private
+parts and its table come from the same round;
 the cited Adaptive run then gives every client one more local epoch, which updates the private
 part together with a local copy of the global part and keeps only the private part; the effect
 of this pass was not measured (Section~\ref{sec:method-adaptive}). The
