@@ -8,111 +8,189 @@
 
 \begin{description}[leftmargin=3em, style=nextline]
   \item[H1 (original): refuted.] The adaptive method does not beat the other placements; it is
-        below the private user vector overall and below every method on sparse users
-        (Section~\ref{sec:res-main}); the margins are differences of means from one seed, since the
-        runs did not record per-user scores.
-  \item[H2: supported on the mean.] Keeping the user vector private improves \ndcg{} by
-        \GainPersonalizedVsBaselinePct\% over averaging it in an otherwise identical BPR
-        configuration, with the caveats of Section~\ref{sec:res-main}; no paired test is
+        below the private user vector and the private head overall and on sparse users, and on
+        sparse users its mean is not above that of the all-global baseline
+        (Section~\ref{sec:res-main}); the margins are differences of means from one seed,
+        without an estimate of their uncertainty, since the runs did not record per-user scores.
+  \item[H2: consistent with the observed run means.] Under matched BPR hyper-parameters,
+        Personalized scores \GainPersonalizedVsBaselinePct\% above the baseline in \ndcg{} in these
+        runs;
+        because of the training-time test-item leak, the implementation differences between
+        the two modules and the restore mismatch of Personalized, the difference is not
+        attributable to the placement alone (Section~\ref{sec:res-main}), and no paired test is
         available for this pair.
-  \item[H3: supported.] On the PFedRec model the population-mean head costs
-        \AbsDeltaHeadGlobalHead{} \ndcg{}, no $\alpha$ on the grid beats $\alpha=1$, and the data-driven
-        rule loses \AbsDeltaHeadAlphaPolicyHc{} (Section~\ref{sec:res-placement}).
+  \item[H3: consistent with the tested blends (stated after them).] On the PFedRec model the population-mean head
+        costs \AbsDeltaHeadGlobalHead{} \ndcg{}, none of the \HeadAlphaGridSize{} common weights
+        on the grid beats $\alpha=1$ in overall \ndcg{}, weights cross-fitted per bucket of
+        users do not help either (\HeadAlphaCrossfitDelta), and the hierarchical-conditional
+        rule loses \AbsDeltaHeadAlphaPolicyHc{} (Section~\ref{sec:res-placement}). Per-user
+        weights learned from training data (for example on a validation item) were not
+        evaluated; the per-user oracle of Section~\ref{sec:res-placement} is selected on the
+        test item and does not bear on H3.
   \item[H4: supported; prediction A5 refuted.] Clean post-tuning lowers \ndcg{}
         (\PtDeltaEOneClean, CI \PtCiEOneClean); official-code negatives raise it
         (\PtDeltaEOneLeaky); the contrast is \PtContrastEOne{} and is carried by
         \PtContrastEOneNonZero{} users. The $E=3$ official-code condition exceeded the registered
-        ceiling of 0.394 and the published number itself (Section~\ref{sec:res-pfedrec}).
+        ceiling of \PtRegisteredCeiling{} and the published number itself (Section~\ref{sec:res-pfedrec}).
 \end{description}
 
-\section{Why Blending with Population Knowledge Did Not Help}
+\section{Why the Tested Blends Did Not Help: Plausible Explanations}
 \label{sec:disc-adaptive}
 
-Three mechanisms are consistent with the measurements. First, the population prototype is
-nearly uninformative for ranking: the uniform mean of \DsUsers{} heads or vectors cancels
-exactly the directions that distinguish one user from another, so any weight $(1-\alpha_u)>0$
-on it moves the user toward a point that ranks items like a popularity list. The counterfactual
-rows of Table~\ref{tab:head-counterfactuals} show this directly: the population head is worth
-less than the own head in every group, and most in the sparse group. Second, the
-hierarchical-conditional rule assigns the smallest $\alpha_u$ to exactly those users, so the
-rule applies the strongest pull where the prototype is least adequate. Third, the data are not a
-cold-start setting: a ``sparse'' MovieLens user still has at least \DsSparseMinInteractions{}
-training interactions, enough to fit a \DimMf-dimensional vector or a \DimPfedrec-dimensional
-head, so there is little to gain from
-borrowing. These observations are consistent with APFL's analysis, in which the optimal mixing
-weight approaches the local model as the local and global optima diverge
-\cite{deng2020apfl}, and with FedTHE's finding that test-time ensembling of a global and a local
-head helps under distribution shift and little in-distribution \cite{jiang2023fedthe}. The
-PersonalMLP adds a second problem: \ParamsPersonalMlp{} private parameters trained on a median
-of \DsMedianTrainInteractions{} training interactions in about \ExpectedParticipations{} short visits is a
-capacity-to-data ratio under which a non-linear scorer cannot be expected to beat an inner
-product. The adaptive design would need a different setting to be useful: a genuine cold-start
-population, or a shift between a user's training and test behaviour.
+Two explanations are consistent with the measurements; neither was isolated by an ablation on
+the adaptive run, so they are explanations to be tested rather than established causes. The
+first is the pull of the blend toward the population, and it has three parts. (i) The
+population part is the same for every user: on the PFedRec model it is the uniform mean of the
+\DsUsers{} heads, in the adaptive run an exponential moving average of the uploaded user vectors
+weighted by their positives (Section~\ref{sec:method-adaptive}). Because
+$\alpha_u\pu + (1-\alpha_u)\bar{\vect{p}} = \bar{\vect{p}} + \alpha_u(\pu - \bar{\vect{p}})$, the
+blend scales the user's deviation from that common part by $\alpha_u$, so any weight
+$(1-\alpha_u)>0$ moves the user toward a population-level ranking. On the PFedRec model the
+counterfactual rows of Table~\ref{tab:head-counterfactuals} show what this costs: the
+population head still scores \NdcgHeadGlobalHead, far above a fresh head, but below the own
+head in every group, by about as much for sparse as for medium users and least for dense users.
+(ii) The hierarchical-conditional rule gives sparse users the lowest weights on average (mean
+$\alpha_u$ of \HeadAlphaMeanSparse{} against \HeadAlphaMeanMedium{} for medium and
+\HeadAlphaMeanDense{} for dense users), so it pulls hardest on a group for which, on that
+model, the population head is no better than for the others; applied to the PFedRec head, the
+rule loses \HeadTestAlphaPolicyHcSparseDelta{} in the sparse group,
+\HeadTestAlphaPolicyHcMediumDelta{} in the medium group and \HeadTestAlphaPolicyHcDenseDelta{}
+in the dense group. (iii) The data are not a cold-start
+setting: a ``sparse'' MovieLens user still has at least \DsSparseMinInteractions{} training
+interactions, which may leave little to gain from borrowing; whether that is enough to fit a
+\DimMf-dimensional vector or a \DimPfedrec-dimensional head well was not tested. These
+observations are consistent with the divergence term of APFL's analysis, in which the optimal
+mixing weight approaches the local model as the local data distribution diverges from the
+average distribution, but not with its sample-size term, which moves the weight toward the
+global model as the local sample shrinks and is the premise of the hierarchical-conditional
+rule \cite{deng2020apfl}. They are also consistent with FedTHE's CIFAR-10 results, in which
+test-time ensembling of a global and a local head gives its largest gains under distribution
+shift and gains below two points in-distribution; on ImageNet-32 the same method reports a
+large in-distribution gain \cite{jiang2023fedthe}. The second explanation is the PersonalMLP: \ParamsPersonalMlp{} private
+parameters trained on a median of \DsMedianTrainInteractions{} training interactions in about
+\ExpectedParticipations{} short visits is a capacity-to-data ratio under which overfitting is
+plausible, but the thesis did not measure it; a re-score with the network branch disabled would
+show whether the branch costs accuracy, though not why. The adaptive run also differs from
+Personalized in its first-participation rule, in the restore of its private state and in its
+final local pass (Section~\ref{sec:res-adaptive}), which neither explanation covers; its
+configured contrastive term was zero under this protocol and is not such a difference. Separately
+from accuracy, the adaptive placement uploads the user vector, a privacy drawback
+(Section~\ref{sec:res-privacy}). The adaptive design would need to be tested where its
+assumptions hold: a genuine cold-start population, or a shift between a user's training and
+test behaviour.
 
 \section{What Post-tuning Measures and What It Does Not}
 \label{sec:disc-posttune}
 
-The post-tuning experiment separates three things that the literature reports as one number.
-(i) Post-tuning the item table on the client with honest negatives is a \emph{cost} under this
-protocol: the client pushes down whatever it draws, and it cannot know that one of the items it
-draws is the one the evaluation will ask for. (ii) Excluding the held-out item from the
-negatives converts that cost into a gain, because the only rows that can then move among the
-candidates are the 99 negatives, which can only move down. This is a property of the evaluation
-protocol, not of the method. The private part of each client is updated only by that client,
-so the missing test-item negative is not averaged away there: every placement with a private
-part is exposed to the leak during training, and its size there is not measured
-(Section~\ref{sec:disc-threats}). (iii) What
-remains of the gap after (ii) is not separated between the participation fraction and the three
-deviations K1--K3 of Table~\ref{tab:posttune-deviations}; the official code run on the same
-machine (\OfficialCodeNdcg, Appendix~\ref{app:official-code}) differs from the official-code
-row by \GapOfficialToLeakyEOne, a sum of $C$, K1--K3,
-K6 and the remaining implementation differences. Gui et al.~\cite{gui2026fedsc} reported a leak
-of this kind in the released code of PFedRec, FedRAP and GPFedRec before this work and draw the
-negatives once in their own protocol; what this thesis adds is the isolation of the post-tuning
-step, the per-user measurement (\PtContrastEOne{} over all users, carried by
-\PtContrastEOneNonZero{} users, none of whom lost), and the observation that post-tuning with a
-clean pool lowers the score. The thesis therefore reports PFedRec at
-\NdcgPfedrec{} with the shared table as its number, lists the two post-tuning rows next to it,
-and states the limitation with its measured causes: (a) the official inference protocol
-post-tunes the item table on the client with the test item excluded from the training negatives,
-and that exclusion alone is worth \PtContrastEOne{} \ndcg{} at $E=1$, carried by
-\PtContrastEOneNonZero{} users; (b) post-tuning with honest negatives is not a cause of the gap
-but a cost (\PtDeltaEOneClean); (c) the participation fraction ($C=\ParticipationC$ against
-$C=1$) is not measured and is bounded only indirectly by the official-code run on the same
-machine; (d) K1--K3 remain declared deviations, so the official-code row is still
-\GapLeakyEOneToPublished{} below the published number. Deviation K1 (the head is frozen while
-the reference alternates head and item updates) is kept as a declared deviation rather than
-removed by a re-run: the experiment isolates the negative pool, which the contrast shows to be
-the decisive factor, and the head had already been calibrated to the restored table.
+The post-tuning experiment separates two of the components that the literature reports as one
+number and leaves a third unseparated. (i) In this variant (item rows only, head frozen,
+starting from the restored table), post-tuning the item table on the client with clean
+negatives was a \emph{cost} on this model: the client pushes down whatever it draws, and it
+cannot know that one of the items it draws is the one the evaluation will ask for. (ii)
+Excluding the held-out item from the negatives converts that cost into a gain, because the only
+rows that can then move among the candidates are the 99 negatives, which can only move down.
+This is a property of the evaluation protocol, not of the method. The private part of each
+client is updated only by that client, so the missing test-item negative is not averaged away
+there: every placement with a private part can be exposed to the leak during training, and its
+effect there is not measured (Section~\ref{sec:disc-threats}). (iii) What remains of the gap
+after (ii) is not separated between the participation fraction, the deviations K1--K3 and K6 of
+Table~\ref{tab:posttune-deviations} and the remaining implementation differences; the run of the
+released code on the same machine (\OfficialCodeNdcg, Appendix~\ref{app:official-code}) differs
+from the post-tuning row with official-code negatives by \GapOfficialToLeakyEOne, a difference
+that mixes all of these with run-to-run variation (the two recorded runs of the released code
+differ by \OfficialCodeRunDeltaNdcg). Gui et al.~\cite{gui2026fedsc} reported a leak of this kind in the released code of
+PFedRec, FedRAP and GPFedRec before this work and draw the negatives once in their own
+protocol; what this thesis adds is the measurement within the post-tuning step, per user
+(\PtContrastEOne{} over all users, carried by \PtContrastEOneNonZero{} users, none of whom
+lost), and the observation that, in this variant, post-tuning with a clean pool lowers the
+score. The thesis therefore reports PFedRec at \NdcgPfedrec{} with the shared table as its
+number, lists the two post-tuning rows next to it, and states the limitation, separating what
+was measured from what was not. (a) The official inference protocol post-tunes the item table
+on the client with the test item excluded from the training negatives; that exclusion alone
+is worth \PtContrastEOne{} \ndcg{} at $E=1$ in the post-tuning step on this thesis's model,
+carried by \PtContrastEOneNonZero{} users. (b) Post-tuning with clean negatives is not a cause
+of the gap but, in this variant (item rows only, head frozen), a cost (\PtDeltaEOneClean);
+FedSC reports a gain from scoring with a locally trained table under another protocol
+\cite{gui2026fedsc}, so the sign is not general. (c) The share due to the participation
+fraction ($C=\ParticipationC$ against $C=1$) is not isolated in this study, and the
+official-code run on the same machine, which differs in $C$ and in several other respects at
+once, does not bound it. (d) The post-tuning row with official-code negatives is still
+\GapLeakyEOneToPublished{} below the published number, a residue not separated between $C$, the
+declared deviations K1--K3 and K6 and the remaining implementation differences.
 
-A point on statistics. Under the clean conditions the mean and the rank test disagree
-(Table~\ref{tab:posttune-wilcoxon}): under Pratt's treatment of ties the test almost reduces to
-counting the users who gained a little (\PtNPosEOneClean) against those who lost everything
-(\PtNNegEOneClean{} at $E=1$, every one of them to \ndcg{} $=0$), and it ignores the size of
-the losses. Both views are legitimate answers to different questions; the thesis reports both
-and concludes on the mean, because a recommender is judged on its average ranking quality and
-a user whose test item disappears from the list is a worse outcome than many users whose item
-moves up by one rank.
+Deviation K1
+(the head is frozen while the reference alternates head and item updates) is kept as a declared
+deviation rather than removed by a re-run: the experiment varies only the negative pool, which
+on this model reverses the sign of the post-tuning effect (\PtDeltaEOneClean{} with the clean
+pool, \PtDeltaEOneLeaky{} with the official-code pool), and the head had already been calibrated
+to the restored table; how alternating head updates would change these numbers was not tested.
+
+A point on statistics. At $E=1$ with the clean pool, the mean and the rank test under Pratt's
+rule disagree (Table~\ref{tab:posttune-wilcoxon}). The signed-rank test ranks the absolute
+differences and asks whether the differences are distributed symmetrically around zero; it does
+not test the mean difference. With the zero differences discarded (the registered rule), the
+losses hold most of the high ranks and the test agrees with the mean
+($W^-={}$\PtWMinusEOneClean{} against $W^+={}$\PtWPlusEOneClean). Pratt's rule ranks the
+\PtNZeroEOneClean{} zero differences together with the others and then drops them from the
+signed sums, so every non-zero difference receives a rank above all the zeros; next to that
+common offset the rank advantage of the losses is small, and the statistic is driven mainly by
+the imbalance between the \PtNPosEOneClean{} users who gained and the \PtNNegEOneClean{} who
+lost, every one of them to \ndcg{} $=0$. Both views are legitimate answers to different
+questions; the thesis reports both and concludes on the mean difference with its bootstrap
+confidence interval, because a recommender is judged on its average ranking quality and a user
+whose test item disappears from the list is a worse outcome than many users whose item moves up
+by one rank.
 
 \section{Fairness of the Placement Comparison}
 \label{sec:disc-fairness}
 
 The four cited runs differ in more than the placement (Table~\ref{tab:asymmetries}). PFedRec
-uses BCE with four negatives, SGD and $d=\DimPfedrec$; the three others use BPR, Adam and
-$d=\DimMf$. Only PFedRec has a final calibration of its private part. The best rounds differ,
+uses BCE with four negatives, SGD and $d=\DimPfedrec$; the three others use BPR with one
+negative, Adam and $d=\DimMf$. The PFedRec run and the Adaptive run each end with one more
+local epoch on every client, which the Personalized run lacks, but the two epochs are not the
+same operation. In the PFedRec run the item table is frozen and only the head is fitted,
+against the table it is scored with. In the Adaptive run, after its snapshot restore, the
+epoch is an ordinary local pass without the proximal term: the private part and a local copy of
+the global part are updated together, the updates of the global part are discarded, and the
+private part is scored with the restored global part. The name calibration therefore does not
+show that the Adaptive run removed the mismatch that the PFedRec calibration addresses;
+neither a remaining mismatch nor the effect of the pass on the score was measured. The
+manifest of the PFedRec run carries a label for its
+calibration; the result files of the Adaptive run do not record the step, which is documented
+by its launch script and its run log (Appendix~\ref{app:repro}). The best rounds differ,
 and all are selected on the test item. These asymmetries limit the comparison to the reading
-``each method at its own configuration'': the placement study is controlled only within the
-BPR family (Baseline against Personalized, with the caveats of Section~\ref{sec:res-main}), and
-the PFedRec margin should be read as a design-level result rather than as a controlled effect
-of the head alone. The thesis keeps each method's own configuration (for PFedRec the paper's
+``each method at its own configuration'': only the BPR pair (Baseline and Personalized) shares
+its hyper-parameters, and even its two runs differ in implementation details of the two modules
+(the rows marked in Table~\ref{tab:asymmetries} and the initial scale of the user vector), in
+the restore of the private part, and in the number of distinct training negatives a client
+draws and hence in their exposure to the training-time leak
+(Section~\ref{sec:res-main}). The PFedRec margin should be read as a design-level result rather
+than as an effect of the head alone: for ranking, the private head plays the role of a user
+vector and the PFedRec ranking function is a special case of the Personalized one
+(Section~\ref{sec:method-taxonomy}), so the margin reflects how the two are parameterised and
+trained, and how much tuning each configuration received (Section~\ref{sec:setup-config}),
+rather than a richer class of ranking function. The thesis keeps each method's own configuration (for PFedRec the paper's
 hyper-parameters plus final calibration) and uses Table~\ref{tab:asymmetries} as the reading
-guide; the calibration asymmetry is not removed by re-running. A calibrated re-score of the
-Adaptive run would give its score after one calibration epoch once a re-scoring adapter for its
-model exists; the Personalized run predates the code that saves the global state, so for it
-this needs a new run.
+guide; the calibration asymmetry is not removed by re-running. A calibrated score of the
+Personalized placement needs a new run, because the Personalized run predates the code that
+saves the global state.
+
+\paragraph{What survives these asymmetries.} The comparisons made within one trained model
+(the counterfactual heads of Section~\ref{sec:res-placement} and the post-tuning conditions of
+Section~\ref{sec:res-pfedrec}) hold the item table, the candidates and the training fixed and
+vary one factor at scoring time, so none of the differences of Table~\ref{tab:asymmetries}
+enters them; they remain single-seed results on a model trained with the test-item exclusion.
+The communication counts of Table~\ref{tab:params-comm} are architectural, and the
+cold-evaluation finding of Section~\ref{sec:setup-validity} does not rest on any comparison
+between runs. The orderings of Table~\ref{tab:main} are descriptive: they report which
+configuration scored highest under this protocol, not which placement causes the difference.
 
 \begin{table}[htbp]
-  \caption{Configuration asymmetries between the four cited runs.}
+  \caption{Configuration asymmetries between the four cited runs. $^{\ast}$Departures of the
+  baseline module from the configured protocol: its clients receive no round index, so a client
+  draws the same sequence of training negatives at every participation and is scored on the
+  candidate lists of the first round, and its server weights the clients uniformly
+  (Section~\ref{sec:res-main}).}
   \label{tab:asymmetries}
   \centering\small
   \fittable{\input{tables/tab_asymmetries}}
@@ -121,28 +199,51 @@ this needs a new run.
 \section{Implications for Practice}
 \label{sec:disc-practice}
 
-For a cross-device recommender at low participation the results suggest: keep the user-specific
-part on the device (on this run it is both the most private and the most accurate choice of the
-BPR family, as a difference of means from one seed);
-if the model allows it, place personalisation in a private scoring function on a shared item
-table rather than in a user vector, and re-align that function to the current table before
-serving; do not blend the private part with a population average unless the population is
-cold; never upload the user vector; and treat any client-side fine-tuning of the item table at
-inference as a protocol decision that must be reported with its negative-sampling rule.
-Operationally, evaluate stateful clients with a cache-miss counter, a validity record and a
-reproduction check, because the failure mode is silent.
+For a cross-device recommender at low participation the results lead to two kinds of statement.
+The first kind consists of design hypotheses that the single-seed results suggest but do not
+establish. Keeping the user-specific part on the device was the more private and, in these
+runs, the more accurate choice of the BPR pair, with the caveats of
+Section~\ref{sec:res-main}. The private-head configuration scored highest among the tested
+configurations. Since for ranking its head plays the role of a user vector
+(Section~\ref{sec:method-taxonomy}), it remains to be tested which of its differences from the
+BPR configuration produce the margin: BCE with four negatives, plain SGD with an alternating
+schedule and a large item learning rate, no weight decay, uniform aggregation,
+$d=\DimPfedrec$ without item bias, or the final calibration. The tested blending policies did not help on this
+data; whether a deployable per-user policy, or blending on a cold-start population, would help
+is untested. The second kind consists of recommendations that follow from the evidence of this
+thesis or from known properties of the protocol. Do not upload the user vector in the clear
+when the server is in the threat model, since the user vector and the item table together rank
+every item for the user. Report any client-side fine-tuning of the item table at inference as a protocol
+decision, together with its negative-sampling rule. Evaluate stateful clients with a
+cache-miss counter, a validity record and a reproduction check, because the failure mode is
+silent.
 
 \section{Threats to Validity}
 \label{sec:disc-threats}
 
 \paragraph{Internal.} One seed per run; no validation item, so best rounds are selected on the
-test item (inflation of \InflationBaseline{} to \InflationPfedrec{} points,
+test item, with a selection bias that was not estimated (the descriptive peak-to-tail gap of
+the in-loop metric is \PeakToTailPfedrec{} to \PeakToTailBaseline{} points,
 Section~\ref{sec:setup-validity}); configuration asymmetries (Section~\ref{sec:disc-fairness});
-the adaptive run kept a contrastive term enabled and was not calibrated; the centralised
+the contrastive term configured for the adaptive run was zero with one user per client, so
+this run does not test that part of the design; the Adaptive and the PFedRec run each end with
+an extra local epoch, of two different kinds, that the Personalized run lacks; the BPR
+configurations were not tuned
+under this protocol (Section~\ref{sec:setup-config}) and the centralised
 comparator is untuned. All federated runs, including the calibration epoch of the PFedRec run,
-exclude the test item from the training negatives (Section~\ref{sec:setup-protocol}), a leak
-whose size is measured for the post-tuning step only and which may affect the
-Baseline--Personalized comparison. Best-round restore leaves the private parts at their last
+exclude the test item from the training negatives, an implementation error
+(Section~\ref{sec:setup-protocol}) and a leak whose effect is measured for the post-tuning step
+only. It may affect every comparison between the runs, because the runs draw different numbers
+of training negatives per user (four fresh negatives per positive at every participation and
+in the calibration epoch of the PFedRec run, one fresh negative per positive in Personalized
+and Adaptive, one fixed sequence in the baseline) and so differ in how often the excluded test
+item would otherwise have been drawn. It may also affect the counterfactual heads of
+Section~\ref{sec:res-placement}, because each own head was trained without its test item as a
+negative while the population-mean head averages over all users. The baseline module does not
+pass the round index to its clients and weighted them uniformly, so the baseline run differs
+from the three others in its negative draws and its candidate lists, and from Personalized and
+Adaptive also in its aggregation weights
+(Section~\ref{sec:res-main}). Best-round restore leaves the private parts at their last
 update in the Personalized and PFedRec modules, which for the Personalized run (best round
 \RunPersonalizedBestRound) means that all but \BeforeBestUsersPersonalized{} user vectors are
 ahead of the restored table; the Adaptive module restores its private state with the table
@@ -150,11 +251,13 @@ ahead of the restored table; the Adaptive module restores its private state with
 tests, where available, describe users, not seeds.
 
 \paragraph{Construct.} Sampled metrics with 99 negatives are known to disagree with exhaustive
-ones \cite{krichene2020sampled}; the comparison is valid because every method ranks the same
-candidates, but the absolute numbers are protocol-specific. The ``sparse'' group of MovieLens 1M
+ones \cite{krichene2020sampled}; every method ranks the test item against 99 negatives drawn by
+the same sampler (the same lists for all methods but the baseline,
+Section~\ref{sec:setup-protocol}), but the absolute numbers are protocol-specific. The ``sparse'' group of MovieLens 1M
 is not a cold-start group. The $E=3$ official-code condition of Appendix~\ref{app:posttune}
-(\NdcgEThreeLeaky) shows that the leaky protocol can exceed the published number already at
-$C=\ParticipationC$; it is a property of the protocol and is not used as a result.
+(\NdcgEThreeLeaky) shows that post-tuning with the official-code pool can exceed the published
+number already at $C=\ParticipationC$; it is a property of the protocol and is not used as a
+result.
 
 \paragraph{External.} One dataset, one domain (films), one participation fraction. The leak
 mechanism of Section~\ref{sec:disc-posttune} applies to any method that fine-tunes a per-user
@@ -162,6 +265,7 @@ item table at inference, but its size depends on the number of interactions per 
 the number of epochs.
 
 \paragraph{Measurement.} All full-population numbers come from runs classified as valid, with
-cache-miss counters where the code recorded them; the offline tool reproduced the PFedRec
-evaluation to within $10^{-14}$ per user. Numbers of this thesis's own results are generated from the result files by one script and are
+cache-miss counters where the code recorded them; the offline tool reproduced the recorded
+aggregate and per-group metrics of the PFedRec evaluation exactly, and no other cited run has
+such a check. Numbers of this thesis's own results are generated from the result files by one script and are
 not typed by hand; literature values are typed from the paper digests.

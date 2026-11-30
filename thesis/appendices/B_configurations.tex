@@ -4,8 +4,14 @@
 
 \begin{table}[htbp]
   \caption{Configuration of the four cited runs, read from the \code{federated\_config} block of
-  each \code{results.json}. Values that the BPR-based modules take from the shared mode profile
-  (local epochs, optimiser, loss, training negatives) are included.}
+  each \code{results.json}; values that the BPR-based modules take from their shared
+  configuration (local epochs, optimiser, loss) are included. $^{a}$The value the clients used,
+  read from the training metrics; the manifests record \RunManifestTrainNegatives, the protocol
+  default, which the BPR clients did not use. $^{b}$Code default of the BPR modules, not
+  recorded in the result files; the PFedRec value is its recorded \code{l2\_regularization}.
+  $^{c}$Configured as the number of positives, but the baseline clients do not
+  report the count that their server reads, so every client had the same weight. $^{d}$Applied by
+  the clients of all three BPR runs, whatever the recorded strategy.}
   \label{tab:hyperparams}
   \centering\small
   \fittable{\input{tables/tab_hyperparams}}
@@ -41,9 +47,11 @@ where $\sigma$ is the logistic function. Four conditional rules are then applied
 $0.15$ (capped at 1); (3) if $f_s < 0.3$, multiply by $0.7$; (4) if $f_c > 0.7$ and
 $f_d < 0.3$, add $0.10$ (capped at 1). The result is clipped to $[0.1, 0.95]$. The rule is
 deterministic in the user statistics and the cited run did not refine $\alpha_u$ by gradient, so
-the values below are those of the run. Over the \DsUsers{} users the mean is \HeadAlphaMean{}
+applying it to the users' statistics gives the weights the run used after a client's first
+participation (the run itself did not log them). Over the \DsUsers{} users the mean is \HeadAlphaMean{}
 (range \HeadAlphaMin{} to \HeadAlphaMax); by group the mean (median) is
 \HeadAlphaMeanSparse{} (\HeadAlphaMedianSparse) for sparse, \HeadAlphaMeanMedium{}
 (\HeadAlphaMedianMedium) for medium and \HeadAlphaMeanDense{} (\HeadAlphaMedianDense) for dense
-users, so the rule assigns the smallest weight to the private part exactly where the population
-prototype is least adequate (Section~\ref{sec:disc-adaptive}).
+users, so the rule gives the smallest weight to the private part, on average, in the sparse
+group, where on the PFedRec head the population head loses as much as in the medium group
+(Section~\ref{sec:disc-adaptive}).

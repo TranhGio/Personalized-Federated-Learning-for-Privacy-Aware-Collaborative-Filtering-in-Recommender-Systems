@@ -1,0 +1,8 @@
+# Final calibration of run 20260613-152226-869730 (Adaptive): excerpt of the run log.
+# Source : .bug-investigation/rerun-adaptive-dual-warm-v2.log on the training machine
+#          (git-ignored; written by .bug-investigation/run_rerun_adaptive_dual_warm_v2.sh).
+# Command: grep -n "D-06.7" .bug-investigation/rerun-adaptive-dual-warm-v2.log
+# Read on: 2026-11-30, by the author. Format below: <log line number>:<log line>, verbatim.
+# Why    : results.json and manifest.json of this run do not record the calibration step.
+87954:[D-06.7] Broadcasting end-of-training calibration pass to all 6040 partitions (epochs=1, prototype_attached=True)...
+92543:[D-06.7] Calibration pass complete: 6040/6040 clients succeeded (0 errors). Server-side globals UNCHANGED — calibration is client-cache-only

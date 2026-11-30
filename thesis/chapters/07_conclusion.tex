@@ -1,5 +1,5 @@
 % Chapter 7 -- Conclusion and Future Work
-% Status: basic draft.
+% Status (2026-11-29): revised after the review FB-01..13.
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
@@ -7,37 +7,64 @@
 \label{sec:conc-conclusion}
 
 This thesis asked where personalisation should live in a cross-device federated recommender,
-what each placement costs in privacy, and how stateful clients must be evaluated. Under one
-locked protocol on MovieLens 1M (\NClients{} clients, $C=\ParticipationC$, \NRounds{} rounds,
-shared candidate lists), one comparison was controlled: keeping the user vector on the device
-improved \ndcg{} by \GainPersonalizedVsBaselinePct\% over averaging it in an otherwise
-identical BPR configuration, as a difference of means from one seed and with the caveats of
-Section~\ref{sec:res-main}. A private scoring head on a shared
-item table reached \NdcgPfedrec{} with the paper's hyper-parameters; because that configuration
-differs from the BPR methods in loss, optimiser, dimension and calibration, the margin is a
-design-level observation, not a controlled effect of the head. On that model the private head
-was worth \AbsDeltaHeadGlobalHead{} \ndcg{} more than the population head, with no blend between the two
-recovering the loss. The thesis's own adaptive method, which blends the user vector with a
-population prototype and adds a per-user neural scorer, was reported as a negative result with
-three measured or identified causes: the blend pulls taste toward the mean where the prototype
-is least adequate, the private network is oversized for the data, and the upload of the user
-vector opens a leakage channel that the other placements do not have; the privacy analysis
-states this channel in a threat model with the parameters and bytes uploaded per placement.
+what each placement costs in privacy and communication, and how stateful clients must be
+evaluated. Under one locked protocol on MovieLens 1M (\NClients{} clients, $C=\ParticipationC$,
+\NRounds{} rounds, one candidate sampler; the baseline module departs from it as stated in
+Section~\ref{sec:setup-protocol}), the one pair with matched hyper-parameters scored
+\NdcgPersonalized{} \ndcg{} for the run that keeps the user vector on the device against
+\NdcgBaseline{} for the run that averages it (+\GainPersonalizedVsBaselinePct\%). This
+difference of means from one seed cannot be attributed to the placement alone, because of the
+training-time leak, implementation differences between the two modules and the restore
+mismatch of the private vectors (Section~\ref{sec:res-main}). A private scoring head on a
+shared item table reached \NdcgPfedrec{} with the paper's hyper-parameters plus a final
+calibration of the heads. Because that configuration differs from the BPR methods in loss,
+number of training negatives, optimiser and dimension, and
+because for ranking its head plays the role of a user vector, the margin is a design-level
+observation, not an effect of the head alone. The answer to the first research question is
+therefore limited: the private-head configuration ranked first overall and in every user
+group, and within the BPR pair the private user vector ranked above averaging, but neither
+ordering is attributed to the placement alone. On the PFedRec model, substituting the
+population-mean head for the private heads at scoring time lowered \ndcg{} by
+\AbsDeltaHeadGlobalHead, and neither a common mixing weight below one on the
+\HeadAlphaGridSize-point grid nor the tested hierarchical-conditional rule improved overall
+\ndcg{} over the private heads. The thesis's own adaptive method, which blends the user vector
+with a population prototype and adds a per-user neural scorer, was reported as a negative
+result. Two plausible explanations were stated and not tested by an ablation on the adaptive
+run: the blend pulls taste toward the mean, as measured indirectly on the PFedRec head, and the
+private network is large relative to the data of one user. The answer to the second research
+question is therefore negative but narrow: on this data no tested scoring-time blend of a
+private head with the population head improved overall \ndcg{}, and the trained-in blend of
+the adaptive method scored below the fully local vector in a comparison confounded by its
+other design choices. Per participation the private-head
+placement uploads
+\BytesUploadPfedrec{} KiB, Personalized and Adaptive \BytesUploadPersonalized{} KiB and the
+all-global baseline \BytesUploadBaseline{} KiB (architectural counts at four bytes per
+parameter). The item-table update is a channel common to all placements, and its information
+content was not quantified. The all-global and adaptive placements also upload a user vector,
+from which the server can rank every item for that user, so the adaptive placement adds a
+leakage channel relative to Personalized and PFedRec. The privacy analysis states these
+channels in a threat model; no attack is run.
 
 The comparison with the published PFedRec number was treated as a measurement problem. A
-pre-registered re-score showed that client-side post-tuning of the item table lowers \ndcg{}
-under honest negative sampling and raises it only when the held-out item is excluded from the
-negatives as in the released code, a difference of \PtContrastEOne{} over all users, carried by the
-\PtContrastEOneNonZero{} users whose score changed. A leak of this kind in the released code was
-reported independently by Gui et al.~\cite{gui2026fedsc}; this thesis isolates it for the post-tuning
-step, reports its number with the shared item table, states that the exclusion can contribute
-that much to the gap, and declares that its own training runs share the leak. Finally, the work
-established the safeguards without which none of these numbers could be trusted: a
-cold-evaluation error was found and fixed (on the cited run, a fresh head per user scores
-\ColdEvalRatioSameSet{} times lower than the trained heads on the same users), cache-miss counters and validity records were added, the mismatch between
-restored shared parameters and private parts was identified and declared, and an offline
-re-scoring tool that reproduces the federated evaluation to numerical precision became the basis of every
-analysis. The cost of stale private parts before calibration was not measured; the calibrated
+pre-registered re-score of the PFedRec run showed that post-tuning the item rows on the client,
+with the head frozen, lowered \ndcg{} under clean negative sampling and raised it when the
+held-out item was excluded from the negatives as in the released code, a difference of
+\PtContrastEOne{} over all users, carried by the \PtContrastEOneNonZero{} users whose score
+changed. A leak of this kind in the released code was reported earlier by Gui et
+al.~\cite{gui2026fedsc}; this thesis complements that report by measuring the effect of the
+exclusion within the post-tuning step on its own model, reports its number with the shared item
+table, states that, relative to a clean post-tuned table, the exclusion can contribute that
+much to the gap to the published number (relative to the shared-table number, post-tuning with
+the official-code pool closes \PtDeltaEOneLeaky{} of the \GapSharedToPublished{} gap), and
+declares that its own
+training runs contain the leak through an implementation error. Finally, the work established
+safeguards for evaluating stateful clients. A cold-evaluation error was found and fixed
+(re-created on the cited run, a fresh head per user scores \NdcgHeadRandom{} against
+\NdcgPfedrec{} for the trained heads on the same users). Cache-miss counters and validity records were added (the Personalized
+run predates the counter), and the mismatch between restored shared parameters and private
+parts was identified and declared. An offline re-scoring tool, which reproduced the recorded
+evaluation of the PFedRec run exactly, became the basis of the counterfactual and post-tuning
+analyses of that run. The cost of stale private parts before calibration was not measured; the calibrated
 run shows no detectable dependence of its score on the rounds since a client's last
 participation, a covariate that is not the age of most cached heads, and the measurement that
 would isolate the cost is specified below.
@@ -48,27 +75,37 @@ would isolate the cost is specified below.
 \begin{itemize}[leftmargin=2em]
   \item \textbf{Private item table with row-wise blending.} A client-held item table
         $\Qu$ that is blended with the global table only on the rows of items the user
-        interacted with was proposed during this work and withdrawn after analysis: the private
+        interacted with is not pursued here: the private
         part would then live only on items the user has already seen and could not reach the
         items to be recommended. A formulation that propagates the private adjustment to
         unseen items (for example through item--item similarity) remains open, and its
         evaluation must use the clean negative pool of Section~\ref{sec:method-posttune}.
-  \item \textbf{Secure aggregation and a measured privacy budget.} The item-table update
-        pattern is the leakage channel common to all placements; implementing secure
-        aggregation \cite{bonawitz2017secagg} in the framework and measuring what the server
-        can still infer would close the gap between the threat model and the deployment.
-  \item \textbf{Seeds and a validation item.} Two further seeds for the three close methods and a
+  \item \textbf{Secure aggregation and an empirical leakage evaluation.} The item-table update is
+        the leakage channel common to all placements; measuring how much of the interaction set
+        a server can recover from it, then implementing secure aggregation
+        \cite{bonawitz2017secagg} in the framework and measuring what the server can still
+        infer, would close the gap between the threat model and the deployment.
+  \item \textbf{Seeds and a validation item.} Two further seeds, in particular for the
+        Baseline, Personalized and Adaptive configurations, whose scores are close, and a
         protocol with a validation item would turn the single-seed point estimates into
-        intervals and remove the best-round inflation.
+        intervals and remove the bias of test-based best-round selection; the same re-run
+        should train without the test-item exclusion and with a baseline module that passes the
+        round index to its clients and applies the configured client weights
+        (Section~\ref{sec:res-main}).
   \item \textbf{Participation fraction.} A PFedRec run at $C=1$ under the thesis protocol
         would separate the share of the reproduction gap due to participation from the share
-        due to the deviations K1--K3.
+        due to the deviations K1--K3 and K6 and the remaining implementation differences.
   \item \textbf{The cost of stale private parts.} A paired re-score of a run before and after
         one calibration epoch of its private part against the last-round table, stratified by
         rounds since the last participation with the clients of the last round as an age-zero
         control, or a controlled ageing against per-round checkpoints of the shared table; the
-        Personalized run predates the code that saves this state, and the Adaptive run needs a
-        re-scoring adapter for its model (Section~\ref{sec:res-staleness}).
+        Personalized run predates the code that saves this state, and the Adaptive run needs
+        support for its model in the offline re-scoring tool (Section~\ref{sec:res-staleness}).
+  \item \textbf{Direct ablations of the adaptive method.} Support for its model in the offline
+        re-scoring tool
+        would allow a re-score with $\alpha_u=1$ and one with the network branch disabled, which
+        would test the two explanations of Section~\ref{sec:disc-adaptive} on the adaptive run
+        itself.
   \item \textbf{A cold-start population.} The adaptive design should be re-evaluated where its
         assumptions hold, on a dataset with genuinely cold users or with a train/test shift per
         user, before it is abandoned.

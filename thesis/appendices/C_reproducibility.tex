@@ -10,8 +10,9 @@ All code, result files and this document live in one repository:
         and \path{federated-adaptive-personalized-cf}: the four federated methods;
   \item \path{scripts/foundation/fedrec_foundation}: the shared foundation library (data loading,
         partitioning, evaluation);
-  \item \path{scripts/thesis/reeval.py} and \path{scripts/thesis/gate_stats.py}: the offline
-        re-scoring tool and the paired statistics;
+  \item \path{scripts/thesis/reeval.py}: the offline re-scoring tool;
+  \item \path{scripts/thesis/gate_stats.py} and \path{scripts/thesis/head_counterfactual_stats.py}:
+        the paired statistics of the post-tuning conditions and of the counterfactual heads;
   \item \path{results/federated/<module>/<run_id>/}: one directory per cited run with
         \code{results.json}, \code{manifest.json} and \code{EVAL\_VALIDITY.json}; the PFedRec run
         also holds the per-user scores of every re-scoring variant
@@ -37,34 +38,86 @@ All code, result files and this document live in one repository:
   \end{tabular}
 \end{table}
 
-\section{Regenerating the Tables and Figures}
+The run identifiers and commits are those recorded in each run's \code{manifest.json}. Three of
+the commits (\RunPersonalizedCommit, \RunAdaptiveCommit{} and \RunPfedrecNocalCommit) can no
+longer be resolved in the repository: its history was rewritten on 15 June 2026 to remove large
+binary files, which changed the identifiers of part of the earlier commits. The working tree of
+\RunPersonalizedCommit{} is preserved as commit \code{e25f525} on the branch
+\path{backup/feat-try_to_run_the_baseline-20260610}. Between that preserved tree and
+\RunBaselineCommit, the foundation library is unchanged and the Baseline and Personalized
+modules differ only in their server code and documentation: the saving of the best- and
+last-round global parameters, a cache check before the final evaluation of the Personalized
+module with its configuration key, and the directory of a diagnostic cache probe. No change
+touches training, aggregation or the candidate sampler. The third commit,
+\RunPfedrecNocalCommit, is the evaluation fix itself; after the rewrite it is commit
+\code{17be3db} (same subject; the mapping is recorded in
+\path{scripts/thesis/eval_validity.py}).
 
-The script \path{thesis/scripts/build_assets.py} produces every table, figure and number
-macro in this document from the files above:
+The manifests record the configured protocol values, which this thesis corrects from the run
+data in two places: \RunManifestTrainNegatives{} training negatives for every run, where the
+BPR clients used one (Table~\ref{tab:hyperparams}), and the final evaluation round
+\RunFinalEvalRound{} for the baseline, which its server did not pass to the clients
+(Section~\ref{sec:setup-protocol}). The final calibration of the PFedRec run is recorded as a
+label in its manifest (\code{ablation\_final\_calibration=true}). The manifest of the Adaptive
+run carries no such label. Its final local pass (Section~\ref{sec:method-adaptive}) is
+documented by its launch script,
+\path{.bug-investigation/run_rerun_adaptive_dual_warm_v2.sh}, and by its run log, which reports
+the calibration pass complete for all \DsUsers{} clients without error. The log is kept on the
+training machine; its two lines on this step are stored as \path{CALIBRATION_LOG_EXCERPT.txt}
+in the result directory of the run.
+
+\section{Level 1: Recomputing Tables, Figures and Statistics}
+
+All commands in this appendix are run from the repository root. The script
+\path{thesis/scripts/build_assets.py} produces every table, figure and number macro in this
+document from the committed files above:
 \begin{verbatim}
 python thesis/scripts/build_assets.py   # tables, numbers, figures
-cd thesis && latexmk -xelatex main.tex  # the PDF
+(cd thesis && latexmk -xelatex main.tex)  # the PDF
 \end{verbatim}
 The script fails if a result file is missing or has an unexpected shape, so a successful build
-is evidence that the numbers in the text correspond to the committed results.
-
-\section{Re-running the Offline Experiments}
-
-The re-scoring variants require the run's saved global parameters and its per-client cache,
-which are kept on the training machine (they are large and are not committed). With those in
-place:
+is evidence that the numbers in the text correspond to the committed results. The paired
+statistics can be recomputed from the committed per-user scores into scratch files and compared
+with \path{posttune/stats_wilcoxon.json} and \path{stats_head_counterfactuals.json} in the run
+directory:
 \begin{verbatim}
-RUN=results/federated/pfedrec/<run_id>
-python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
-    --globals best --local-variant cached global_head random
-python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
-    --globals best --local-variant qu_diag --out-dir posttune
+RUN=results/federated/pfedrec/20260726-083121-cf72e0
 python scripts/thesis/gate_stats.py \
-    --grid $RUN/posttune/reeval_qu_diag_best.json \
+    --grid $RUN/posttune/reeval_qu_diag_best_per_user.csv \
+    --baseline $RUN/reeval_cached_best_per_user.csv \
+    --grid-json $RUN/posttune/reeval_qu_diag_best.json \
+    --out /tmp/stats_wilcoxon_check.json \
     --contrast a0.00_E1_leaky a0.00_E1_clean \
     --contrast a0.00_E3_leaky a0.00_E3_clean
+python scripts/thesis/head_counterfactual_stats.py \
+    --out /tmp/stats_head_check.json
 \end{verbatim}
-The first command aborts unless its \code{cached} replay matches the run's recorded evaluation.
+Neither step needs a GPU, the model checkpoints or the client caches.
+
+\section{Level 2: Re-scoring the Models}
+
+Re-scoring the models (the counterfactual heads and the post-tuning conditions) requires the
+run's saved global parameters and its per-client cache, which are kept on the training machine
+(they are large and are not committed). With those in place, and with \code{RUN} set as in
+Level~1:
+\begin{verbatim}
+python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
+    --globals best --local-variant cached random shuffled \
+    global_head global_head_weighted global_head_cold \
+    alpha_grid alpha_oracle_group alpha_oracle_user \
+    alpha_policy_hc
+python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
+    --globals best --local-variant qu_diag \
+    --out-dir $RUN/posttune_rerun
+\end{verbatim}
+The first command re-scores the ten head variants of the committed files. It aborts unless its
+\code{cached} replay matches the run's recorded evaluation, and it rewrites the
+\mbox{\path{reeval_*_best.json}} and per-user files in the run directory; because the JSON files also
+record the time, the command line and the cache path, their \code{metrics} blocks and the
+per-user files are what should be compared with the committed versions. \code{--out-dir} is
+resolved against the working directory, so the second command names a new directory under the
+run and leaves the registered outputs unchanged; the statistics of Level~1 then take their
+\code{--grid} and \code{--grid-json} inputs from that directory.
 
 \section{Software Versions}
 
