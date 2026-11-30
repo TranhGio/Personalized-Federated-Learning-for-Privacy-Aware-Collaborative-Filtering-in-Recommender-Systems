@@ -58,7 +58,11 @@ Local item embedding adjustment: `q_effective[i] = q_global[i] + perturbation[i]
 
 ### 6. Contrastive Local-Global Alignment (`contrastive-lambda > 0`)
 
-InfoNCE auxiliary loss: `L_total = L_BPR + λ · L_contrastive + reg · ‖perturbation‖²`. Positive pair `(p_local[u], p_effective[u])`; negatives are the other users in the batch. Gives a direct gradient signal to the per-user α through the blended embedding.
+InfoNCE auxiliary loss: `L_total = L_BPR + λ · L_contrastive + reg · ‖perturbation‖²`. Positive pair `(p_local[u], p_effective[u])`; negatives are the other users in the batch.
+
+**When it has an effect.** The loss is built over the *distinct users* of the local batch (`torch.unique(user_ids)` in `task.py`) and `InfoNCEContrastiveLoss` returns zero when there is only one. It can therefore contribute a gradient only when a client's batch holds several distinct users, for example under the `dirichlet` (cross-silo) partition, where a client holds many users. Under the `natural` partition of the thesis protocol (one user = one client) the term is zero in every round, whatever the value of `contrastive-lambda`; more interactions of the same user in a batch do not change this. When several distinct users are present and `enable-per-user-alpha=true`, the term can give a gradient signal to the per-user α through the blended embedding.
+
+The cited thesis run (`20260613-152226-869730`: `natural`, `contrastive-lambda=0.1`, per-user α off) therefore trained without an effective contrastive term.
 
 ## Parameter Classification
 
@@ -113,10 +117,10 @@ Mode-locked by the top-level `mode` selector. Key overrides:
 | `fusion-type` | `concat` | `add` / `gate` / `concat` |
 | `mlp-hidden-dims` | `512,256,128` | PersonalMLP hidden sizes |
 | `prototype-momentum` | 0.9 | Server EMA momentum |
-| `enable-per-user-alpha` | false | Turn on next-gen technique 1 |
+| `enable-per-user-alpha` | true | Next-gen technique 1 (the cited thesis run overrode it to `false`) |
 | `enable-item-perturbation` | false | Turn on next-gen technique 2 |
 | `item-perturbation-reg` | 0.01 | L2 on perturbation |
-| `contrastive-lambda` | 0.0 | InfoNCE auxiliary weight |
+| `contrastive-lambda` | 0.1 | InfoNCE auxiliary weight (no effect under `partition-mode="natural"`, see ingredient 6) |
 | `contrastive-tau` | 0.1 | InfoNCE temperature |
 | `early-stopping-metric` | `sampled_ndcg@10` | Primary monitoring metric |
 | `ranking-k-values` | `5,10,20` | NDCG / HR cutoffs |
@@ -144,7 +148,7 @@ alpha = alpha_computer.compute_from_stats(user_stats)   # -> float in [0.1, 0.95
 - **Per-user learned α load order bug (known, Phase 4 fix)**: `enable_per_user_alpha()` must be called BEFORE `load_local_user_embeddings()` so `_logit_alpha.weight` is in `_LOCAL_PARAMS` when the loader runs. Same for `enable_item_perturbation()`.
 - **Prototype EMA restore at best-round checkpoint** (Phase 4 fix): the server's `p_global` state must be snapshot alongside model arrays so the final post-restore evaluation uses the best-round EMA, not the last-round EMA.
 - **Early stopping** monitors `sampled_ndcg@10` by default; `sweep.yaml` uses Bayesian optimization with Hyperband early termination.
-- **Contrastive `λ > 0`** only makes sense once `enable-per-user-alpha=true`, otherwise the auxiliary loss has no effective α to refine.
+- **Contrastive `λ > 0`** only makes sense once `enable-per-user-alpha=true`, otherwise the auxiliary loss has no effective α to refine. It also needs several distinct users in a client's batch: under `partition-mode="natural"` it is always zero (see ingredient 6).
 
 ## Testing
 

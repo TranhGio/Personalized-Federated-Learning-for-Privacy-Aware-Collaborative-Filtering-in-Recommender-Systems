@@ -52,7 +52,7 @@ Ablation comparators: `multi_factor` (naive weighted sum, has the conflicts), `d
 |---|---|
 | `enable-per-user-alpha=true` | Replace scalar α with per-user learnable α (init from heuristic via `torch.logit`, refined by BPR gradient). Local. |
 | `enable-item-perturbation=true` | `q_effective[i] = q_global[i] + perturbation[i]`. Zero-init, L2-regularized. Local. |
-| `contrastive-lambda > 0` | InfoNCE on `(p_local, p_effective)` with batch users as negatives. Gives per-user α a stronger gradient signal. |
+| `contrastive-lambda > 0` | InfoNCE on `(p_local, p_effective)` with batch users as negatives. Needs several **distinct users** in the client batch: it is **always zero under the `natural` partition** (1 user = 1 client), including the cited thesis run `869730`. With several users and per-user α on, it can give α a stronger gradient signal. |
 
 ## Run
 
