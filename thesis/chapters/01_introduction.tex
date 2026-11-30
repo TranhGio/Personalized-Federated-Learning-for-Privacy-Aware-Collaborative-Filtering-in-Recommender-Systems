@@ -76,7 +76,9 @@ reproducible. The specific objectives are:
 
 \begin{enumerate}[label=O\arabic*, leftmargin=2.5em]
   \item to implement four federated CF methods, one per placement, on a common framework with a
-        common data split, candidate sampling and scoring routine;
+        common data split, candidate sampling and scoring routine (the baseline module departs
+        from it: it does not pass the round index to its clients and so scores another
+        candidate draw; Section~\ref{sec:setup-protocol});
   \item to compare them on \ndcg{} and \hr{} over the full population, overall and by user
         activity group, with paired per-user tests where per-user scores exist;
   \item to measure, rather than assume, the contribution of post-tuning and its

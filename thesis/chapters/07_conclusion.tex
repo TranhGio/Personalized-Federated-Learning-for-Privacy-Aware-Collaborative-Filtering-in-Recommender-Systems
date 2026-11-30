@@ -1,5 +1,5 @@
 % Chapter 7 -- Conclusion and Future Work
-% Status (2026-11-29): revised after the review FB-01..13.
+% Status (2026-11-30): revised after the review FB-01..13 and the advisor's consistency notes.
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
@@ -35,39 +35,55 @@ private network is large relative to the data of one user. The answer to the sec
 question is therefore negative but narrow: on this data no tested scoring-time blend of a
 private head with the population head improved overall \ndcg{}, and the trained-in blend of
 the adaptive method scored below the fully local vector in a comparison confounded by its
-other design choices. Per participation the private-head
-placement uploads
-\BytesUploadPfedrec{} KiB, Personalized and Adaptive \BytesUploadPersonalized{} KiB and the
-all-global baseline \BytesUploadBaseline{} KiB (architectural counts at four bytes per
-parameter). The item-table update is a channel common to all placements, and its information
-content was not quantified. The all-global and adaptive placements also upload a user vector,
-from which the server can rank every item for that user, so the adaptive placement adds a
-leakage channel relative to Personalized and PFedRec. The privacy analysis states these
-channels in a threat model; no attack is run.
+other design choices.
 
-The comparison with the published PFedRec number was treated as a measurement problem. A
+For the third research question, the comparison with the published PFedRec number was treated
+as a measurement problem. A
 pre-registered re-score of the PFedRec run showed that post-tuning the item rows on the client,
-with the head frozen, lowered \ndcg{} under clean negative sampling and raised it when the
-held-out item was excluded from the negatives as in the released code, a difference of
+with the head frozen, lowered \ndcg{} under clean negative sampling (\PtDeltaEOneClean) and
+raised it when the held-out item was excluded from the post-tuning negatives as in the released
+code, a difference of
 \PtContrastEOne{} over all users, carried by the \PtContrastEOneNonZero{} users whose score
 changed. A leak of this kind in the released code was reported earlier by Gui et
 al.~\cite{gui2026fedsc}; this thesis complements that report by measuring the effect of the
 exclusion within the post-tuning step on its own model, reports its number with the shared item
-table, states that, relative to a clean post-tuned table, the exclusion can contribute that
-much to the gap to the published number (relative to the shared-table number, post-tuning with
-the official-code pool closes \PtDeltaEOneLeaky{} of the \GapSharedToPublished{} gap), and
-declares that its own
-training runs contain the leak through an implementation error. Finally, the work established
+table, and declares that its own training runs contain the leak through an implementation
+error. The quantified part of the answer is that post-tuning with clean negatives, in this
+variant, widens the gap to the published number instead of closing it; that, relative to a
+clean post-tuned table, the exclusion of the test item from the post-tuning negatives can
+contribute \PtContrastEOne{} \ndcg{} to that gap; and that, relative to the shared-table
+number, post-tuning with the official-code pool closes \PtDeltaEOneLeaky{} of the
+\GapSharedToPublished{} gap. The components that remain unresolved are the participation
+fraction, the deviations K1--K3 and K6 of Table~\ref{tab:posttune-deviations} and the
+remaining implementation differences: the \GapLeakyEOneToPublished{} that is left is not
+separated between them. The effect of the training-time exclusion of the test item, which the
+released code and this thesis's runs share, was not measured either.
+
+For the fourth research question, the upload of each placement was counted from its
+architecture and the channels were stated in a threat model. Per participation the
+private-head placement uploads \ParamsPfedrecGlobal{} parameters (\BytesUploadPfedrec{} KiB),
+Personalized \ParamsSplitGlobal{} (\BytesUploadPersonalized{} KiB), Adaptive the same plus the
+\ParamsAdaptiveUploadExtra{} floats of $\pu$ (\BytesUploadAdaptive{} KiB), and the all-global
+baseline \ParamsBaselineGlobal{} (\BytesUploadBaseline{} KiB), at four bytes per parameter.
+The item-table update is a channel common to all placements, and its information content was
+not quantified. The private-head placement also uploads its scalar head bias. The all-global
+and adaptive placements also upload a user vector, from which the
+server can rank every item for that user, so the adaptive placement adds a leakage channel
+relative to Personalized and PFedRec. No attack is run.
+
+For the fifth research question, the work established
 safeguards for evaluating stateful clients. A cold-evaluation error was found and fixed
 (re-created on the cited run, a fresh head per user scores \NdcgHeadRandom{} against
 \NdcgPfedrec{} for the trained heads on the same users). Cache-miss counters and validity records were added (the Personalized
 run predates the counter), and the mismatch between restored shared parameters and private
-parts was identified and declared. An offline re-scoring tool, which reproduced the recorded
-evaluation of the PFedRec run exactly, became the basis of the counterfactual and post-tuning
-analyses of that run. The cost of stale private parts before calibration was not measured; the calibrated
+parts was identified and declared. An offline re-scoring tool checks that it reproduces a
+run's recorded evaluation before any variant is scored; it reproduced that of the PFedRec run
+exactly and became the basis of the counterfactual and post-tuning analyses of that run. On
+stale private parts, the calibrated
 run shows no detectable dependence of its score on the rounds since a client's last
-participation, a covariate that is not the age of most cached heads, and the measurement that
-would isolate the cost is specified below.
+participation, a covariate that is not the age of most cached heads; the cost of stale private
+parts before calibration was not measured, and the measurement that would isolate it is
+specified below.
 
 \section{Future Work}
 \label{sec:conc-future}
@@ -76,8 +92,8 @@ would isolate the cost is specified below.
   \item \textbf{Private item table with row-wise blending.} A client-held item table
         $\Qu$ that is blended with the global table only on the rows of items the user
         interacted with is not pursued here: the private
-        part would then live only on items the user has already seen and could not reach the
-        items to be recommended. A formulation that propagates the private adjustment to
+        part would then live only on items the user has already seen and would reach the
+        items to be recommended only indirectly, through the jointly trained head. A formulation that propagates the private adjustment to
         unseen items (for example through item--item similarity) remains open, and its
         evaluation must use the clean negative pool of Section~\ref{sec:method-posttune}.
   \item \textbf{Secure aggregation and an empirical leakage evaluation.} The item-table update is
@@ -100,7 +116,11 @@ would isolate the cost is specified below.
         rounds since the last participation with the clients of the last round as an age-zero
         control, or a controlled ageing against per-round checkpoints of the shared table; the
         Personalized run predates the code that saves this state, and the Adaptive run needs
-        support for its model in the offline re-scoring tool (Section~\ref{sec:res-staleness}).
+        support for its model in the offline re-scoring tool and its private state from before
+        the final local epoch. That state is the best-round snapshot, which pairs with the
+        best-round table; the module deletes it at the end of a run, so for this method the
+        measurement needs a new run that keeps the snapshot
+        (Sections~\ref{sec:setup-validity} and~\ref{sec:res-staleness}).
   \item \textbf{Direct ablations of the adaptive method.} Support for its model in the offline
         re-scoring tool
         would allow a re-score with $\alpha_u=1$ and one with the network branch disabled, which
