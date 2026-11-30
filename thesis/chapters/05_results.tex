@@ -402,8 +402,11 @@ participation up to $r^\ast$. Two caveats apply before reading it. First, the $k
 exactly the \ClientsPerRound{} clients of round $r^\ast$, the sample whose in-loop score
 (\StaleInLoopAtBest) selected the best round, so it is an upward-selected draw rather than a
 comparable bucket and is listed separately. Second, clients are sampled uniformly at random in
-every round, so for $k\geq1$ the bucket is independent of who the user is (the buckets have
-nearly the same mean number of interactions), but $k$ is tied to the number of visits by
+every round, which for a round fixed in advance would make the bucket independent of who the
+user is. The round $r^\ast$, however, was selected on test scores, so this independence is not
+established for the buckets at $r^\ast$, including those with $k\geq1$; that the buckets have
+nearly the same mean number of interactions is a descriptive check of one characteristic only.
+In addition, $k$ is tied to the number of visits by
 construction (\StaleBucketOneFiveVisits{} visits up to $r^\ast$ at $k\in[1,5]$ against
 \StaleBucketOverTwentyVisits{} at $k>20$), and $k$ is not the age of the cached head for most
 users: the cache is written at every participation until the last round while best-round restore
