@@ -350,11 +350,19 @@ def check_adaptive_calibration_excerpt(run_dir: Path, num_users: int = 6040) -> 
 
 
 def calibration_cell(key: str, long: bool = False) -> str:
-    """Text of the 'final calibration' cell of one cited run (Tables 4.2 and 6.1)."""
+    """Text of the 'final epoch on every client' cell of one cited run (Tables 4.2 and 6.1).
+
+    The two runs that have such an epoch do different things in it (review V2-02, 2026-11-30):
+    PFedRec sends lr_eta = 0, so the item table is frozen and only the head is fitted
+    (federated-pfedrec server_app, final-calibration-freeze-items = true); Adaptive sends an
+    ordinary ``train`` message with proximal_mu = 0 and one epoch, the client optimiser updates
+    every parameter of its model, the private part is cached and the returned global part is
+    not aggregated (federated-adaptive-personalized-cf server_app / client_app / task).
+    """
     if key == "pfedrec":
-        return "yes (1 epoch, items frozen)" if long else "yes"
+        return "head only, items frozen" if long else "yes"
     if key == "adaptive":
-        return "yes (1 epoch after the restore)" if long else "yes"
+        return "joint local pass; global updates discarded" if long else r"yes$^{\ddagger}$"
     if key == "baseline":
         return "n/a" if long else "no"
     return "no"
@@ -653,6 +661,17 @@ def table_posttune_contrasts(stats: dict, per_user: List[Dict[str, str]], num: N
     drawn = {r["pid"] for r in per_user if str(r["epochs"]) == "1" and r["pool"] == "clean"
              and str(r.get("test_row_touched", "")).strip().lower() in ("1", "true", "1.0")}
     num.add("PtTestRowDrawnEOne", f"{len(drawn):,}", "posttune per-user CSV: users whose test row was drawn in the clean pool at E=1 (test_row_touched)")
+    # Mechanism paragraph of 5.4 (review V2-06, 2026-11-30): at E=1 every user whose test row
+    # was drawn scores 0; at E=3 a few do not, so "drawn" is not a sufficient condition.
+    # test_row_touched is a flag (drawn at least once), not a count.
+    drawn3 = {r["pid"] for r in per_user if str(r["epochs"]) == "3" and r["pool"] == "clean"
+              and str(r.get("test_row_touched", "")).strip().lower() in ("1", "true", "1.0")}
+    in_top1 = sum(1 for pid in drawn if by_cell[(pid, "1", "clean")] > 0)
+    in_top3 = sum(1 for pid in drawn3 if by_cell[(pid, "3", "clean")] > 0)
+    if in_top1 != 0 or in_top3 == 0 or not drawn <= drawn3:
+        raise ValueError(f"test-row draws changed (E=1 in top 10: {in_top1}, E=3 in top 10: {in_top3}); rewrite the mechanism paragraph of 5.4")
+    num.add("PtTestRowDrawnEThree", f"{len(drawn3):,}", "posttune per-user CSV: users whose test row was drawn in the clean pool by E=3 (test_row_touched)")
+    num.add("PtTestRowDrawnEThreeInTop", str(in_top3), "of those, users with NDCG@10 > 0 at E=3 (clean pool)")
     body = [r"\begin{tabular}{llrrrr}", r"\toprule",
             r"Contrast & Group & $\Delta$NDCG@10 (official $-$ clean) & 95\% CI & $p$ one-sided & $n_{\neq 0}$ \\",
             r"\midrule"]
@@ -1006,7 +1025,7 @@ def table_asymmetries(runs: Dict[str, RunData]) -> None:
             + " & ".join(yn(sent[k]) for k in order) + r" \\",
             f"Strategy & {runs['baseline'].cfg['strategy']} & {runs['personalized'].cfg['strategy']} & "
             f"{runs['pfedrec'].cfg['strategy']} & {runs['adaptive'].cfg['strategy']} \\\\",
-            "Final calibration of the local part & "
+            "Final epoch on every client (calibration) & "
             + " & ".join(calibration_cell(k, long=True) for k in order) + r" \\",
             f"Best round (selected on the test item) & {runs['baseline'].best_round} & {runs['personalized'].best_round} & "
             f"{runs['pfedrec'].best_round} & {runs['adaptive'].best_round} \\\\",
@@ -1347,8 +1366,11 @@ def main() -> None:
     num.add("DsSparseMaxInteractions", str(max(sparse_int)), "max training interactions in the sparse group")
     num.add("PtRegisteredCeiling", "0.394", "posttune/README.md section 8, prediction A5: half of the gap to the published number")
     # --- review round 2 (2026-11-30): facts of the cited runs that the text now states -------
-    # Logged training loss of the last round of the three BPR runs: close to ln 2, the BPR
-    # loss of equal scores (4.3.1).
+    # Logged training objective of the last round of the three BPR runs (4.3.1). The logged
+    # value is BPR + (mu / 2) * proximal term (loss.item() is taken after the penalty is added,
+    # in all three task.py), so it is an upper bound of the BPR component and does not by
+    # itself diagnose pair separation (review V2-04, 2026-11-30). The text quotes ln 2 as the
+    # reference value of equal scores; the check keeps that reference meaningful.
     for key in ("baseline", "personalized", "adaptive"):
         th = runs[key].results["train_metrics_history"]
         last = float(th[str(max(int(k) for k in th))]["train_loss"])
@@ -1371,15 +1393,15 @@ def main() -> None:
         raise ValueError(f"manifests disagree: num_train_negatives {mneg}, final_eval_round_index {mround}")
     num.add("RunManifestTrainNegatives", str(mneg.pop()), "manifest.json num_train_negatives (mode-profile value, same in the four manifests; the BPR clients used 1)")
     num.add("RunFinalEvalRound", str(mround.pop()), "manifest.json final_eval_round_index (same in the four manifests; the baseline server did not send it)")
-    # Scale for the Adaptive-vs-Baseline difference on sparse users (5.1): standard error of a
-    # sparse-group mean, from the per-user scores of the PFedRec run (the only run that has them).
-    sp = [float(r["sampled_ndcg@10"]) for r in rows_all if r["user_group"] == "sparse"]
-    se_sparse = statistics.stdev(sp) / math.sqrt(len(sp))
-    d_sparse = abs(metric(runs["adaptive"].best, "ndcg@10", "sparse") - metric(runs["baseline"].best, "ndcg@10", "sparse"))
-    if d_sparse > 1.5 * se_sparse:
-        raise ValueError("Adaptive-vs-Baseline sparse difference is no longer of the size of one standard error; rewrite 5.1")
-    num.add("NdcgSparseSePfedrec", f4(se_sparse), "sd / sqrt(n) of NDCG@10 over the sparse users of reeval_cached_best_per_user.csv")
-    num.add("DeltaAdaptiveVsBaselineSparse", f4(d_sparse), "|869730 - e81518| sampled_ndcg@10/sparse")
+    # Adaptive vs Baseline on sparse users (5.1, 5.5, 6.1): the observed difference of the two
+    # group means only. Neither run kept per-user scores, so the uncertainty of the difference
+    # (which needs both variances and their covariance) cannot be computed; the standard error
+    # of another run's group mean is not a substitute (review V2-03, 2026-11-30). The text says
+    # "not above the baseline", which the sign check below keeps true.
+    d_sparse = metric(runs["baseline"].best, "ndcg@10", "sparse") - metric(runs["adaptive"].best, "ndcg@10", "sparse")
+    if d_sparse <= 0:
+        raise ValueError("Adaptive is no longer at or below the Baseline on sparse users; rewrite 5.1, 5.5 and 6.1")
+    num.add("DeltaAdaptiveVsBaselineSparse", f4(d_sparse), "e81518 - 869730, sampled_ndcg@10/sparse (observed means, no uncertainty estimate)")
     num.add("SoftNumpyPosttune", str(stats.get("numpy_version", "--")), "posttune/stats_wilcoxon.json numpy_version")
     num.add("SoftScipyPosttune", str(stats.get("scipy_version", "--")), "posttune/stats_wilcoxon.json scipy_version")
     hc = load_json(CF72E0 / "stats_head_counterfactuals.json")["method"]["software"]

@@ -59,7 +59,8 @@ BPR clients used one (Table~\ref{tab:hyperparams}), and the final evaluation rou
 \RunFinalEvalRound{} for the baseline, which its server did not pass to the clients
 (Section~\ref{sec:setup-protocol}). The final calibration of the PFedRec run is recorded as a
 label in its manifest (\code{ablation\_final\_calibration=true}). The manifest of the Adaptive
-run carries no such label. Its calibration is documented by its launch script,
+run carries no such label. Its final local pass (Section~\ref{sec:method-adaptive}) is
+documented by its launch script,
 \path{.bug-investigation/run_rerun_adaptive_dual_warm_v2.sh}, and by its run log, which reports
 the calibration pass complete for all \DsUsers{} clients without error. The log is kept on the
 training machine; its two lines on this step are stored as \path{CALIBRATION_LOG_EXCERPT.txt}

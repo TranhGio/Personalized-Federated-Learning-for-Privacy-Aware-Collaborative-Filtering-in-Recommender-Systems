@@ -188,17 +188,22 @@ element-wise product of the blended user vector and the item vector,
 where $\hat{s}^{\text{CF}}_{ui} = b + b_u + b_i + \tilde{\vect{p}}_u^\top\qi$ and the fusion
 $(\vect{v}_u, c_u)$ is a private linear layer. With hidden sizes \MlpHidden{} the PersonalMLP
 has \ParamsPersonalMlp{} private parameters, against a median of \DsMedianTrainInteractions{}
-interactions per user. Training uses the BPR loss, FedProx on the global part, and a contrastive
-term between $\pu$ and $\tilde{\vect{p}}_u$ with weight \ContrastiveLambda; the optional
-per-user learnable $\alpha_u$ and item perturbation were disabled in the cited run. In a
-client's first participation, when no private state is cached yet, the client trains without
-the contrastive term and, from the second round on, with $\alpha_u=0$ (the prototype only); in
-the first round no prototype exists yet, so the \ClientsPerRound{} clients of that round train
-with their own initial vector. The cited run also ends with a final calibration: after the
-best-round state is restored (Section~\ref{sec:setup-validity}), every client trains for one
-local epoch against the restored global part, without the proximal term, and only its private
-part is kept. The result files of this run do not record that step; it is documented by the
-launch script and the run log (Appendix~\ref{app:repro}).
+interactions per user. Training uses the BPR loss and FedProx on the global part; the optional
+per-user learnable $\alpha_u$ and item perturbation were disabled in the cited run. The design
+also has a contrastive term between $\pu$ and $\tilde{\vect{p}}_u$ (weight \ContrastiveLambda{}
+in the cited run). It compares a user with the other users of the batch; a client holds one
+user, so the implementation returns zero and the term contributed no gradient under this
+protocol. In a client's first participation, when no private state is cached yet, the client
+trains, from the second round on, with $\alpha_u=0$ (the prototype only); in the first round
+no prototype exists yet, so the \ClientsPerRound{} clients of that round train with their own
+initial vector. The cited run also ends with a final local pass, called a calibration in its
+code: after the best-round state is restored (Section~\ref{sec:setup-validity}), every client
+runs one ordinary local epoch without the proximal term, which updates its private part
+together with its local copy of the global part; the global updates are discarded and the
+private part is kept. Unlike in the calibration of PFedRec, the item table is not frozen
+during this pass, whose effect was not measured (Section~\ref{sec:disc-fairness}). The result
+files of this run do not record the step; it is documented by the launch script and the run
+log (Appendix~\ref{app:repro}).
 
 \paragraph{What is transmitted.} The global part (\ParamsSplitGlobal{} parameters) and, in
 addition, the user vector $\pu$ (\ParamsAdaptiveUploadExtra{} floats) as the client's

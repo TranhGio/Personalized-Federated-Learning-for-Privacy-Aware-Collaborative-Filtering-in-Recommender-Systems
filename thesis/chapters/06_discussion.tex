@@ -9,9 +9,9 @@
 \begin{description}[leftmargin=3em, style=nextline]
   \item[H1 (original): refuted.] The adaptive method does not beat the other placements; it is
         below the private user vector and the private head overall and on sparse users, and on
-        sparse users close to the all-global baseline
-        (Section~\ref{sec:res-main}); the margins are differences of means from one seed, since the
-        runs did not record per-user scores.
+        sparse users its mean is not above that of the all-global baseline
+        (Section~\ref{sec:res-main}); the margins are differences of means from one seed,
+        without an estimate of their uncertainty, since the runs did not record per-user scores.
   \item[H2: consistent with the observed run means.] Under matched BPR hyper-parameters,
         Personalized scores \GainPersonalizedVsBaselinePct\% above the baseline in \ndcg{} in these
         runs;
@@ -71,9 +71,9 @@ parameters trained on a median of \DsMedianTrainInteractions{} training interact
 \ExpectedParticipations{} short visits is a capacity-to-data ratio under which overfitting is
 plausible, but the thesis did not measure it; a re-score with the network branch disabled would
 show whether the branch costs accuracy, though not why. The adaptive run also differs from
-Personalized in its contrastive term, in its first-participation rule, in the restore of its
-private state and in its final calibration
-(Section~\ref{sec:res-adaptive}), which neither explanation covers. Separately
+Personalized in its first-participation rule, in the restore of its private state and in its
+final local pass (Section~\ref{sec:res-adaptive}), which neither explanation covers; its
+configured contrastive term was zero under this protocol and is not such a difference. Separately
 from accuracy, the adaptive placement uploads the user vector, a privacy drawback
 (Section~\ref{sec:res-privacy}). The adaptive design would need to be tested where its
 assumptions hold: a genuine cold-start population, or a shift between a user's training and
@@ -146,9 +146,16 @@ by one rank.
 
 The four cited runs differ in more than the placement (Table~\ref{tab:asymmetries}). PFedRec
 uses BCE with four negatives, SGD and $d=\DimPfedrec$; the three others use BPR with one
-negative, Adam and $d=\DimMf$. The PFedRec run and the Adaptive run each end with a final
-calibration of the private part, the Adaptive run after its snapshot restore, and the
-Personalized run has none. The manifest of the PFedRec run carries a label for its
+negative, Adam and $d=\DimMf$. The PFedRec run and the Adaptive run each end with one more
+local epoch on every client, which the Personalized run lacks, but the two epochs are not the
+same operation. In the PFedRec run the item table is frozen and only the head is fitted,
+against the table it is scored with. In the Adaptive run, after its snapshot restore, the
+epoch is an ordinary local pass without the proximal term: the private part and a local copy of
+the global part are updated together, the updates of the global part are discarded, and the
+private part is scored with the restored global part. The name calibration therefore does not
+show that the Adaptive run removed the mismatch that the PFedRec calibration addresses;
+neither a remaining mismatch nor the effect of the pass on the score was measured. The
+manifest of the PFedRec run carries a label for its
 calibration; the result files of the Adaptive run do not record the step, which is documented
 by its launch script and its run log (Appendix~\ref{app:repro}). The best rounds differ,
 and all are selected on the test item. These asymmetries limit the comparison to the reading
@@ -218,8 +225,10 @@ silent.
 test item, with a selection bias that was not estimated (the descriptive peak-to-tail gap of
 the in-loop metric is \PeakToTailPfedrec{} to \PeakToTailBaseline{} points,
 Section~\ref{sec:setup-validity}); configuration asymmetries (Section~\ref{sec:disc-fairness});
-the adaptive run kept a contrastive term enabled and ends, like the PFedRec run, with a
-calibration epoch that the Personalized run lacks; the BPR configurations were not tuned
+the contrastive term configured for the adaptive run was zero with one user per client, so
+this run does not test that part of the design; the Adaptive and the PFedRec run each end with
+an extra local epoch, of two different kinds, that the Personalized run lacks; the BPR
+configurations were not tuned
 under this protocol (Section~\ref{sec:setup-config}) and the centralised
 comparator is untuned. All federated runs, including the calibration epoch of the PFedRec run,
 exclude the test item from the training negatives, an implementation error

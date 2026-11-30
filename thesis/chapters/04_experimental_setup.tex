@@ -90,7 +90,9 @@ of Section~\ref{sec:setup-validity}. Table~\ref{tab:runs} lists the cited runs.
 
 \begin{table}[htbp]
   \caption{The cited runs. $^{\dagger}$Wall-clock time from the run identifier to the result
-  timestamp on one RTX 5090 (includes the final full-population evaluation).}
+  timestamp on one RTX 5090 (includes the final full-population evaluation). $^{\ddagger}$A
+  joint local pass, not the frozen-table calibration of PFedRec
+  (Section~\ref{sec:disc-fairness}).}
   \label{tab:runs}
   \centering\small
   \fittable{\input{tables/tab_runs}}
@@ -109,10 +111,12 @@ uniformly (Section~\ref{sec:method-baseline}). PFedRec uses the configuration of
 $d=\DimPfedrec$, SGD with the paper's learning rates, four negatives and uniform aggregation.
 The shared BPR values are the defaults of the modules; no hyper-parameter search was run for
 them under this protocol, whereas PFedRec runs at the configuration its authors released. The
-logged training loss of the three BPR runs in the last round is \TrainLossLastBaseline{}
-(Baseline), \TrainLossLastPersonalized{} (Personalized) and \TrainLossLastAdaptive{} (Adaptive),
-close to $\ln 2 \approx 0.693$, the BPR loss of equal scores: these models separate their
-training pairs only slightly.
+training objective logged by the three BPR runs in the last round is \TrainLossLastBaseline{}
+(Baseline), \TrainLossLastPersonalized{} (Personalized) and \TrainLossLastAdaptive{} (Adaptive);
+for reference, the BPR loss of equal scores is $\ln 2 \approx 0.693$. The logged value is the
+BPR loss plus the proximal penalty, which were not logged separately, so the BPR component is
+at most the logged value; these values do not show how well the models separate or rank
+their training pairs.
 Table~\ref{tab:hyperparams} in Appendix~\ref{app:config} gives the values and their provenance.
 Section~\ref{sec:disc-fairness} discusses the asymmetries that follow from using each method's
 own configuration.
@@ -181,8 +185,9 @@ best round, so their vectors were last trained against a later table than the re
 the others were last trained at or before it; no calibration follows. The Adaptive module
 snapshots every client's private state at each new best round and restores that snapshot before
 the full-population evaluation, so its private parts and its table come from the same round;
-the cited Adaptive run then trains every client for one calibration epoch against the
-restored global part (Section~\ref{sec:method-adaptive}). The
+the cited Adaptive run then gives every client one more local epoch, which updates the private
+part together with a local copy of the global part and keeps only the private part; the effect
+of this pass was not measured (Section~\ref{sec:method-adaptive}). The
 cited Personalized number therefore scores private vectors that are ahead of the table they are
 scored with; the size of this mismatch is not measured (Section~\ref{sec:disc-threats}).
 

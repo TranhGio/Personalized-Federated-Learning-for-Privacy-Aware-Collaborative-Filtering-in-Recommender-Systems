@@ -190,6 +190,8 @@
 \newcommand{\PtDeltaEOneCleanDense}{\mbox{-0.0371}}  % E1_clean by_scope.dense
 \newcommand{\PtDeltaEOneLeakyDense}{+0.0629}  % E1_leaky by_scope.dense
 \newcommand{\PtTestRowDrawnEOne}{959}  % posttune per-user CSV: users whose test row was drawn in the clean pool at E=1 (test_row_touched)
+\newcommand{\PtTestRowDrawnEThree}{2,122}  % posttune per-user CSV: users whose test row was drawn in the clean pool by E=3 (test_row_touched)
+\newcommand{\PtTestRowDrawnEThreeInTop}{3}  % of those, users with NDCG@10 > 0 at E=3 (clean pool)
 \newcommand{\PtContrastEOne}{+0.0608}  % contrasts.a0.00_E1_leaky__minus__a0.00_E1_clean.by_scope.overall.mean_delta_ndcg
 \newcommand{\PtContrastEOneCi}{\mbox{[+0.0558, +0.0658]}}  % contrasts.a0.00_E1_leaky__minus__a0.00_E1_clean.by_scope.overall.ci95_ndcg
 \newcommand{\PtContrastEOneNonZero}{639}  % users whose two trajectories differ (per-user CSV)
@@ -416,8 +418,7 @@
 \newcommand{\ColdStartRatePersonalizedRecorded}{1.0}  % f18e64 results.json cold_starts.cold_start_rate (spurious: probe path bug)
 \newcommand{\RunManifestTrainNegatives}{4}  % manifest.json num_train_negatives (mode-profile value, same in the four manifests; the BPR clients used 1)
 \newcommand{\RunFinalEvalRound}{101}  % manifest.json final_eval_round_index (same in the four manifests; the baseline server did not send it)
-\newcommand{\NdcgSparseSePfedrec}{0.0125}  % sd / sqrt(n) of NDCG@10 over the sparse users of reeval_cached_best_per_user.csv
-\newcommand{\DeltaAdaptiveVsBaselineSparse}{0.0114}  % |869730 - e81518| sampled_ndcg@10/sparse
+\newcommand{\DeltaAdaptiveVsBaselineSparse}{0.0114}  % e81518 - 869730, sampled_ndcg@10/sparse (observed means, no uncertainty estimate)
 \newcommand{\SoftNumpyPosttune}{2.2.6}  % posttune/stats_wilcoxon.json numpy_version
 \newcommand{\SoftScipyPosttune}{1.16.2}  % posttune/stats_wilcoxon.json scipy_version
 \newcommand{\SoftNumpyHead}{2.4.1}  % stats_head_counterfactuals.json method.software.numpy

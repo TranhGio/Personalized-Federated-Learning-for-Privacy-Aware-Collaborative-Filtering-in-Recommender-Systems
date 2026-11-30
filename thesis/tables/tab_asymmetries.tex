@@ -11,7 +11,7 @@ Proximal term applied by the clients & $\mu=0.01$, all parameters & $\mu=0.01$, 
 Client weights in the aggregation & uniform$^{\ast}$ & training examples & uniform & training examples \\
 Round index sent to the clients & no$^{\ast}$ & yes & yes & yes \\
 Strategy & fedavg & fedavg & fedavg & fedprox \\
-Final calibration of the local part & n/a & no & yes (1 epoch, items frozen) & yes (1 epoch after the restore) \\
+Final epoch on every client (calibration) & n/a & no & head only, items frozen & joint local pass; global updates discarded \\
 Best round (selected on the test item) & 83 & 33 & 83 & 83 \\
 Extra upload beyond the global part & none & none & none & $p_u$ (prototype) \\
 Private state restored at the best round & n/a (all global) & no & no (re-aligned by calibration) & yes (cache snapshot) \\

@@ -59,12 +59,11 @@ difference of means from one seed between configurations, not an effect of the p
 (Section~\ref{sec:disc-fairness}). Third,
 the adaptive blend is below the plain private user vector overall (\NdcgAdaptive{} against
 \NdcgPersonalized) and on the sparse group it was designed for (\NdcgAdaptiveSparse{} against
-\NdcgPersonalizedSparse). On that group it is close to the all-global baseline
-(\NdcgBaselineSparse, scored on another candidate draw): the difference of
-\DeltaAdaptiveVsBaselineSparse{} cannot be tested, because these runs recorded no per-user
-scores, and is of the size of the standard error of a sparse-group mean (\NdcgSparseSePfedrec{}
-on the per-user scores of the PFedRec run, the only run that has them). The original
-hypothesis H1 is refuted on this run.
+\NdcgPersonalizedSparse). On that group it scored \NdcgAdaptiveSparse{} against
+\NdcgBaselineSparse{} for the all-global baseline, an observed difference of
+\DeltaAdaptiveVsBaselineSparse. These two runs kept no per-user scores, so the uncertainty of
+this difference cannot be estimated, and the baseline was scored on another candidate draw. The
+original hypothesis H1 is refuted on this run.
 
 Per-user scores exist for the PFedRec run only (Section~\ref{sec:setup-stats}), so the
 differences between the four methods in Table~\ref{tab:main} are comparisons of means from one
@@ -135,8 +134,10 @@ reflect the training-time exclusion of each user's test item from that user's ne
 which each own head was trained while the population-mean head averages over all users
 (Section~\ref{sec:disc-threats}). Another
 user's head is worse still (\NdcgHeadShuffled), so the heads are personal and not merely a
-shared offset. No blend improves the overall \ndcg{} of the own head unless its weight is
-selected on the test items of the users it scores. The best of the \HeadAlphaGridSize{} common
+shared offset. Among the blending policies tested on this run, a gain in overall \ndcg{} over
+the own head appears only where the weights are selected on the test items of the users they
+score. This does not rule out a gain from a policy learned without those labels, which was not
+tried. The best of the \HeadAlphaGridSize{} common
 weights on the grid, itself selected on all users' test items, is
 $\alpha^\star=\HeadAlphaStarGlobal$ (the own head); a weight fitted per activity group,
 interaction decile or staleness bucket on one half of the users and applied to the other half
@@ -224,9 +225,13 @@ Appendix~\ref{app:posttune}.
 
 \paragraph{Mechanism.} The candidates are items the user never interacted with, so their rows
 in $\Qu$ change only when they are drawn as training negatives, and then they are pushed down.
-With clean negatives the test item is drawn like any other candidate; whenever it was drawn,
-the user's test item fell out of the top 10 and that user's \ndcg{} became exactly $0$. At
-$E=1$ this happened to \PtTestRowDrawnEOne{} users. For \PtZeroLosersEOneClean{} of them, whose
+With clean negatives the test item is drawn like any other candidate. At $E=1$ it was drawn
+at least once for \PtTestRowDrawnEOne{} users, and every one of them then had an \ndcg{} of
+exactly $0$: the test item was outside the top 10. This is an observation at $E=1$, not a
+general consequence of drawing the test item, whose rank also depends on how the scores of the
+other candidates move: at $E=3$, \PtTestRowDrawnEThreeInTop{} of the \PtTestRowDrawnEThree{}
+users whose test item was drawn still had it in the top 10. For \PtZeroLosersEOneClean{} of
+the \PtTestRowDrawnEOne{} users at $E=1$, whose
 test item had been in the top 10 under the reference, it is a loss (the others already scored
 $0$), while \PtNPosEOneClean{} users gained because some of their 99 negatives were pushed
 down. The mean therefore falls (\PtDeltaEOneClean, CI \PtCiEOneClean) while the rank test under
@@ -256,8 +261,8 @@ for \PtContrastEOneNonZero{} of them \ndcg{} changed, the others having \ndcg{} 
 pools, and at $E=3$ the contrast is non-zero for \PtContrastEThreeNonZero{} users
 (Table~\ref{tab:posttune-contrasts}). The overall difference of \PtContrastEOne{} \ndcg{}
 (CI \PtContrastEOneCi) is a mean over all \DsUsers{} users and corresponds to about
-\PtContrastEOnePerUser{} \ndcg{} per affected user, none of whom lost: drawing the test item
-once as a negative is enough to remove it from the top 10.
+\PtContrastEOnePerUser{} \ndcg{} per affected user, none of whom lost; this agrees with the
+observation above that at $E=1$ every user whose test item was drawn scored $0$.
 The effect is concentrated in dense users (\PtContrastEOneDense{} against
 \PtContrastEOneSparse{} for sparse users), who have more interactions and therefore more draws.
 
@@ -299,15 +304,16 @@ result of the method.
 \section{The Adaptive Method as a Negative Result}
 \label{sec:res-adaptive}
 
-The adaptive method ranks third overall and, on sparse users, below Personalized and PFedRec
-and close to the baseline (Table~\ref{tab:main}; means
-from one seed). Two plausible explanations of its low accuracy are stated below, one supported
+The adaptive method ranks third overall; on sparse users its mean is below those of
+Personalized and PFedRec and not above that of the baseline (Table~\ref{tab:main}; means
+from one seed, Section~\ref{sec:res-main}). Two plausible explanations of its low accuracy are stated below, one supported
 indirectly on the PFedRec head and one a capacity count; neither was tested by an ablation on
 the adaptive run. The adaptive run also differs from Personalized in respects that neither
-explanation covers: it adds a contrastive term with weight \ContrastiveLambda, it trains a
-client's first participation without that term and, after the first round, with $\alpha_u=0$
-(the prototype only), it restores its private state together with the table, and it ends
-with a final calibration epoch (Table~\ref{tab:asymmetries}). A third point, the upload of the
+explanation covers: it trains a client's first participation, after the first round, with
+$\alpha_u=0$ (the prototype only), it restores its private state together with the table, and
+it ends with a final local pass (Table~\ref{tab:asymmetries}). Its configured contrastive term
+is not one of them: it was zero under this protocol (Section~\ref{sec:method-adaptive}). A
+third point, the upload of the
 user vector, is a privacy drawback of the design rather than an explanation of its accuracy
 (Section~\ref{sec:res-privacy}).
 
