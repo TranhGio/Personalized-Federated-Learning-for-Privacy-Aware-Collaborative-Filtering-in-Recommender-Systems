@@ -1,7 +1,7 @@
 # Federated Movie Recommendation System
 
 Master's thesis · **Personalized Federated Learning for Privacy-Aware Collaborative Filtering**
-Author: Dang Vinh (2026) · Dataset: MovieLens 1M · Stack: Flower (flwr) ≥ 1.22 + PyTorch ≥ 2.7
+Author: Nguyen Dang Vinh (2026) · Dataset: MovieLens 1M · Stack: Flower (flwr) ≥ 1.22 + PyTorch ≥ 2.7
 
 ## What This Repository Is
 
@@ -106,7 +106,7 @@ Mode-locked settings (`num-supernodes`, `partition-mode`, `weight-policy`, `eval
 ```bibtex
 @mastersthesis{vinh2026personalizedfl,
   title={Personalized Federated Learning for Privacy-Aware Collaborative Filtering in Recommender Systems},
-  author={Dang Vinh},
+  author={Nguyen Dang Vinh},
   year={2026}
 }
 ```

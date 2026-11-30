@@ -1,7 +1,7 @@
 # Movie Recommendation System — Federated Learning
 
 Master's thesis: **Personalized Federated Learning for Privacy-Aware Collaborative Filtering**
-Author: Dang Vinh | Dataset: MovieLens 1M | Framework: Flower (flwr) + PyTorch | Python 3.9+
+Author: Nguyen Dang Vinh | Dataset: MovieLens 1M | Framework: Flower (flwr) + PyTorch | Python 3.9+
 
 ## Thesis Claim (the bar every run must clear)
 
