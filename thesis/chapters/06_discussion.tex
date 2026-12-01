@@ -94,7 +94,9 @@ client is updated only by that client, so the missing test-item negative is not 
 there: every placement with a private part can be exposed to the leak during training, and its
 effect there is not measured (Section~\ref{sec:disc-threats}). (iii) What remains of the gap
 after (ii) is not separated between the participation fraction, the deviations K1--K3 and K6 of
-Table~\ref{tab:posttune-deviations} and the remaining implementation differences; the run of the
+Table~\ref{tab:posttune-deviations} and the remaining implementation differences, nor from any
+difference in the effect of the training-time leak between the released code and these runs;
+the run of the
 released code on the same machine (\OfficialCodeNdcg, Appendix~\ref{app:official-code}) differs
 from the post-tuning row with official-code negatives by \GapOfficialToLeakyEOne, a difference
 that mixes all of these with run-to-run variation (the two recorded runs of the released code
@@ -116,7 +118,8 @@ fraction ($C=\ParticipationC$ against $C=1$) is not isolated in this study, and 
 official-code run on the same machine, which differs in $C$ and in several other respects at
 once, does not bound it. (d) The post-tuning row with official-code negatives is still
 \GapLeakyEOneToPublished{} below the published number, a residue not separated between $C$, the
-declared deviations K1--K3 and K6 and the remaining implementation differences.
+declared deviations K1--K3 and K6, the remaining implementation differences and any difference
+in the effect of the training-time leak.
 
 Deviation K1
 (the head is frozen while the reference alternates head and item updates) is kept as a declared

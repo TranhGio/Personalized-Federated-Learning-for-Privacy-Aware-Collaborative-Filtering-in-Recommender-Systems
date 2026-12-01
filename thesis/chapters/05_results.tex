@@ -284,7 +284,9 @@ with official-code negatives closes \PtDeltaEOneLeaky{} of the \GapSharedToPubli
 \GapLeakyEOneToPublished{} remains, a residue not separated between $C$, the deviations K1--K3
 and K6 of Table~\ref{tab:posttune-deviations} and the remaining implementation differences. The
 effect was measured on this thesis's model and restored table; the effect of the same leak
-during training, which the released code and this thesis's runs both have, is not measured. In
+during training is not measured. The released code and this thesis's runs both have that leak,
+but at different participation fractions, so its effect need not be equal in the two, and a
+difference between them would be part of the same residue. In
 this variant (item rows only, head frozen), post-tuning with clean negatives does not close the
 gap; it widens it. The sign should not be generalised: FedSC reports a gain from scoring with
 each client's own locally trained item table, in a protocol where every client trains in every
@@ -434,5 +436,6 @@ client is rarely re-sampled and its local parameters are missing or stale, and a
 reconstructing the local part from scratch at every participation \cite{singhal2021fedrecon};
 FedSC observes the same staleness for clients that stay unsampled for several consecutive rounds
 and answers it by training every client in every round and scoring with the client's latest
-local state \cite{gui2026fedsc}, which is not available at $C=\ParticipationC$. The measurement
-that would isolate the cost is left to future work (Section~\ref{sec:conc-future}).
+local state \cite{gui2026fedsc}, which is not available at $C=\ParticipationC$. The
+comparisons aimed at this cost, and the states a run must save for them, are left to future
+work (Section~\ref{sec:conc-future}).
