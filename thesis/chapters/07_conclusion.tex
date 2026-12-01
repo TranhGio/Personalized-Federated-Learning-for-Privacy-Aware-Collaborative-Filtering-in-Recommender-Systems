@@ -54,10 +54,12 @@ clean post-tuned table, the exclusion of the test item from the post-tuning nega
 contribute \PtContrastEOne{} \ndcg{} to that gap; and that, relative to the shared-table
 number, post-tuning with the official-code pool closes \PtDeltaEOneLeaky{} of the
 \GapSharedToPublished{} gap. The components that remain unresolved are the participation
-fraction, the deviations K1--K3 and K6 of Table~\ref{tab:posttune-deviations} and the
-remaining implementation differences: the \GapLeakyEOneToPublished{} that is left is not
-separated between them. The effect of the training-time exclusion of the test item, which the
-released code and this thesis's runs share, was not measured either.
+fraction, the training-time exclusion of the test item, the deviations K1--K3 and K6 of
+Table~\ref{tab:posttune-deviations} and the remaining implementation differences: the
+\GapLeakyEOneToPublished{} that is left is not separated between them. The released code and
+this thesis's runs both exclude the test item during training, but at different participation
+fractions, so the effect of that exclusion need not be the same in the two; it was measured in
+neither.
 
 For the fourth research question, the upload of each placement was counted from its
 architecture and the channels were stated in a threat model. Per participation the
@@ -82,8 +84,8 @@ exactly and became the basis of the counterfactual and post-tuning analyses of t
 stale private parts, the calibrated
 run shows no detectable dependence of its score on the rounds since a client's last
 participation, a covariate that is not the age of most cached heads; the cost of stale private
-parts before calibration was not measured, and the measurement that would isolate it is
-specified below.
+parts before calibration was not measured, and the states a run must save and the comparisons
+aimed at that cost are specified below.
 
 \section{Future Work}
 \label{sec:conc-future}
@@ -108,19 +110,27 @@ specified below.
         should train without the test-item exclusion and with a baseline module that passes the
         round index to its clients and applies the configured client weights
         (Section~\ref{sec:res-main}).
-  \item \textbf{Participation fraction.} A PFedRec run at $C=1$ under the thesis protocol
-        would separate the share of the reproduction gap due to participation from the share
-        due to the deviations K1--K3 and K6 and the remaining implementation differences.
+  \item \textbf{Participation fraction.} A PFedRec run at $C=1$, matched to the cited run at
+        $C=\ParticipationC$, would estimate the participation contrast under the thesis
+        protocol, one of the unresolved components of the reproduction gap. If both runs keep
+        the test-item exclusion, the contrast also includes any difference in the effect of
+        the exclusion between the two fractions, of unknown sign and size; only matched runs
+        without the exclusion would measure it.
   \item \textbf{The cost of stale private parts.} A paired re-score of a run before and after
-        one calibration epoch of its private part against the last-round table, stratified by
-        rounds since the last participation with the clients of the last round as an age-zero
-        control, or a controlled ageing against per-round checkpoints of the shared table; the
-        Personalized run predates the code that saves this state, and the Adaptive run needs
+        one calibration epoch of its private part against a fixed table, stratified by rounds
+        since the last participation, with the table, the private state, the ages and the
+        age-zero control all taken at one round; or a controlled ageing against per-round
+        checkpoints of the shared table. At the last round this needs the private state saved
+        before any restore; at the best round it uses the best-round snapshot, with the caveats
+        of a round selected on test scores (Section~\ref{sec:res-staleness}). The paired scores
+        give the calibration gain by age of the state, not a cost of staleness; the age-zero
+        control and the controlled ageing are the comparisons aimed at that cost. The
+        Personalized run predates the code that saves this state. The Adaptive run needs
         support for its model in the offline re-scoring tool and its private state from before
-        the final local epoch. That state is the best-round snapshot, which pairs with the
-        best-round table; the module deletes it at the end of a run, so for this method the
-        measurement needs a new run that keeps the snapshot
-        (Sections~\ref{sec:setup-validity} and~\ref{sec:res-staleness}).
+        the final local epoch: its module overwrites the last-round state at the best-round
+        restore and deletes the snapshot at the end of a run, so either variant needs a new
+        run that saves the state it uses (Sections~\ref{sec:setup-validity}
+        and~\ref{sec:res-staleness}).
   \item \textbf{Direct ablations of the adaptive method.} Support for its model in the offline
         re-scoring tool
         would allow a re-score with $\alpha_u=1$ and one with the network branch disabled, which
