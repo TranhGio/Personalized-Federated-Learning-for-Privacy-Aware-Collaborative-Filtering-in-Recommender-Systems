@@ -176,6 +176,29 @@ at unit level by the regression test of Phase 1.1 (it fails on the code revision
 were made with, `weight-decay = 1e-5`), and Phase 0 adds only that the saved models of the cited
 runs show its effect.
 
+**Result (2026-12-15, workstation; wrapper `.bug-investigation/run_phase0_global_state_scale.sh`,
+which fixed the prediction and the reading rule beforehand; files
+`results/federated/<module>/<run>/phase0/global_state_scale_{best,last}.json`, commit `921c722`).
+Gate passed: the item table is collapsed in both cited checkpoints.**
+
+| Run | Saved state | `item_embeddings.weight`, mean abs | Ratio to the initial scale 0.019947 | Reading (rule: <= 0.25) |
+|---|---|---|---|---|
+| Baseline `e81518` | best (round 83) | 0.000431 | 0.0216 | collapsed |
+| Baseline `e81518` | last (round 100) | 0.000520 | 0.0260 | collapsed |
+| Adaptive `869730` | best (round 83) | 0.001121 | 0.0562 | collapsed |
+| Adaptive `869730` | last (round 100) | 0.001604 | 0.0804 | collapsed |
+
+- The prediction (ratio about 0.025, from the laptop simulation of the baseline) is met by the
+  Baseline. The Adaptive table is two to three times less shrunk than predicted and still 12 to
+  18 times below its initial scale; why it is less shrunk was not examined.
+- The item biases shrank likewise: mean abs 0.00047–0.00058 against about 0.008 at
+  initialisation (normal, std 0.01).
+- The Baseline's user table is at its initial scale (mean abs 0.015691 / 0.015694 against
+  0.015676; row-norm quantiles 0.131 / 0.145 / 0.158, those of a freshly initialised table). The
+  cited Baseline run therefore had neither a trained item table nor learned user vectors, which
+  is what plain averaging of a user table over 604 clients predicts (Phase 2).
+- The Personalized run `f18e64` saved no global state and could not be inspected.
+
 ### Phase 1 — fixes and protocol v2 (laptop, tests first)
 
 1. **Optimizer.** In the three BPR modules no embedding table receives optimizer-level weight
@@ -229,6 +252,93 @@ and the adaptive client stores the full 6,040 x 64 user table once per user. So:
 - Trust check of the new path against the old one, registered with the tuning: each method's
   client participation under the new path, given the same inputs, random draws and settings as
   the old client, returns the same parameters as the module's own training function.
+
+**Runner as built on 2026-12-15** (plan `docs/superpowers/plans/2026-12-15-protocol-v2-runner.md`;
+reviewed, one fix pass, 32 of 32 seeded defects caught by the tests). In-process transport only;
+the Flower transport and the equivalence gate are the next plan.
+
+- Command: `python -m fedrec_foundation.v2.lean_run --method {baseline,personalized,pfedrec,adaptive}
+  --seed S --out DIR`. Defaults are the safe ones: only the validation lists are scored and written
+  (`--targets valid`; `both` is for registered final runs only), no state files, one torch thread,
+  CPU, and the method's own client weighting (PFedRec: uniform, as in the paper and the cited run;
+  the three BPR methods: by number of training interactions).
+- A client participation of each method is bit-identical to its module's own training function on
+  the same inputs and draws (tested with default and non-default hyper-parameters, first and later
+  participations). Client sampling per round equals the thesis runs for the same seed.
+- A result is reproducible for a fixed machine, device, thread count and library build: Adaptive
+  and PFedRec differ in the last bits between thread counts, and CPU differs from GPU. Each
+  `results.json` records the code revision, whether the tree was clean, a hash of the source files,
+  device, threads, library versions and host. The equivalence gate is to be run at one thread.
+- Laptop speed at one thread and one local epoch: about 8 / 18 / 15 / 50 minutes per 100 rounds for
+  Personalized / Baseline / PFedRec / Adaptive. Adaptive keeps about 4.8 GB of private state.
+
+**Flower transport and equivalence gate, as built on 2026-12-15** (plan
+`docs/superpowers/plans/2026-12-15-protocol-v2-flower.md`; new module `federated-v2/`).
+
+- One Flower app for the four methods: its server runs the same loop over Flower messages, its
+  client handlers call the same method functions and keep each client's private state on disk under
+  the run id. A reply with an error, a missing reply or a duplicate aborts the run.
+- Gate (script `scripts/thesis/v2_equivalence_gate.py`; laptop, pinned bundle, seed 38, 3 rounds,
+  2% of the clients per round, validation lists, one thread, CPU; 12 users train more than once,
+  so stored private states are read and overwritten): for Baseline, Personalized, PFedRec and
+  Adaptive the per-user table of the Flower simulation is byte-identical to the lean runner's, the
+  hashes of the final global state and of the server state are equal, and the client selections,
+  training losses, in-loop scores and summaries are equal. (Two earlier gates at seed 7 also
+  passed but contained no repeat participation; this one supersedes them.)
+  This is a property of the code on one machine, not an experimental result. The gate is to be
+  repeated on the workstation before the first final run.
+- Consequence for the schedule: a client message no longer re-reads the ratings or loads a table
+  over all users. (Client processes run in parallel, but the server process is the bottleneck: the
+  lean runner on one core needed 505 s for the run that took Flower 883 s, by the reviewer's
+  measurement; the client pool is therefore capped at 8 processes.) The 3-round gate run of Personalized
+  took 21 s of protocol time including the scoring of all 6,040 users, so a 100-round Flower run is
+  expected to take minutes to tens of minutes instead of 15-41 hours. The GPU window of Section 9
+  is then no longer the binding constraint, and the contingency of taking seeds 43 / 44 from the
+  lean runner should not be needed. Measured on the laptop (12 cores, one thread per client): a
+  full-length Flower run of Personalized (100 rounds, 604 clients per round, validation lists, one
+  local epoch) took 883 s. A second gate with row-wise aggregation, two local epochs and learning
+  rate 0.05 also passed for the four methods.
+
+- After the review of the Flower path (no defect that changes numbers; a full-length Personalized run
+  was byte-identical between the two transports): a client now refuses to work when its stored
+  private state is missing or unexpected, so a deleted state directory aborts a run instead of
+  becoming a silent cold start; every exchange has a timeout; run-config values are read with their
+  exact type; the gate requires users that trained more than once and compares a hash of the final
+  global state. `flwr run` exits 0 even when the app fails: success is `results.json` with status ok.
+- Preconditions of the workstation handoff, not built yet: W&B logging and the end-of-run alert for
+  the new app; a launch wrapper that runs under a timeout, decides success by the results file and
+  commits the small result files; a clean-up or archive step for the clients' private states
+  (4.8 GB per Adaptive run); the gate repeated on the workstation; and, as a registered rule, a lean
+  cross-check of every final run (byte-identical per-user table on the workstation).
+
+**To declare with the tuning registration.**
+
+- Two exploratory runs were made before any registration, with validation AND test metrics computed
+  and seen (Personalized only, seed 7, protocol v2, laptop): the cited settings (validation NDCG@10
+  0.2347, test 0.2209) and five local epochs, learning rate 0.05, row-wise aggregation (0.3343 /
+  0.3111). ItemPop: 0.2496 / 0.2397. Grid ranges are to be set from validation values only; the
+  validation-only default now prevents a repetition.
+- Property of the Adaptive method as run, kept: on a first participation with a prototype present
+  (any round after the first) training uses alpha 0, the user's own vector takes no part in the
+  scores and does not move, and what the client uploads as its prototype is its untrained initial
+  vector, which enters the server's average with full weight.
+- Differences between the modules' training functions that remain: Personalized applies one dropout
+  mask to the user vector per forward call, Baseline and Adaptive one per example; with more than one
+  training negative Baseline draws distinct negatives and the two others draw with replacement; all
+  three rebuild Adam at every participation.
+
+**Open decision for the author (before the tuning registration is written).** The private fusion
+layer of the Adaptive model (`nn.Linear(2, 1)` on the CF score and the network's score) is
+Xavier-initialised in [-1.41, 1.41] by the module, so about half of the users start with a NEGATIVE
+weight on the CF score (50.7% at seed 7, measured by the reviewer; after 6 rounds at learning rate
+0.005 the weight had flipped for 5 of 2,809 trained users). Such clients push the shared item table
+in the opposite direction. This is the cited method, and this design forbids architecture changes;
+an initialisation is arguably not architecture. Options: (a) keep and declare; (b) correct the
+initialisation (for instance weights 1 and 1, bias 0, i.e. the sum of the two scores at the start)
+and declare the correction; (c) register both as two variants of Adaptive, naming the primary one
+beforehand. My recommendation is (c) with the corrected variant as primary: H1 is then tested on
+the method without a known initialisation artefact, and the as-cited variant shows what the
+artefact costs.
 
 What changes for the thesis text: the four methods are compared under one protocol
 implementation, which removes the module differences that Section 6.4 of the thesis has to
