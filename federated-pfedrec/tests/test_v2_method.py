@@ -127,3 +127,30 @@ def test_training_touches_only_the_users_data_and_can_draw_held_out_items() -> N
 def test_hyper_parameters_are_validated() -> None:
     with pytest.raises(ValueError):
         _method(lr_eta=0.0)
+
+
+def test_a_diverged_item_table_is_reported_as_non_finite_training_not_as_a_crash() -> None:
+    """The module trains with BCELoss on a sigmoid output; torch refuses a NaN there with a RuntimeError."""
+    from fedrec_foundation.v2.method import NonFiniteTraining
+
+    method = _method()
+    user = 3
+    global_state = method.initial_global(7)
+    global_state["embedding_item.weight"] = torch.full_like(global_state["embedding_item.weight"], float("nan"))
+    with pytest.raises(NonFiniteTraining, match="user 3"):
+        method.client_fit(global_state, method.initial_private(7, user), {}, user,
+                          BUNDLE.split.train_items_of(user), 7, 2, True)
+
+
+def test_another_runtime_error_in_training_stays_an_error(monkeypatch) -> None:
+    import federated_pfedrec.v2_method as module
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("a defect, not a divergence")
+
+    monkeypatch.setattr(module, "train_pfedrec_single_user", broken)
+    method = _method()
+    with pytest.raises(RuntimeError, match="a defect") as caught:
+        method.client_fit(method.initial_global(7), method.initial_private(7, 3), {}, 3,
+                          BUNDLE.split.train_items_of(3), 7, 2, True)
+    assert type(caught.value) is RuntimeError

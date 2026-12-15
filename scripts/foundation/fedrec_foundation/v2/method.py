@@ -18,6 +18,15 @@ State = Dict[str, torch.Tensor]
 ServerState = Dict[str, np.ndarray]
 
 
+class NonFiniteTraining(RuntimeError):
+    """Raised by ``Method.client_fit`` when local training produced non-finite values.
+
+    A divergence is an outcome of the configuration, not a defect: the server
+    loop ends such a run with status ``invalid_nonfinite`` instead of crashing.
+    Any other exception stays an error.
+    """
+
+
 @dataclass
 class FitResult:
     """What one client returns from one participation.

@@ -30,3 +30,6 @@ flwr run . --run-config 'method="adaptive" run-seed=42 targets="both" save-state
 - One torch thread per process (`torch-threads = 1`): results differ in the last bits between thread counts.
 - The bundle is pinned (`EXPECTED_CONTRACT_SHA256`); `unpinned=true` exists for tests only.
 - Equivalence with the lean runner: `python scripts/thesis/v2_equivalence_gate.py --out <dir>`.
+- A method may signal a diverged local training (`fedrec_foundation.v2.method.NonFiniteTraining`). The lean runner
+  ends such a run as `invalid_nonfinite`; over Flower the client's error aborts the run (a selected configuration
+  never diverges, so the final runs are not affected).

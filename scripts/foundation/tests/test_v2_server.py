@@ -266,3 +266,84 @@ def test_config_is_validated(bad) -> None:
     values.update(bad)
     with pytest.raises(ValueError):
         RunConfig(**values)
+
+
+class _Diverging(ToyMethod):
+    """A toy method whose training reports non-finite values, or returns them, from a given round on."""
+
+    def __init__(self, *args, raise_at=None, nan_at=None, error=None, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.raise_at, self.nan_at, self.error = raise_at, nan_at, error
+
+    def client_fit(self, global_state, private_state, server_state, user, train_items,
+                   run_seed, round_num, is_first_participation):
+        from fedrec_foundation.v2.method import NonFiniteTraining
+        if self.error is not None and round_num == 2:
+            raise self.error
+        if self.raise_at is not None and round_num >= self.raise_at:
+            raise NonFiniteTraining(f"user {user}, round {round_num}: loss is not finite")
+        result = super().client_fit(global_state, private_state, server_state, user, train_items,
+                                    run_seed, round_num, is_first_participation)
+        if self.nan_at is not None and round_num >= self.nan_at:
+            result.global_update["table"][0, 0] = float("nan")
+        return result
+
+
+def _run_method(method, out_dir: Path, bundle):
+    transport = InProcessTransport(method, bundle, 5)
+    config = RunConfig(method="toy", run_seed=5, num_rounds=ROUNDS, fraction_train=0.25, eval_every=2)
+    return run_protocol_v2(method, transport, bundle, config, out_dir)
+
+
+def test_a_training_that_reports_non_finite_values_ends_the_run_as_invalid(tmp_path: Path) -> None:
+    bundle = synthetic_bundle()
+    method = _Diverging(bundle.split.num_users, bundle.split.num_items, raise_at=3)
+    results = _run_method(method, tmp_path / "run", bundle)
+    assert results["status"] == "invalid_nonfinite" and results["failed_round"] == 3
+    assert "loss is not finite" in results["failure"]
+    assert results["summary"] is None and not (tmp_path / "run" / "per_user.csv").exists()
+    assert len(results["train_loss_per_round"]) == 2 and len(results["selected_clients_per_round"]) == 3
+    # scored once, in the loop at round 2 (the sampled clients); nothing after the failure, no final scoring
+    assert len(method.scored) == max(1, int(bundle.split.num_users * 0.25))
+    on_disk = json.loads((tmp_path / "run" / "results.json").read_text())
+    assert on_disk["status"] == "invalid_nonfinite" and on_disk["failed_round"] == 3
+
+
+def test_a_non_finite_global_state_stops_the_run_before_the_next_round(tmp_path: Path) -> None:
+    bundle = synthetic_bundle()
+    method = _Diverging(bundle.split.num_users, bundle.split.num_items, nan_at=2)
+    results = _run_method(method, tmp_path / "run", bundle)
+    assert results["status"] == "invalid_nonfinite" and results["failed_round"] == 2
+    assert "global state" in results["failure"]
+    assert max(round_num for _, round_num, _ in method.fitted) == 2          # round 3 was never trained
+    assert results["summary"] is None and not (tmp_path / "run" / "per_user.csv").exists()
+
+
+def test_a_run_that_stays_finite_has_no_failure_fields_set(tmp_path: Path) -> None:
+    _, _, results = _run(tmp_path / "run")
+    assert results["status"] == "ok" and results["failed_round"] is None and results["failure"] is None
+
+
+def test_any_other_error_in_training_is_not_turned_into_an_invalid_run(tmp_path: Path) -> None:
+    bundle = synthetic_bundle()
+    method = _Diverging(bundle.split.num_users, bundle.split.num_items, error=ValueError("a defect, not a divergence"))
+    with pytest.raises(ValueError, match="a defect"):
+        _run_method(method, tmp_path / "run", bundle)
+    assert not (tmp_path / "run" / "results.json").exists()
+
+
+def test_the_results_file_appears_whole_or_not_at_all(tmp_path: Path, monkeypatch) -> None:
+    import os
+
+    replaced = []
+    original = os.replace
+
+    def recording(source, target):
+        replaced.append((Path(source).name, Path(target).name, Path(target).exists()))
+        return original(source, target)
+
+    monkeypatch.setattr(os, "replace", recording)
+    _run(tmp_path / "run")
+    assert ("results.json.tmp", "results.json", False) in replaced
+    assert not (tmp_path / "run" / "results.json.tmp").exists()
+    json.loads((tmp_path / "run" / "results.json").read_text())

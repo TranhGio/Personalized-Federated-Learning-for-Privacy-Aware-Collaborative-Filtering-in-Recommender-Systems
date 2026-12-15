@@ -12,7 +12,7 @@ from typing import Optional, Tuple
 import numpy as np
 import torch
 
-from fedrec_foundation.v2.method import FitResult, Method, ServerState, State
+from fedrec_foundation.v2.method import FitResult, Method, NonFiniteTraining, ServerState, State
 from fedrec_foundation.v2.seeding import seed_torch
 from federated_pfedrec.models.pfedrec_mlp import PFedRecMLP
 from federated_pfedrec.task import prepare_user_train_data, train_pfedrec_single_user
@@ -110,11 +110,21 @@ class PFedRecMethod(Method):
             run_seed=run_seed, round_num=round_num,
             exclude_items=train_items,  # training items only: validation and test items can be drawn
         )
-        loss = train_pfedrec_single_user(
-            model, items, ratings, self.lr, self.lr_eta, self.num_items,
-            self.local_epochs, self.batch_size, torch.device(self.device),
-            l2_regularization=0.0, proximal_mu=0.0,
-        )
+        try:
+            loss = train_pfedrec_single_user(
+                model, items, ratings, self.lr, self.lr_eta, self.num_items,
+                self.local_epochs, self.batch_size, torch.device(self.device),
+                l2_regularization=0.0, proximal_mu=0.0,
+            )
+        except RuntimeError as error:
+            # The module's BCELoss refuses a NaN prediction with a RuntimeError. If the model no
+            # longer gives finite predictions for this user's items, the training diverged: that
+            # is an outcome of the configuration, reported as such. Anything else stays an error.
+            with torch.no_grad():
+                predictions = model(torch.as_tensor(np.asarray(items), dtype=torch.long, device=self.device))
+            if bool(torch.isfinite(predictions).all()):
+                raise
+            raise NonFiniteTraining(f"user {int(user)}, round {int(round_num)}: {error}") from error
         state = model.state_dict()
         return FitResult(
             user=int(user),

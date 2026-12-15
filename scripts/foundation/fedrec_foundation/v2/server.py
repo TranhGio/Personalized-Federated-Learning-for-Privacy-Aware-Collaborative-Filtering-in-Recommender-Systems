@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import inspect
 import json
+import os
 import math
 import platform
 import socket
@@ -34,7 +35,7 @@ from fedrec_foundation.v2.aggregate import (
     client_weights,
 )
 from fedrec_foundation.v2.bundle import BundleV2, array_sha256
-from fedrec_foundation.v2.method import Method, ServerState, State
+from fedrec_foundation.v2.method import NonFiniteTraining, Method, ServerState, State
 from fedrec_foundation.v2.ranking import (
     hit_at_k,
     ndcg_at_k,
@@ -125,6 +126,11 @@ def _source_dirs(method: Method, extra: Sequence[Path] = ()) -> List[Path]:
     except (TypeError, OSError):
         pass
     return dirs + [Path(d).resolve() for d in extra]
+
+
+def _all_finite(state: Dict[str, torch.Tensor]) -> bool:
+    """True if every tensor of a global state is finite."""
+    return all(bool(torch.isfinite(value).all()) for value in state.values())
 
 
 def _state_sha256(named: Dict[str, Any]) -> str:
@@ -295,15 +301,26 @@ def run_protocol_v2(
     nonfinite_users: Set[int] = set()
     warnings: List[str] = []
 
+    failed_round: Optional[int] = None
+    failure: Optional[str] = None
+
     for round_num in range(1, config.num_rounds + 1):
         selected = sampler.sample(range(num_users), per_round)
         selected_per_round.append([int(u) for u in selected])
-        results = transport.fit(selected, global_state, server_state, config.run_seed, round_num)
+        try:
+            results = transport.fit(selected, global_state, server_state, config.run_seed, round_num)
+        except NonFiniteTraining as error:
+            # A divergence is an outcome of the configuration: the run ends as invalid, nothing is scored.
+            failed_round, failure = round_num, f"training reported non-finite values: {error}"
+            break
         weights = client_weights([r.num_examples for r in results], config.weight_policy)
         new_global = _aggregate(method, config, global_state, results, weights)
         server_state = method.update_server_state(server_state, results, weights)
         global_state = new_global
         train_loss_per_round.append(float(sum(w * r.train_loss for w, r in zip(weights, results))))
+        if not _all_finite(global_state):
+            failed_round, failure = round_num, "the aggregated global state holds non-finite values"
+            break
 
         # The state is on disk before anything is scored with it.
         if config.save_states == "all" or (config.save_states == "last" and round_num == config.num_rounds):
@@ -339,14 +356,17 @@ def run_protocol_v2(
 
     everyone = list(range(num_users))
     final_ranks: Dict[str, Dict[int, int]] = {}
-    for target in targets:
-        final_ranks[target], bad = _ranks(transport, bundle, everyone, global_state, server_state, target)
-        nonfinite_users.update(bad)
+    if failed_round is None:
+        for target in targets:
+            final_ranks[target], bad = _ranks(transport, bundle, everyone, global_state, server_state, target)
+            nonfinite_users.update(bad)
 
     sampled = {u for users in selected_per_round for u in users}
     payload: Dict[str, Any] = {
         "schema_version": RESULTS_SCHEMA_VERSION,
-        "status": "ok" if not nonfinite_users else "invalid_nonfinite",
+        "status": "ok" if failed_round is None and not nonfinite_users else "invalid_nonfinite",
+        "failed_round": failed_round,
+        "failure": failure,
         "method": method.name,
         "config": asdict(config),
         "bundle_contract": contract,
@@ -365,7 +385,7 @@ def run_protocol_v2(
         "summary": None,
         "wall_clock_seconds": None,
     }
-    if not nonfinite_users:
+    if failed_round is None and not nonfinite_users:
         frame = per_user_frame(
             everyone,
             split.user_group,
@@ -387,6 +407,11 @@ def run_protocol_v2(
         payload["summary"] = summarise(frame)
     payload["wall_clock_seconds"] = round(time.time() - started, 1)
     payload = _json_safe(payload)
-    with open(out_dir / "results.json", "w") as handle:
+    # Whole or not at all: a killed process must not leave a cut-off file that looks like a finished run.
+    partial = out_dir / "results.json.tmp"
+    with open(partial, "w") as handle:
         json.dump(payload, handle, indent=2, allow_nan=False)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(partial, out_dir / "results.json")
     return payload
