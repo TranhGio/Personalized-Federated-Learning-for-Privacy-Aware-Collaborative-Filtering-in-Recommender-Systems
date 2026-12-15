@@ -377,6 +377,34 @@ comparison between the two would be empty.)
 - A configuration that does not beat ItemPop on validation is reported as such, not hidden.
 - Output: the chosen configuration per method and the full tuning table.
 
+**As registered on 2026-12-15** (`results/federated_v2/tuning_seed7/README.md`, grid `GRID.json`, tool
+`scripts/thesis/v2_tuning.py`, wrapper `.bug-investigation/run_v2_tuning_seed7.sh`; reviewed by two
+methodology critics and the numbers auditor, nothing blocking, 10 major findings fixed before the
+registration). These are my calls unless marked otherwise.
+
+- Five configurations with 24 points each (120 runs): Baseline, Personalized, Adaptive with the
+  corrected fusion initialisation (primary), Adaptive as cited, PFedRec. BPR family: local epochs
+  1 / 4 / 16 x learning rate 0.005 / 0.02 / 0.08 / 0.32 x aggregation mean / row-wise. PFedRec: local
+  epochs 1 / 4 / 16 x learning rate 0.025 / 0.1 / 0.4 / 1.6 x item-rate factor 80 / 20, plain averaging;
+  the paper's configuration is one of the points. Sixteen local epochs were added after the review:
+  with at most four, the private network of Adaptive gets about 13 to 51 optimizer steps per user in
+  a whole run.
+- No pilot. A registered edge rule replaces it: if the selected point of any configuration sits on
+  the lowest (highest) learning rate, every configuration gets one more value on that side, once.
+- A run that diverges ends as invalid (reported, never selected): a method signals it
+  (`NonFiniteTraining`), and the server loop also stops when the aggregated global state is not
+  finite. The equivalence gate was repeated on the changed runner and passed for the four methods.
+- Declared in the registration, against this design's "grid ranges from validation values only":
+  the ranges were set by someone who had seen test numbers (the diagnosis of Section 1 and the two
+  exploratory runs); the selection inside the grid uses the validation item only.
+- Cost: about 162 CPU-hours, no GPU. The registration recommends the workstation (the wrapper picks
+  its workers from the free memory; an Adaptive run holds about 7 GB) and keeps the laptop as a
+  fallback of more than two days; all points come from one machine. This replaces the settlement of
+  Section 12.3 as far as the tuning is concerned. Chosen by the author on 2026-12-15: the
+  workstation, and the grid with sixteen local epochs is kept.
+- The final runs become fifteen (five configurations x three seeds); H1 is judged on the primary
+  Adaptive variant only.
+
 ### Phase 4 — final runs (Flower, workstation)
 
 Twelve runs: Baseline, Personalized, PFedRec, Adaptive at their chosen configurations, seeds 42,
