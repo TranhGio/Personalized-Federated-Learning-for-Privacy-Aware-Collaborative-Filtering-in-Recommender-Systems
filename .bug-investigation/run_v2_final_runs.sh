@@ -32,7 +32,8 @@
 # Restart after an interruption or a [CHECK]: the same command. Items classified (a), (b) or replaced by lean
 # are skipped; an unfinished attempt is recorded as aborted and run again with a new run id; an item stopped
 # at (d)/(e)/(f) is redone only after README section 15 records the cause (section 7.7). Exit codes: 0 done,
-# 1 stopped at an item, 3 refused at step 0 (nothing run), 130 interrupted.
+# 1 stopped at an item, 2 crashed (traceback in runs/queue_crash.log), 3 refused at step 0 (nothing run),
+# 130 interrupted.
 # ARCHIVE_ROOT overrides the HDD archive root (default as scripts/remote/finish_run.sh).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -72,6 +73,7 @@ step "0-10. the queue (checks, gates, fifteen items, per-user tables)"
 STATUS=$?
 case "$STATUS" in
   0) echo "[final] [OK] queue finished or nothing left to do $(date '+%Y-%m-%d %H:%M:%S'). On the laptop: git pull (merge, never rebase)." ;;
+  2) echo "[final] [CHECK] the queue runner crashed (its traceback is in $F/runs/queue_crash.log, not shown); nothing was classified by the crash; find the cause before starting again" ;;
   1) echo "[final] [CHECK] the queue stopped at an item (see the line above and runs/<configuration>/seed<S>/wrapper.log); record the cause in README section 15 before starting again" ;;
   3) echo "[final] [CHECK] refused at step 0, nothing was run (see the line above)" ;;
   *) echo "[final] [CHECK] the queue ended with status $STATUS; start the same command again to continue" ;;

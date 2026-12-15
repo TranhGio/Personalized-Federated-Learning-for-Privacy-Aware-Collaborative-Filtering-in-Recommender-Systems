@@ -55,6 +55,7 @@ import json, math, os, random, re, signal, socket, subprocess, sys, time
 from pathlib import Path
 
 USERS = int(os.environ.get("FAKE_USERS", "8"))
+RUN_ENV = os.environ.get("FAKE_RUN_ENV", "")
 GROUPS = ("sparse", "medium", "dense")
 
 
@@ -83,6 +84,12 @@ def number(text):
     return text
 
 
+def code_head():
+    """HEAD of the checkout the code runs from (first PYTHONPATH entry is <code root>/scripts/foundation)."""
+    root = Path(os.environ["PYTHONPATH"].split(os.pathsep)[0]).parent.parent
+    return subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
 def metrics(rank):
     hit = 1.0 if rank <= 10 else 0.0
     return hit, (1.0 / math.log2(rank + 1) if rank <= 10 else 0.0)
@@ -107,8 +114,11 @@ def write_run(out, method, seed, transport, status, hparams, run_id, variant):
                    "save_states": "all" if transport == "flower" else "none", "transport": transport,
                    "run_id": run_id},
         "bundle_contract": "synthetic",
-        "environment": {"torch_threads": 1, "hostname": socket.gethostname(), "git_commit": "fake",
-                        "git_dirty": False},
+        "environment": {"torch_threads": 1,
+                        "hostname": "another-host" if RUN_ENV == "otherhost" else socket.gethostname(),
+                        "git_commit": "0" * 40 if RUN_ENV == "oldcommit" else code_head(),
+                        "git_dirty": RUN_ENV == "dirty", "source_sha256": "s" + method,
+                        "torch_version": "t", "numpy_version": "n", "python_version": "p"},
         "final_global_sha256": "g%s%s" % (method, seed), "final_server_state_sha256": "s",
         "selected_clients_per_round": [list(range(USERS)) for _ in range(3)],
         "train_loss_per_round": [0.7, 0.6, 0.5],
@@ -149,15 +159,21 @@ def flwr(argv):
     out.mkdir(parents=True)
     private = Path(os.environ["FEDREC_V2_PRIVATE_DIR"]) / run_id
     private.mkdir(parents=True, exist_ok=True)
-    (out / "global_state_round_001.pt").write_bytes(os.urandom(64))
-    (out / "server_state_round_001.npz").write_bytes(os.urandom(32))
-    for user in range(USERS if what != "abort" else USERS // 2):
+    for round_num in range(1, (2 if what == "abort2" else 1) + 1):
+        (out / ("global_state_round_%03d.pt" % round_num)).write_bytes(os.urandom(64))
+        (out / ("server_state_round_%03d.npz" % round_num)).write_bytes(os.urandom(32))
+    for user in range(USERS if not what.startswith("abort") else USERS // 2):
         (private / ("user_%d.pt" % user)).write_bytes(os.urandom(48))
-    if what == "abort":
+    if what.startswith("abort"):
         sys.exit(0)                      # flwr run exits 0 even when the app failed
+    if what == "touch":                  # someone edits a bound path while the run goes on
+        repo = Path(os.environ["FEDREC_V2_RESULTS_DIR"]).parents[6]
+        with open(repo / "federated-v2" / "federated_v2" / "app.py", "a") as handle:
+            handle.write("# edited during the queue\n")
     if what == "hang":
         hang()
-    write_run(out, method, seed, "flower", "ok" if what == "ok" else "invalid_nonfinite", hparams, run_id, False)
+    write_run(out, method, seed, "flower", "ok" if what in ("ok", "touch") else "invalid_nonfinite", hparams, run_id,
+              False)
     sys.exit(0)
 
 
@@ -174,6 +190,9 @@ def lean(argv):
     out.mkdir(parents=True, exist_ok=True)
     if what == "abort":
         (out / "partial.txt").write_text("cut off")
+        sys.exit(1)
+    if what == "abortcsv":               # killed between per_user.csv and results.json
+        (out / "per_user.csv").write_text("user_idx,test_ndcg10\n0,0.5\n")
         sys.exit(1)
     if what == "hang":
         time.sleep(600)
@@ -206,7 +225,13 @@ def gate(argv):
     for method in methods:
         for directory in (out / "lean" / method, out / "flower" / method / "20261216-000000-abcdef"):
             directory.mkdir(parents=True)
-            result = {"status": "ok", "config": {"targets": "valid", "method": method},
+            flower_side = directory.parent.name == method and directory.parent.parent.name == "flower"
+            saves = "all" if flower_side and any('save-states="all"' in f for f in flower) else "none"
+            if out.name == target and mode == "nosave" and flower_side:
+                saves = "none"
+            if out.name == target and mode == "leansave" and not flower_side:
+                saves = "all"
+            result = {"status": "ok", "config": {"targets": "valid", "method": method, "save_states": saves},
                       "environment": {"hostname": host, "git_commit": commit,
                                       "git_dirty": out.name == target and mode == "dirty"},
                       "summary": {"overall": {"valid_ndcg10": 0.3}}}
@@ -225,6 +250,8 @@ def gate(argv):
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "-m":              # the registered lean command, run through the fake interpreter
+        lean(sys.argv[3:])
     {"flwr": flwr, "lean": lean, "gate": gate}[sys.argv[1]](sys.argv[2:])
 '''
 
@@ -249,25 +276,24 @@ def _commit_paths(repo: Path, message: str, *paths: str) -> str:
     return _git(repo, "rev-parse", "HEAD")
 
 
-def _entry(index: int, configuration: str, seed: int, fake: Path, timeout: int) -> Dict[str, Any]:
+def _entry(index: int, configuration: str, seed: int, timeout: int) -> Dict[str, Any]:
     method = METHOD[configuration]
     rel = f"{RUNS_REL}/{configuration}/seed{seed}"
+    settings = {"local_epochs": 1, "lr": 0.01}
     return {
         "index": index, "configuration": configuration, "method": method, "seed": seed, "item_aggregation": "mean",
-        "settings": {"local_epochs": 1, "lr": 0.01}, "hparams": "local_epochs=1 lr=0.01",
+        "settings": settings, "hparams": "local_epochs=1 lr=0.01",
         "flags": {"edge": "interior", "axes": {}, "above_itempop": True},
-        "flower_run_config": (f'method="{method}" run-seed={seed} hparams="local_epochs=1 lr=0.01" '
-                              f'run-label="final_runs/{configuration}/seed{seed}"'),
-        "lean_command": (f"python {fake} lean --method {method} --seed {seed} --out <repo>/{rel}/lean "
-                         "--set local_epochs=1 --set lr=0.01"),
+        "flower_run_config": v2_final.flower_run_config(configuration, seed, "mean", "local_epochs=1 lr=0.01"),
+        "lean_command": v2_final.lean_command(configuration, seed, "mean", settings),
         "results_dir": rel, "tuning_wall_clock_seconds": 1.0, "expected_minutes": 0.5, "timeout_seconds": timeout,
         "tuning_point": "p", "difference_to_itempop": None, "tuning_hparams": {"local_epochs": "1", "lr": "0.01"},
     }
 
 
-def _plan_runs(fake: Path, timeout: int = 60) -> List[Dict[str, Any]]:
+def _plan_runs(timeout: int = 60) -> List[Dict[str, Any]]:
     order = [(c, s) for s in SEEDS for c in CONFIGURATIONS]
-    return [_entry(i + 1, c, s, fake, timeout) for i, (c, s) in enumerate(order)]
+    return [_entry(i + 1, c, s, timeout) for i, (c, s) in enumerate(order)]
 
 
 def _make_repo(root: Path, runs: Optional[List[Dict[str, Any]]] = None, timeout: int = 60) -> Dict[str, Any]:
@@ -278,6 +304,9 @@ def _make_repo(root: Path, runs: Optional[List[Dict[str, Any]]] = None, timeout:
     flwr = root / "fake_flwr"
     flwr.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" flwr "$@"\n')
     flwr.chmod(0o755)
+    python = root / "fake_python"
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{fake}" "$@"\n')
+    python.chmod(0o755)
     origin, repo = root / "origin.git", root / "repo"
     subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
@@ -289,8 +318,9 @@ def _make_repo(root: Path, runs: Optional[List[Dict[str, Any]]] = None, timeout:
     for rel in q.CODE_PATHS:
         (repo / rel).mkdir(parents=True, exist_ok=True)
         (repo / rel / "code.py").write_text(f"# {rel}\n")
-    for rel in ("federated-v2/federated_v2/app.py", v2_final.TOOL_REL, "scripts/thesis/v2_equivalence_gate.py",
-                v2_final.GATE_STATS_REL, q.WRAPPER_REL, q.QUEUE_TOOL_REL):
+    files = ["federated-v2/federated_v2/app.py"] + [rel for rel in q.BOUND_PATHS
+                                                     if rel not in q.CODE_PATHS and rel not in ("federated-v2", q.PLAN_REL)]
+    for rel in files:
         (repo / rel).parent.mkdir(parents=True, exist_ok=True)
         (repo / rel).write_text(f"# {rel}\n")
     tuning = _commit_all(repo, "code of the tuning")
@@ -302,16 +332,29 @@ def _make_repo(root: Path, runs: Optional[List[Dict[str, Any]]] = None, timeout:
     s_add = _commit_all(repo, "tuning table")
     rules = hashlib.sha256(v2_final.readme_rules(README_TEXT).encode("utf-8")).hexdigest()
     plan = {"registration_commit": reg, "readme_rules_sha256": rules, "selected_added_commit": s_add,
-            "runs": runs or _plan_runs(fake, timeout)}
+            "runs": runs or _plan_runs(timeout)}
     (repo / PLAN_REL).write_text(json.dumps(plan, indent=2) + "\n")
     plan_commit = _commit_all(repo, "plan")
     _git(repo, "remote", "add", "origin", str(origin))
     _git(repo, "push", "-q", "-u", "origin", "main")
     for name in ("hdd", "state", "nvme"):
         (root / name).mkdir(exist_ok=True)
-    return {"root": root, "repo": repo, "origin": origin, "fake": fake, "flwr": flwr, "tuning": tuning, "reg": reg,
+    return {"root": root, "repo": repo, "origin": origin, "fake": fake, "flwr": flwr, "python": python,
+            "tuning": tuning, "reg": reg,
             "s_add": s_add, "plan_commit": plan_commit, "plan": plan, "hdd": root / "hdd", "state": root / "state",
             "nvme": root / "nvme"}
+
+
+@pytest.fixture(autouse=True)
+def quiet(tmp_path: Path, monkeypatch) -> List[float]:
+    """No 30-minute waits, a W&B key, no Ray cluster of this machine in the way; returns the waits asked for."""
+    waits: List[float] = []
+    monkeypatch.setattr(q, "_sleep", waits.append)
+    monkeypatch.setattr(q, "_wandb_key_present", lambda: True)
+    monkeypatch.setattr(q, "_ray_cluster_file", lambda: tmp_path / "no-ray" / "ray_current_cluster")
+    monkeypatch.delenv("RAY_ADDRESS", raising=False)
+    monkeypatch.delenv("FAKE_RUN_ENV", raising=False)
+    return waits
 
 
 @pytest.fixture
@@ -328,7 +371,7 @@ def info(tmp_path: Path, monkeypatch) -> Dict[str, Any]:
 
 def _args(info: Dict[str, Any], *extra: str) -> List[str]:
     return ["run", "--repo", str(info["repo"]), "--archive-root", str(info["hdd"]),
-            "--private-root", str(info["nvme"]), "--flwr", str(info["flwr"]), "--python", sys.executable,
+            "--private-root", str(info["nvme"]), "--flwr", str(info["flwr"]), "--python", str(info["python"]),
             "--tuning-commit", info["tuning"], "--gate-command", f"{sys.executable} {info['fake']} gate",
             "--expected-users", str(USERS), "--poll-seconds", "0.05", "--kill-grace-seconds", "1", *extra]
 
@@ -428,7 +471,8 @@ def test_the_bound_paths_are_the_registered_list_plus_the_queue_runner() -> None
     registered = set(q.CODE_PATHS) | {"federated-v2", "scripts/thesis/v2_final.py", "scripts/thesis/v2_equivalence_gate.py",
                                       "scripts/thesis/gate_stats.py", ".bug-investigation/run_v2_final_runs.sh",
                                       "results/federated_v2/final_runs/PLAN.json"}
-    assert set(q.BOUND_PATHS) == registered | {"scripts/thesis/v2_final_queue.py"}
+    assert set(q.BOUND_PATHS) == registered | {"scripts/thesis/v2_final_queue.py", "scripts/thesis/v2_tuning.py",
+                                               "scripts/thesis/__init__.py"}
     assert q.CODE_PATHS == ("scripts/foundation/fedrec_foundation", "federated-baseline-cf/federated_baseline_cf",
                             "federated-personalized-cf/federated_personalized_cf", "federated-pfedrec/federated_pfedrec",
                             "federated-adaptive-personalized-cf/federated_adaptive_personalized_cf", "data/derived_v2")
@@ -463,6 +507,11 @@ def test_two_items_classified_a_with_status_only_on_the_terminal(info, capfd) ->
         assert flower[0]["timed_out"] is False and flower[0]["process_group_killed"] is False
         assert isinstance(flower[0]["free_gb_before"], float) and isinstance(flower[0]["free_gb_after"], float)
         assert flower[0]["private_dir"] == str(info["nvme"] / configuration / "seed42" / Path(flower[0]["run_dir"]).name)
+        assert flower[0]["run_dir_created"] is True and flower[0]["highest_saved_round"] == 1
+        environment = flower[0]["run_environment"]
+        assert environment["git_dirty"] is False and environment["hostname"] == socket.gethostname()
+        assert environment["git_commit"] == _git(_REPO_ROOT, "rev-parse", "HEAD")
+        assert run["versions"] == q._versions()
         item = _analyse_accepts(info, configuration)
         assert item.source == "flower"
         cross = json.loads((_item(info, configuration) / "CROSSCHECK.json").read_text())
@@ -508,6 +557,7 @@ def test_flower_aborted_three_times_with_lean_ok_is_replaced_by_lean_at_any_seed
     assert run["classification"] == "c" and run["lean_substituted"] is True
     flower = [a for a in run["attempts"] if a["path"] == "flower"]
     assert len(flower) == 3 and all(a["results_status"] is None for a in flower)
+    assert [a["run_dir_created"] for a in flower] == [True, False, True]
     dirs = [a["run_dir"] for a in flower if a["run_dir"]]
     assert len(set(dirs)) == len(dirs) == 2                  # the crash made no directory, each abort a new one
     assert _count(info, "flower", _label()) == 3
@@ -946,8 +996,9 @@ def test_refuses_to_continue_when_the_code_changed_since_an_item_ran(info, capfd
 # ---------------------------------------------------------------------------
 
 
-def test_fifteen_items_commit_only_run_and_crosscheck_then_the_tables_in_one_commit(info, capfd) -> None:
+def test_fifteen_items_commit_only_run_and_crosscheck_then_the_tables_in_one_commit(info, capfd, monkeypatch) -> None:
     repo = info["repo"]
+    _behave(info, monkeypatch, {_label("personalized"): {"lean": ["abortcsv", "ok"]}})
     code, terminal = _run(info, capfd)
     assert code == 0, terminal
     assert "[DONE] 15/15 classified" in terminal
@@ -966,7 +1017,8 @@ def test_fifteen_items_commit_only_run_and_crosscheck_then_the_tables_in_one_com
     assert any(f.endswith("/CROSSCHECK.json") for files in commits[:-1] for f in files)
     assert f"{RUNS_REL}/RUNS_SHA256.txt" in last
     assert all(f.rsplit("/", 1)[-1] in test_names or f == f"{RUNS_REL}/RUNS_SHA256.txt" for f in last)
-    assert len([f for f in last if f.endswith("per_user.csv")]) == 30           # both paths of every item
+    assert len([f for f in last if f.endswith("per_user.csv")]) == 31           # both paths of every item ...
+    assert f"{RUNS_REL}/personalized/seed42/lean.aborted.1/per_user.csv" in last  # ... and a cut-off lean table
     message = _git(repo, "log", "-1", "--format=%s")
     assert message == "chore(results): protocol v2 final runs — per-user tables (all fifteen items classified)"
     # RUNS_SHA256.txt matches every committed file under runs/
@@ -1113,15 +1165,17 @@ def test_the_item_archive_moves_private_and_global_states_and_records_them(info,
         "chore(results): protocol v2 final run baseline seed 42 states archived"
 
 
-def test_a_valid_item_with_a_missing_private_state_is_flagged(info, capfd) -> None:
-    args = _args(info, "--max-items", "1")
+def test_a_valid_item_with_a_missing_private_state_stops_the_queue_after_its_commit(info, capfd) -> None:
+    args = _args(info, "--max-items", "2")
     args[args.index("--expected-users") + 1] = str(USERS + 1)
     code = q.main(args)
     terminal = "".join(capfd.readouterr())
-    assert code == 0, terminal
+    assert code == 1, terminal
     state = _run_json(info)["private_state"]
     assert state["private_files_expected"] == USERS + 1 and state["private_files_found"] == USERS
     assert state["complete"] is False and "[CHECK]" in terminal and "K13" in terminal
+    assert _git(info["repo"], "status", "--porcelain", "--", f"{RUNS_REL}/baseline/seed42/RUN.json") == ""
+    assert not (_item(info, "personalized") / "RUN.json").exists()
 
 
 def test_without_an_archive_root_the_states_are_kept(info, capfd) -> None:
@@ -1155,6 +1209,314 @@ def test_archive_refuses_while_a_process_of_the_queue_runs(info, capfd, monkeypa
 
 
 # ---------------------------------------------------------------------------
+# review 1: transient failures (environment before every Flower attempt, the wait, the same-round rule)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("aborts, letter, action", [
+    ([(True, 7), (True, 7), (True, 7)], "d", "stop"),
+    ([(True, None), (True, None), (True, None)], "d", "stop"),
+    ([(True, 7), (True, 8), (True, 7)], "c", "substitute"),
+    ([(True, 7), (False, None), (True, 7)], "c", "substitute"),
+    ([(False, None), (False, None), (False, None)], "c", "substitute"),
+])
+def test_three_flower_aborts_at_one_saved_round_are_deterministic(aborts, letter, action) -> None:
+    decision = q.decide_item(None, "ok", 3, 1, aborts)
+    assert (decision.letter, decision.action) == (letter, action)
+    assert q.decide_item(None, "ok", 2, 1, aborts[:2]).action == "run_flower"
+
+
+def test_three_aborts_at_the_same_saved_round_stop_the_queue_as_d(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["abort", "abort", "abort"]}})
+    code, terminal = _run(info, capfd, "--max-items", "2")
+    assert code == 1, terminal
+    run = _run_json(info)
+    assert run["classification"] == "d" and run["stopped"] is True and run["lean_substituted"] is False
+    flower = [a for a in run["attempts"] if a["path"] == "flower"]
+    assert [(a["run_dir_created"], a["highest_saved_round"]) for a in flower] == [(True, 1)] * 3
+    assert "same saved round" in terminal
+    assert not (_item(info, "personalized") / "RUN.json").exists()
+
+
+def test_three_aborts_at_different_rounds_are_replaced_by_lean(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["abort", "abort2", "abort"]}})
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 0, terminal
+    run = _run_json(info)
+    assert run["classification"] == "c" and run["lean_substituted"] is True
+    assert [a["highest_saved_round"] for a in run["attempts"] if a["path"] == "flower"] == [1, 2, 1]
+    _analyse_accepts(info)
+
+
+def test_flower_retries_wait_the_registered_time_and_lean_retries_do_not(info, capfd, monkeypatch, quiet) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["abort", "abort2", "ok"], "lean": ["abort", "ok"]},
+                                _label("personalized"): {"lean": ["abort", "ok"]}})
+    code, terminal = _run(info, capfd, "--max-items", "2")
+    assert code == 0, terminal
+    assert q.RETRY_WAIT_SECONDS == 1800 and quiet == [1800, 1800]        # before Flower attempts 2 and 3 only
+    assert _run_json(info)["classification"] == "a" and _run_json(info, "personalized")["classification"] == "a"
+
+
+def test_a_missing_wandb_key_stops_before_a_flower_attempt_without_counting_it(info, capfd, monkeypatch) -> None:
+    monkeypatch.setattr(q, "_wandb_key_present", lambda: False)
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 1 and "W&B" in terminal, terminal
+    assert _count(info, "flower", _label()) == 0 and _count(info, "lean", _label()) == 0
+    assert _run_json(info)["attempts"] == []
+
+
+def test_a_ray_address_is_refused_at_step_0(info, capfd, monkeypatch) -> None:
+    monkeypatch.setenv("RAY_ADDRESS", "10.0.0.1:6379")
+    _refused(info, capfd, "RAY_ADDRESS")
+
+
+def test_a_ray_cluster_that_appears_before_a_retry_stops_without_counting_it(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["abort", "ok"]}})
+    calls: List[int] = []
+
+    def problem() -> Optional[str]:
+        calls.append(1)
+        return "a Ray cluster is running here" if len(calls) > 2 else None   # step 0 and attempt 1 see none
+
+    monkeypatch.setattr(q, "_ray_problem", problem)
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 1 and "Ray cluster" in terminal, terminal
+    assert _count(info, "flower", _label()) == 1
+    assert len([a for a in _run_json(info)["attempts"] if a["path"] == "flower"]) == 1
+
+
+def test_the_ray_cluster_file_is_a_problem_live_or_stale(tmp_path, monkeypatch) -> None:
+    path = tmp_path / "ray" / "ray_current_cluster"
+    monkeypatch.setattr(q, "_ray_cluster_file", lambda: path)
+    assert q._ray_problem() is None
+    server = socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    path.parent.mkdir()
+    path.write_text(f"127.0.0.1:{server.getsockname()[1]}\n")
+    assert "live" in q._ray_problem()
+    server.close()
+    assert "stale" in q._ray_problem()
+    path.unlink()
+    monkeypatch.setenv("RAY_ADDRESS", "auto")
+    assert "RAY_ADDRESS" in q._ray_problem()
+
+
+# ---------------------------------------------------------------------------
+# review 2: archive I/O errors
+# ---------------------------------------------------------------------------
+
+
+def test_an_archive_copy_error_is_a_failed_archive_not_a_crash(tmp_path, monkeypatch) -> None:
+    sources = _sources(tmp_path)
+    content = {p: p.read_bytes() for p, _ in sources}
+    real = q._copy_file
+
+    def broken(src: Path, dst: Path) -> None:
+        if src.name == "user_2.pt":
+            raise OSError(5, "Input/output error")
+        real(src, dst)
+
+    monkeypatch.setattr(q, "_copy_file", broken)
+    dest = tmp_path / "hdd" / "z"
+    report = q.archive_files(sources, dest, dest / "MANIFEST.sha256", say=lambda m: None)
+    assert report["action"] == "archive_failed" and any("OSError" in p for p in report["problems"])
+    for path, _ in sources:
+        assert not path.is_symlink() and path.read_bytes() == content[path]
+
+
+def test_an_unreadable_copy_is_a_failed_archive_not_a_crash(tmp_path, monkeypatch) -> None:
+    sources = _sources(tmp_path)
+    real = q._sha256_file
+    copies: List[Path] = []
+
+    def hashing(path: Path) -> str:
+        if "hdd" in str(path) and path.name == "user_1.pt":
+            copies.append(path)                        # the read-back of the copy fails
+            raise OSError(5, "Input/output error")
+        return real(path)
+
+    monkeypatch.setattr(q, "_sha256_file", hashing)
+    dest = tmp_path / "hdd" / "w"
+    report = q.archive_files(sources, dest, dest / "MANIFEST.sha256", say=lambda m: None)
+    assert report["action"] == "archive_failed"
+    assert not any(path.is_symlink() for path, _ in sources)
+
+
+def test_the_archive_needs_room_for_every_file_before_it_copies(tmp_path, monkeypatch) -> None:
+    sources = _sources(tmp_path)
+    monkeypatch.setattr(q, "_free_bytes", lambda path: 10)
+    dest = tmp_path / "hdd" / "v"
+    report = q.archive_files(sources, dest, dest / "MANIFEST.sha256", say=lambda m: None)
+    assert report["action"] == "archive_failed" and "free space" in report["problems"][0]
+    assert not dest.exists() or not [p for p in dest.rglob("*") if p.is_file()]
+
+
+def test_an_archive_error_lets_the_queue_go_on(info, capfd, monkeypatch) -> None:
+    def broken(src: Path, dst: Path) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(q, "_copy_file", broken)
+    code, terminal = _run(info, capfd, "--max-items", "2")
+    assert code == 0, terminal
+    assert _run_json(info)["private_state"]["action"] == "archive_failed"
+    assert _run_json(info, "personalized")["classification"] == "a"
+    assert "[CHECK]" in terminal
+
+
+# ---------------------------------------------------------------------------
+# review 3: the code and the run environment are checked at every attempt
+# ---------------------------------------------------------------------------
+
+
+def test_an_edit_of_a_bound_path_during_the_queue_stops_before_the_next_attempt(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["touch"]}})
+    code, terminal = _run(info, capfd, "--max-items", "2")
+    assert code == 1 and "K11" in terminal, terminal
+    assert _count(info, "flower", _label("personalized")) == 0
+    assert _run_json(info, "personalized")["attempts"] == []
+
+
+def test_a_commit_of_a_bound_path_after_step_0_is_detected(info) -> None:
+    ctx = _context(info)
+    ctx.reg_run = info["plan_commit"]
+    q._check_code_unchanged(ctx)
+    (info["repo"] / "federated-v2/federated_v2/app.py").write_text("# a fix\n")
+    _commit_paths(info["repo"], "a fix", "federated-v2/federated_v2/app.py")
+    with pytest.raises(q.QueueStop, match="K11"):
+        q._check_code_unchanged(ctx)
+
+
+@pytest.mark.parametrize("mode, word", [("dirty", "dirty"), ("otherhost", "another machine"),
+                                        ("oldcommit", "code")])
+def test_a_run_from_a_dirty_tree_another_machine_or_other_code_stops_the_queue(info, capfd, monkeypatch,
+                                                                                mode, word) -> None:
+    monkeypatch.setenv("FAKE_RUN_ENV", mode)
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 1 and word in terminal, terminal
+    run = _run_json(info)
+    assert run["classification"] is None
+    assert all("run_environment" in a for a in run["attempts"])
+    assert _git(info["repo"], "status", "--porcelain", "--", f"{RUNS_REL}/baseline/seed42/RUN.json") == ""
+
+
+# ---------------------------------------------------------------------------
+# review 4-11
+# ---------------------------------------------------------------------------
+
+
+def test_the_final_commit_holds_the_tables_of_a_superseded_item(info, capfd, monkeypatch) -> None:
+    repo = info["repo"]
+    _behave(info, monkeypatch, {_label(): {"flower": ["ok", "ok"], "lean": ["differ", "ok"]}})
+    assert _run(info, capfd)[0] == 1
+    (repo / README_REL).write_text(README_TEXT + "| 2026-12-20 | 1.1 | item 1 stopped at (d): cause ... |\n")
+    _commit_paths(repo, "README section 15: cause of the stop of item 1", README_REL)
+    code, terminal = _run(info, capfd)
+    assert code == 0 and "[DONE] 15/15 classified" in terminal, terminal
+    last = _git(repo, "show", "--name-only", "--format=", "HEAD").split()
+    old = f"{F}/superseded/runs/baseline/seed42.1"
+    assert f"{old}/lean/per_user.csv" in last and f"{old}/lean/results.json" in last
+    assert any(f.startswith(f"{old}/flower/baseline/") and f.endswith("/results.json") for f in last)
+    untracked = _git(repo, "ls-files", "--others", "--exclude-standard", "--", RUNS_REL, f"{F}/superseded").split()
+    assert [f for f in untracked if f.rsplit("/", 1)[-1] in v2_final.TEST_FILES] == []
+
+
+def test_the_result_directories_ignore_logs_and_state_files() -> None:
+    for rel in (RUNS_REL, f"{F}/GATE_WORKSTATION"):
+        ignore = _REPO_ROOT / rel / ".gitignore"
+        assert ignore.is_file(), ignore
+        assert {"*.log", "*.npz", "*.pt"} <= set(ignore.read_text().split())
+        for name in ("a/flower.log", "a/x/server_state_round_001.npz", "a/x/global_state_round_001.pt"):
+            assert subprocess.run(["git", "check-ignore", "-q", f"{rel}/{name}"], cwd=str(_REPO_ROOT)).returncode == 0
+        for name in ("a/x/results.json", "a/x/per_user.csv", "a/RUN.json"):
+            assert subprocess.run(["git", "check-ignore", "-q", f"{rel}/{name}"], cwd=str(_REPO_ROOT)).returncode == 1
+
+
+def test_a_stopped_item_left_uncommitted_is_committed_by_the_queue_itself(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["ok"], "lean": ["differ"]}})
+    real = q.commit_files
+
+    def cut(ctx: Any, rels: Sequence[str], message: str, allowed: Any) -> bool:
+        if message.endswith("baseline seed 42 classified"):
+            raise KeyboardInterrupt("the machine went down between RUN.json and its commit")
+        return real(ctx, rels, message, allowed)
+
+    monkeypatch.setattr(q, "commit_files", cut)
+    assert _run(info, capfd, "--max-items", "1")[0] == 130
+    monkeypatch.setattr(q, "commit_files", real)
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 3 and "section 15" in terminal, terminal
+    assert "commit RUN.json" not in terminal and "commit it" not in terminal
+    for name in ("RUN.json", "CROSSCHECK.json"):
+        assert _git(info["repo"], "status", "--porcelain", "--", f"{RUNS_REL}/baseline/seed42/{name}") == ""
+
+
+def test_a_crash_is_reported_as_a_crash_without_its_message(info, capfd, monkeypatch) -> None:
+    def boom(*args: Any, **kwargs: Any) -> None:
+        raise RuntimeError("a message holding 0.4321")
+
+    monkeypatch.setattr(q, "archive_item", boom)
+    code, terminal = _run(info, capfd, "--max-items", "1")
+    assert code == 2 and "[CHECK] crashed: RuntimeError" in terminal, terminal
+    assert "0.4321" not in terminal
+    assert "0.4321" in (info["repo"] / RUNS_REL / "queue_crash.log").read_text()
+
+
+def test_refuses_while_the_git_index_is_locked(info, capfd) -> None:
+    (info["repo"] / ".git" / "index.lock").write_text("")
+    _refused(info, capfd, "index.lock")
+
+
+@pytest.mark.parametrize("mode, word", [("nosave", "save_states"), ("leansave", "save_states")])
+def test_the_fourth_gate_must_save_every_round_on_the_flower_side_only(info, capfd, monkeypatch, mode, word) -> None:
+    monkeypatch.setenv("FAKE_GATE_MODE", mode)
+    monkeypatch.setenv("FAKE_GATE_TARGET", "final_keys")
+    _refused(info, capfd, "K4", "final_keys", word)
+
+
+@pytest.mark.parametrize("key, value", [("host", "another-machine"), ("versions", {"torch": "0.0"})])
+def test_refuses_items_of_another_machine_or_library_build(info, capfd, key, value) -> None:
+    assert _run(info, capfd, "--max-items", "1")[0] == 0
+    path = _item(info) / "RUN.json"
+    run = json.loads(path.read_text())
+    if key == "versions":
+        run["versions"].update(value)
+    else:
+        run[key] = value
+    path.write_text(json.dumps(run))
+    code, terminal = _run(info, capfd, "--max-items", "2")
+    assert code == 3 and "K10" in terminal, terminal
+    assert not (_item(info, "personalized") / "RUN.json").exists()
+
+
+def test_run_json_is_committed_after_every_attempt(info, capfd, monkeypatch) -> None:
+    _behave(info, monkeypatch, {_label(): {"flower": ["abort", "ok"]}})
+    assert _run(info, capfd, "--max-items", "1")[0] == 0
+    messages = _git(info["repo"], "log", "--format=%s", f"{info['plan_commit']}..HEAD").splitlines()
+    assert messages.count("chore(results): protocol v2 final run baseline seed 42 attempt recorded") == 2
+    for files in _commits(info["repo"], info["plan_commit"]):
+        if any(f.endswith("baseline/seed42/RUN.json") for f in files) and len(files) == 1:
+            break
+    else:
+        raise AssertionError("no commit holds RUN.json alone")
+
+
+@pytest.mark.parametrize("field, change", [
+    ("flower_run_config", lambda e: e["flower_run_config"].replace("message-timeout=1800", "message-timeout=60")),
+    ("lean_command", lambda e: e["lean_command"] + " --set dropout=0.2"),
+    ("settings", lambda e: {"local_epochs": 2, "lr": 0.01}),
+])
+def test_the_commands_of_every_item_must_be_the_registered_ones(tmp_path, capfd, monkeypatch, field, change) -> None:
+    runs = _plan_runs()
+    runs[6][field] = change(runs[6])
+    if field == "settings":                          # a lean command built from the other settings, consistently
+        runs[6]["lean_command"] = v2_final.lean_command(runs[6]["configuration"], runs[6]["seed"], "mean", runs[6]["settings"])
+    info = _make_repo(tmp_path / "q", runs=runs)
+    monkeypatch.setenv("FAKE_STATE", str(info["state"]))
+    _refused(info, capfd, "K2", "item 7")
+
+
+# ---------------------------------------------------------------------------
 # the bash wrapper (static: it runs only on the workstation)
 # ---------------------------------------------------------------------------
 
@@ -1184,6 +1546,7 @@ def test_the_wrapper_is_portable_and_starts_the_registered_queue() -> None:
         assert module in code
     assert "wandb.api.api_key" in code
     assert "load_bundle_v2()" in code
+    assert re.search(r"^\s*2\) echo", text, re.M)              # a crash has its own message
 
 
 # ---------------------------------------------------------------------------
@@ -1219,6 +1582,7 @@ def _real_setup(tmp_path: Path, monkeypatch, rounds_flower: int, timeout: int) -
     order = [(c, s) for s in SEEDS for c in CONFIGURATIONS]
     runs = [_real_entry(i + 1, c, s, rounds_flower, timeout) for i, (c, s) in enumerate(order)]
     info = _make_repo(tmp_path / "q", runs=runs)
+    monkeypatch.setattr(q, "_check_registered_commands", lambda plan: None)
     publish_synthetic_bundle(tmp_path / "bundle", num_users=40, num_items=60)
     monkeypatch.setenv("FEDREC_FOUNDATION_V2_DATA_DIR", str(tmp_path / "bundle"))
     monkeypatch.setenv("WANDB_MODE", "offline")
@@ -1265,13 +1629,17 @@ def test_slow_a_real_flower_run_that_times_out_leaves_no_simulation_process(tmp_
     info = _real_setup(tmp_path, monkeypatch, rounds_flower=500, timeout=12)
     code = q.main(info["real_args"] + ["--max-items", "1"])
     terminal = "".join(capfd.readouterr())
-    assert code == 0, terminal
     run = _run_json(info)
     flower = [a for a in run["attempts"] if a["path"] == "flower"]
     assert len(flower) == 3
     assert all(a["timed_out"] and a["process_group_killed"] and a["leftover_processes"] == [] for a in flower)
-    assert run["classification"] == "c" and run["lean_substituted"] is True
     assert q.processes_with_marker(q.QUEUE_MARKER, str(info["repo"].resolve())) == []
     leftovers = subprocess.run(["pgrep", "-af", "ray::ClientAppActor|flower-simulation"], capture_output=True, text=True)
     assert str(info["repo"]) not in leftovers.stdout
+    rounds = {a["highest_saved_round"] for a in flower}
+    if all(a["run_dir_created"] for a in flower) and len(rounds) == 1:     # three kills at one round: deterministic
+        assert code == 1 and run["classification"] == "d" and run["stopped"] is True, terminal
+        return
+    assert code == 0, terminal
+    assert run["classification"] == "c" and run["lean_substituted"] is True
     _analyse_accepts(info)
