@@ -20,7 +20,7 @@ Phương án máy đã dùng (README mục 14.3):
 | Lõi, bộ nhớ khả dụng, số worker Adaptive + khác (dòng in ở bước 0 của wrapper) | — |
 | Commit đăng ký (`git log -1 -- results/federated_v2/tuning_seed7/GRID.json`) | — |
 | `provenance.git_commit` / `provenance.git_dirty` / `provenance.head_at_table` | — / — / — |
-| `provenance.tool_sha256` / sha256 của `git show <commit đăng ký>:scripts/thesis/v2_tuning.py` | — / — |
+| `provenance.tool_sha256` / sha256 của `git show 5a91cac:scripts/thesis/v2_tuning.py` | — / — |
 | README dùng (phiên bản) | — |
 | sha256 `GRID.json` (phải = `c7a04454dbc3782de418bb04898865b6444496fae27169ef799f2fe7caf53602`) | — |
 | sha256 `GRID_EXT.json` (nếu có) | — |
