@@ -1,61 +1,65 @@
 # Kết quả các lần chạy cuối — giao thức v2, 5 cấu hình × 3 seed, mục test
 
-**Trạng thái: MẪU, CHƯA CHẠY.** Điền theo `README.md` phiên bản — (commit đăng ký —); mẫu tạo cùng README phiên bản 1.0,
-15/12/2026. Không thêm chỉ số, ô hay tiêu chí sau khi xem số liệu; ô nào không có trong mẫu thì không báo cáo. Không ô nào được
-điền trước khi cả 15 mục được phân loại (README mục 7.10).
-Nguồn số: `PLAN.json`, `runs/<cấu hình>/seed<S>/{RUN.json, CROSSCHECK.json, flower/…/results.json, flower/…/per_user.csv,
-lean/results.json}`, `GATE_WORKSTATION/*/GATE.json`, `analysis/{MAIN_TABLE.csv, COMPARISONS.csv, PER_USER_MEAN.csv.gz,
-LEARNING_CURVES.csv, ANALYSIS.json}`, `runs/RUNS_SHA256.txt`, nhật ký của wrapper. Tài liệu nội bộ cho đến khi GVHD đồng ý với
-chiến dịch (README, đầu tệp).
+**Trạng thái: MẪU, CHƯA CHẠY.** Điền theo `README.md` phiên bản — (`REG` —); mẫu tạo cùng README phiên bản 1.0 và sửa cùng phiên
+bản 1.1 (sau phản biện), 15/12/2026. Không thêm chỉ số, ô hay tiêu chí sau khi xem số liệu; ô nào không có trong mẫu thì không báo
+cáo. Không ô nào được điền trước khi cả 15 mục được phân loại và các tệp chứa số test được commit (README mục 7.11).
+Nguồn số: `PLAN.json`, `QUEUE.json`, `runs/<cấu hình>/seed<S>/{RUN.json, CROSSCHECK.json, flower/…/results.json,
+flower/…/per_user.csv, lean/results.json, lean/per_user.csv}`, `GATE_WORKSTATION/*/GATE.json`, `analysis/{MAIN_TABLE.csv,
+COMPARISONS.csv, PER_USER_MEAN.csv.gz, LEARNING_CURVES.csv, ANALYSIS.json}`, `runs/RUNS_SHA256.txt`, nhật ký của wrapper, lịch sử
+hoạt động (push) của kho trên GitHub. Các mục có ghi "(chỉ khi GVHD đồng ý)" là văn bản có thể vào luận văn: không thuật ngữ hạ tầng.
+Một so sánh đơn lẻ dùng "không kết luận"; chỉ H1 toàn thể dùng "không phân định".
 
 ## 0. Thông tin chạy
 
 | Hạng mục | Giá trị |
 |---|---|
-| Ngày giờ bắt đầu mục 1 / kết thúc mục 15 (nhật ký wrapper) | — / — |
-| Máy (`environment.hostname`, một giá trị cho 30 lần chạy và ba cổng); số lõi; bộ nhớ (dòng in ở bước 0) | — ; — ; — |
-| Commit đăng ký `REG` (mục 15 của README) / ngày commit | — / — |
-| Commit đầu tiên thêm `tuning_seed7/runs/SELECTED.json` / ngày commit | — / — |
-| `REG_RUN` (`git log -1 -- results/federated_v2/final_runs/PLAN.json`) | — |
-| README dùng (phiên bản) | — |
+| Ngày giờ bắt đầu mục 1 / phân loại xong mục 15 / commit các tệp chứa số test (nhật ký wrapper, `git log`) | — / — / — |
+| Máy (`environment.hostname`, một giá trị cho 30 lần chạy và bốn cổng); số lõi; bộ nhớ (`QUEUE.json`) | — ; — ; — |
+| `REG` (phiên bản có hiệu lực khi mục 1 bắt đầu) / phiên bản README | — / — |
+| `S_ADD` (commit đầu tiên thêm `tuning_seed7/runs/SELECTED.json`) | — |
+| K0 (a): `S_ADD` là tổ tiên của `REG`? (phải: không) / `REG` là tổ tiên của `REG_RUN` của mục 1? (phải: có) | — / — |
+| K0 (a): mọi commit đã đổi mục 5–9 của README trước mục 1 (mã; `S_ADD` là tổ tiên?) | — |
+| K0 (b): thời điểm đẩy lên `origin/registration/v2-final-runs` của `69e2e87`, của v1.1 và của mọi commit trên / thời điểm `S_ADD` lên `origin/feat/clean-retraining-campaign` (lịch sử hoạt động của kho) | — / — |
+| `REG_RUN` theo mục (giá trị khác nhau trong 15 `RUN.json`; mỗi giá trị không khác nhau ở `BOUND_PATHS`?) | — |
 | sha256 `SELECTED.json` / sha256 `PLAN.json` | — / — |
 | `grid_sha256` trong `SELECTED.json`; `extension_sides` | — ; — |
 | `bundle_contract` (phải = `84c2ce45c7ddd6ce81af1e30cf9324650ae8a38ec421a6c0e3954fc8658c64dd`) | — |
 | `source_sha256` của lần chạy lean theo phương pháp / `SELECTED.json` → `provenance.source_sha256` | baseline — / —; personalized — / —; pfedrec — / —; adaptive — / — |
 | `source_sha256` của lần chạy Flower theo phương pháp | baseline —; personalized —; pfedrec —; adaptive — |
-| `torch_version` / `numpy_version` / `python_version`; `flwr_version` / `ray_version`; phiên bản wandb (dòng in ở bước 0) | — / — / —; — / —; — |
-| `torch_threads`; luồng client và `message-timeout` trong `transport` | —; — / — |
-| `tool_sha256` / `gate_stats_sha256` (`ANALYSIS.json`); scipy / numpy khi phân tích | — / —; — / — |
-| ItemPop test tái lập, NDCG@10 / HR@10 (phải = 0.2397 / 0.4444 làm tròn 4 chữ số) | — / — |
-| ItemPop validation tái lập, NDCG@10 / HR@10 (phải = 0.24960448 / 0.461093) | — / — |
-| Tổng thời gian tường: Flower (Σ `wall_clock_seconds`) / lean / thời gian tường của cả hàng đợi | — / — / — |
-| Số mục: hợp lệ (a) / phân kỳ (b) / hủy do hạ tầng (c) — tổng số lần thử / lệch (d) / lean bị hủy (e) / thay bằng lean (mục 7.5) | — / — / — (—) / — / — / — |
-| Commit đầu tiên và cuối cùng chứa tệp kết quả | — / — |
-| Số kiểm thử qua ở tiền kiểm trên laptop (README 14.2): bốn module / runner / `federated-v2` / `v2_final.py` | — / — / — / — |
-| W&B: project; tên các lần chạy | — ; — |
+| `torch_version` / `numpy_version` / `python_version`; `flwr_version` / `ray_version`; phiên bản wandb (`QUEUE.json`) | — / — / —; — / —; — |
+| So với `provenance` của tinh chỉnh (máy, torch, numpy, python): giống / khác (khai báo, không dừng; K10) | — |
+| `torch_threads`; luồng client và `message-timeout` trong `transport`; W&B project / entity | —; — / —; — / — |
+| `tool_sha256` / `gate_stats_sha256` (`ANALYSIS.json`); thời điểm chạy `analyse`; scipy / numpy khi phân tích | — / —; —; — / — |
+| ItemPop test, danh sách v2, tái lập: NDCG@10 / HR@10 (phải = 0.2397 / 0.4444 làm tròn 4 chữ số) | — / — |
+| ItemPop validation tái lập: NDCG@10 / HR@10 (phải = 0.24960448 / 0.461093) | — / — |
+| Tổng thời gian tường: Flower (Σ `wall_clock_seconds`) / lean / cả hàng đợi | — / — / — |
+| Số mục: (a) hợp lệ / (b) phân kỳ / (c) hủy do hạ tầng — tổng số lần thử / thay bằng lean / (d) lệch / (e) lean bị hủy / (f) cả hai bị hủy | — / — / — (—) / — / — / — / — |
+| Số kiểm thử qua ở tiền kiểm trên laptop (README 14.2): bốn module / runner / `federated-v2` / `v2_final.py` / cổng | — / — / — / — / — |
 | Trạng thái riêng và trạng thái chung: hành động (lưu trữ / xóa), nơi lưu trữ, tổng dung lượng | — ; — ; — |
+| **Ai đã thấy số test nào trước khi việc phân loại hoàn tất** (người, số, kênh, thời điểm; "không ai" nếu không) | — |
 
 ### 0.1. Kiểm tra tin cậy (README mục 8)
 
 | # | Điều kiện | Quan sát | ĐẠT / HỎNG |
 |---|---|---|---|
-| K0 | `SELECTED.json` không có trong cây của `REG`; ngày `REG` trước ngày commit thêm `SELECTED.json` | — | — |
+| K0 | (a) `S_ADD` không là tổ tiên của `REG` và của mọi commit đổi mục 5–9 trước mục 1; `REG` là tổ tiên của `REG_RUN`; (b) các commit đó có trên `origin/registration/v2-final-runs`, được đẩy trước `S_ADD`; (c) không rebase | — | — |
 | K1 | README tinh chỉnh `ĐÃ CHẠY`; T0–T10 của `tuning_seed7/RESULT.md` đều ĐẠT; `SELECTED.json` đã commit; mọi cấu hình có điểm hợp lệ | — | — |
-| K2 | `PLAN.json` dựng lại trùng từng byte; 15 mục đúng thứ tự; `hparams` / `item_aggregation` = `SELECTED.json`; `selected_sha256` đúng | — | — |
+| K2 | `PLAN.json` dựng lại trùng từng byte; 15 mục đúng thứ tự; `hparams` / `item_aggregation` = `SELECTED.json`; `selected_sha256` đúng; `wandb-entity` đúng | — | — |
 | K3 | `git diff 5a91cac REG_RUN -- CODE_PATHS` rỗng; `source_sha256` của lean = `provenance.source_sha256` của tinh chỉnh | — | — |
-| K4 | ba cổng trên máy trạm `passed = true`, ≥ 5 người dùng tham gia hơn một lần, cùng máy, tại `REG_RUN` (bảng 0.2) | — | — |
+| K4 | bốn cổng trên máy trạm `passed = true`, ≥ 5 người dùng tham gia hơn một lần, cùng máy, commit không khác `REG_RUN` ở `BOUND_PATHS` (bảng 0.2) | — | — |
 | K5 | cấu hình của 30 lần chạy đúng PLAN và giao thức; `hparams` Flower = lean = dòng điểm chọn của `TUNING_TABLE.csv` | — | — |
-| K6 | phân loại (a)–(e) khớp các `results.json`; ≤ 3 lần thử; không mục (d) nào còn mở | — | — |
-| K7 | `per_user.csv`: 6040 dòng, 8 cột, `user_idx` 0…6039, không thiếu, nhóm 809 / 2322 / 2909; `summary` = tính lại | — | — |
+| K6 | phân loại (a)–(f) khớp các `results.json`; ≤ 3 lần thử mỗi đường; không mục (d) nào còn mở; mỗi thay thế bằng lean có ba lần Flower bị hủy | — | — |
+| K7 | `per_user.csv` (cả hai đường): 6040 dòng, 8 cột, `user_idx` 0…6039, không thiếu, nhóm 809 / 2322 / 2909; `summary` = tính lại | — | — |
 | K8 | `bundle_contract` của mọi `results.json` và `.meta.json` đúng | — | — |
 | K9 | 604 client × 100 vòng; sha256 chọn client = giá trị đăng ký của seed; `never_sampled_users = []`; 100 loss hữu hạn; 20 dòng `in_loop` | — | — |
-| K10 | một máy; một bộ thư viện; một `flwr_version` / `ray_version`; một luồng; `message-timeout` = 1800 | — | — |
-| K11 | `git_dirty` = false mọi lần chạy; `git_commit` = `REG_RUN` hoặc không khác ở đường dẫn được kiểm; một `source_sha256` mỗi phương pháp mỗi đường | — | — |
-| K12 | 15 `CROSSCHECK.json` có `identical = true` (bảng 0.3); `compare` chạy lại trên laptop cho cùng kết quả | — | — |
-| K13 | dung lượng trống trước mỗi mục ≥ ngưỡng; 6040 tệp trạng thái riêng mỗi mục hợp lệ; manifest lưu trữ được kiểm; mọi lần hết thời gian được ghi | — | — |
+| K10 | một máy; một bộ thư viện; một `flwr_version` / `ray_version`; một luồng; `message-timeout` = 1800; so với tinh chỉnh được ghi | — | — |
+| K11 | `git_dirty` = false mọi lần chạy; `git_commit` = `REG_RUN` của mục hoặc không khác ở `BOUND_PATHS`; một `source_sha256` mỗi phương pháp mỗi đường | — | — |
+| K12 | 15 `CROSSCHECK.json` có `identical = true` (trừ mục thay bằng lean); `compare` chạy lại trên laptop từ các tệp đã commit cho cùng kết quả | — | — |
+| K13 | dung lượng trống trước mỗi mục ≥ ngưỡng; 6040 tệp trạng thái riêng mỗi mục hợp lệ; manifest lưu trữ được kiểm; mọi lần hết thời gian được ghi, không tiến trình mồ côi | — | — |
 | K14 | ItemPop test và validation tái lập đúng (bảng 0) | — | — |
-| K15 | 15 mục có phân loại, đúng thứ tự; một `results.json` mỗi thư mục lần chạy; không tệp đã commit nào bị sửa; `RUNS_SHA256.txt` khớp | — | — |
-| K16 | `v2_final.py` và `gate_stats.py` commit trước mục 1; `tool_sha256` và `gate_stats_sha256` khớp `git show REG_RUN:…` | — | — |
+| K15 | 15 mục có phân loại, đúng thứ tự; một `results.json` mỗi thư mục lần chạy; `results.json`, `per_user.csv`, `.meta.json`, `CROSSCHECK.json` không bao giờ bị sửa sau khi thêm; `RUNS_SHA256.txt` khớp | — | — |
+| K16 | `v2_final.py` và `gate_stats.py` commit trước mục 1; `tool_sha256`, `gate_stats_sha256` khớp; mọi thay đổi mục 5–8 hoặc công cụ sau mục 1 được ghi, kết quả theo bản gốc báo cáo trước | — | — |
+| K17 | trước khi phân loại xong, các commit của wrapper chỉ chứa `RUN.json`, `CROSSCHECK.json`, `QUEUE.json`, tệp cổng; các tệp chứa số test trong một commit sau đó; `analyse` chạy sau commit đó; dòng "ai đã thấy số test nào" được điền | — | — |
 
 ### 0.2. Cổng tương đương trên máy trạm (K4)
 
@@ -70,34 +74,44 @@ chiến dịch (README, đầu tệp).
 | `rowwise` (K = 2, lr 0.05) | personalized | — | — | — | — | — / — |
 | `rowwise` (K = 2, lr 0.05) | pfedrec | — | — | — | — | — / — |
 | `rowwise` (K = 2, lr 0.05) | adaptive | — | — | — | — | — / — |
+| `final_keys` (lưu trạng thái mỗi vòng, W&B bật) | baseline | — | — | — | — | — / — |
+| `final_keys` | personalized | — | — | — | — | — / — |
+| `final_keys` | pfedrec | — | — | — | — | — / — |
+| `final_keys` | adaptive | — | — | — | — | — / — |
 
 ### 0.3. Mười lăm mục
 
-| # | Cấu hình | Seed | `run_id` Flower (lần thử thành công) | số lần thử Flower / lean | `status` Flower / lean | phân loại (a–e) | `CROSSCHECK.identical` | thời gian tường Flower / lean (s) | `never_sampled_users` | sha256 chọn client khớp | trống trước (GB) | trạng thái riêng: hành động |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | `baseline` | 42 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 2 | `personalized` | 42 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 3 | `pfedrec` | 42 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 4 | `adaptive_sum` | 42 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 5 | `adaptive_module` | 42 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 6 | `baseline` | 43 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 7 | `personalized` | 43 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 8 | `pfedrec` | 43 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 9 | `adaptive_sum` | 43 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 10 | `adaptive_module` | 43 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 11 | `baseline` | 44 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 12 | `personalized` | 44 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 13 | `pfedrec` | 44 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 14 | `adaptive_sum` | 44 | — | — / — | — / — | — | — | — / — | — | — | — | — |
-| 15 | `adaptive_module` | 44 | — | — / — | — / — | — | — | — / — | — | — | — | — |
+| # | Cấu hình | Seed | `REG_RUN` | `run_id` Flower (lần thử thành công) | số lần thử Flower / lean | `status` Flower / lean | phân loại (a–f) | thay bằng lean | `CROSSCHECK.identical` | thời gian tường Flower / lean (s) | `never_sampled_users` | sha256 chọn client khớp | trống trước (GB) | trạng thái riêng: hành động |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `baseline` | 42 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 2 | `personalized` | 42 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 3 | `pfedrec` | 42 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 4 | `adaptive_sum` | 42 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 5 | `adaptive_module` | 42 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 6 | `baseline` | 43 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 7 | `personalized` | 43 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 8 | `pfedrec` | 43 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 9 | `adaptive_sum` | 43 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 10 | `adaptive_module` | 43 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 11 | `baseline` | 44 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 12 | `personalized` | 44 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 13 | `pfedrec` | 44 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 14 | `adaptive_sum` | 44 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
+| 15 | `adaptive_module` | 44 | — | — | — / — | — / — | — | — | — | — / — | — | — | — | — |
 
 Mục phân kỳ (b): cấu hình, seed, `failed_round`, `failure` — —.
 
 ### 0.4. Lần chạy bị hủy hoặc chạy lại (ghi cả khi không có ô nào được tạo ra)
 
-| Ngày giờ | Mục (#, cấu hình, seed) | Đường (Flower / lean) | Lần thử | Dòng báo lỗi / lý do | Xử lý (chạy lại / phân loại) | Có đổi gì ở mã, PLAN hay wrapper không |
-|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — |
+| Ngày giờ | Mục (#, cấu hình, seed) | Đường (Flower / lean) | Lần thử | Dòng báo lỗi / lý do | Nhóm tiến trình đã giết, không mồ côi | Xử lý (chạy lại / phân loại / thay bằng lean) | Có đổi gì ở mã, PLAN hay wrapper không |
+|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — |
+
+### 0.5. Chiến dịch bị dừng (chỉ điền nếu dừng sau khi mục 1 đã bắt đầu; README mục 7.7)
+
+| Ngày | Lý do | Mục đã phân loại | Báo cáo theo seed, mô tả, không phán định (tệp) | Đã gửi GVHD (ngày) |
+|---|---|---|---|---|
+| — | — | — | — | — |
 
 ## 1. Siêu tham số đã dùng (nguồn: `SELECTED.json` → `PLAN.json`; không đổi gì)
 
@@ -112,33 +126,33 @@ Mục phân kỳ (b): cấu hình, seed, `failed_round`, `failure` — —.
 Kết quả của D1, D3, D7 của tinh chỉnh (README sai lệch Q9; nếu một cái Sai, tiền đề của F1, F3 đã bị bác bỏ trên validation):
 D1 —, D3 —, D7 —.
 
-## 2. Bảng chính — mục test, trung bình ± độ lệch chuẩn qua ba seed (nguồn: `MAIN_TABLE.csv`, `target = test`)
+## 2. Bảng chính — mục test, trung bình ± độ lệch chuẩn qua ba seed (chỉ khi GVHD đồng ý; nguồn: `MAIN_TABLE.csv`, `target = test`)
 
 *Giao thức v2: 6040 client (1 người dùng = 1 client), 604 client mỗi vòng, 100 vòng; mọi người dùng được chấm ở vòng cuối với
 trạng thái riêng họ giữ lúc đó; mỗi người dùng một danh sách cố định gồm mục test và 99 mục âm, chung cho mọi phương pháp và seed;
-trung bình ± độ lệch chuẩn qua ba seed (42, 43, 44); siêu tham số chọn trên mục validation với seed 7; Flower, CPU.*
+trung bình ± độ lệch chuẩn qua ba seed (42, 43, 44); siêu tham số chọn trên mục validation với seed 7 từ một lưới đã đăng ký.*
 
 | Cấu hình | NDCG@10 toàn bộ | sparse (809) | medium (2322) | dense (2909) | HR@10 toàn bộ | MRR toàn bộ | seed hợp lệ / nhãn |
 |---|---|---|---|---|---|---|---|
-| `baseline` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
-| `personalized` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
-| `pfedrec` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
-| `adaptive_sum` (chính) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
-| `adaptive_module` (như bản đã trích dẫn; mô tả) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
+| Baseline | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
+| Personalized | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
+| PFedRec | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
+| Adaptive (khởi tạo fusion đã sửa) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
+| Adaptive (như bản đã trích dẫn; mô tả) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — / — |
 | ItemPop (mốc, không seed) | — | — | — | — | — | — | không áp dụng |
 
-### 2.1. HR@10 và MRR theo nhóm (phụ lục)
+### 2.1. HR@10 và MRR theo nhóm (phụ lục, chỉ khi GVHD đồng ý)
 
 | Cấu hình | HR@10 sparse | HR@10 medium | HR@10 dense | MRR sparse | MRR medium | MRR dense |
 |---|---|---|---|---|---|---|
-| `baseline` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
-| `personalized` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
-| `pfedrec` | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
-| `adaptive_sum` (chính) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
-| `adaptive_module` (mô tả) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
+| Baseline | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
+| Personalized | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
+| PFedRec | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
+| Adaptive (khởi tạo fusion đã sửa) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
+| Adaptive (như bản đã trích dẫn; mô tả) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — |
 | ItemPop | — | — | — | — | — | — |
 
-## 3. Theo seed — mục test (nguồn: `MAIN_TABLE.csv`, cột `value_seed*`)
+## 3. Theo seed — mục test (phụ lục, chỉ khi GVHD đồng ý; nguồn: `MAIN_TABLE.csv`, cột `value_seed*`)
 
 | Cấu hình | Seed | NDCG@10 toàn bộ | sparse | medium | dense | HR@10 toàn bộ | MRR toàn bộ | nhãn |
 |---|---|---|---|---|---|---|---|---|
@@ -160,103 +174,143 @@ trung bình ± độ lệch chuẩn qua ba seed (42, 43, 44); siêu tham số ch
 
 ## 4. So sánh của H1 (nguồn: `COMPARISONS.csv`, `family` = H1; A = `adaptive_sum`)
 
-Hiệu = A − X trên s(m, u) (trung bình ba seed). [khoảng] = bootstrap 95% (10 000 lần, seed 42). p⁺ / p⁻ = Wilcoxon một phía A > X /
-A < X (`zero_method="wilcox"`, xấp xỉ chuẩn); Holm trên 6 cho từng chiều (chỉ các dòng ràng buộc). Pratt = p⁺ theo Pratt (đọc thứ
-hai). D = hiệu của từng seed. t = t ghép cặp trên ba D (2 bậc tự do; **ba seed không đủ để mang một kiểm định; t chỉ để mô tả**).
+Hiệu = A − X trên s(m, u) (trung bình ba seed). SE_ng = sd(d)/√n; s_D = độ lệch chuẩn (ddof 1) của D_42, D_43, D_44. **[L, U] =
+khoảng ràng buộc** d̄ ± 1.96·√(SE_ng² + s_D²/3). [bootstrap] = khoảng phân vị 95% chỉ theo người dùng (10 000 lần, seed 42; mô tả).
+p⁺ / p⁻ = Wilcoxon một phía A > X / A < X (`zero_method="wilcox"`, xấp xỉ chuẩn); Holm trên 6 cho từng chiều (chỉ các dòng ràng
+buộc). Pratt = p⁺ theo Pratt (đọc thứ hai). t = t ghép cặp trên ba D (2 bậc tự do; **ba seed không đủ để mang một kiểm định; t chỉ
+để mô tả**). Điều kiện không thỏa: (i), (ii), (iii) theo chiều của d̄. ±0.01: khoảng ràng buộc nằm trong (−0.01, 0.01), hoặc |d̄| <
+0.01 với một phán định có hướng (chỉ đổi câu chữ).
 
-| X | nhóm | ràng buộc | n | hiệu NDCG [khoảng] | hiệu HR [khoảng] | hiệu MRR [khoảng] | n ≠ 0 | r | p⁺ | p⁻ | Holm p⁺ | Holm p⁻ | Pratt | D_42 / D_43 / D_44 | t (p) | phán định |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `baseline` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `baseline` | sparse | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `personalized` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `personalized` | sparse | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `pfedrec` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `pfedrec` | sparse | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — |
-| `baseline` | medium | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
-| `baseline` | dense | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
-| `personalized` | medium | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
-| `personalized` | dense | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
-| `pfedrec` | medium | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
-| `pfedrec` | dense | không (mô tả) | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng |
+| X | nhóm | ràng buộc | n | d̄ NDCG | SE_ng | s_D | [L, U] | [bootstrap] NDCG | hiệu HR [bootstrap] | hiệu MRR [bootstrap] | n ≠ 0 | r | p⁺ | p⁻ | Holm p⁺ | Holm p⁻ | Pratt | D_42 / D_43 / D_44 | t (p) | điều kiện không thỏa | ±0.01 | phán định |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `baseline` | toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `baseline` | sparse | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `personalized` | toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `personalized` | sparse | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `pfedrec` | toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `pfedrec` | sparse | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — | — | — | — / — / — | — (—) | — | — | — |
+| `baseline` | medium | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
+| `baseline` | dense | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
+| `personalized` | medium | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
+| `personalized` | dense | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
+| `pfedrec` | medium | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
+| `pfedrec` | dense | không (mô tả) | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng | không áp dụng | — | — / — / — | — (—) | không áp dụng | — | không áp dụng |
 
-Kích thước họ Holm dùng (phải = 6 cho mỗi chiều): — / —. So sánh không hợp lệ (mục 7.5, p = 1.0): —.
+Kích thước họ Holm dùng (phải = 6 cho mỗi chiều): — / —. So sánh không hợp lệ (README mục 7.7, p = 1.0): —.
 
 ## 5. H1 toàn thể (README mục 7.2)
 
 | Hạng mục | Giá trị |
 |---|---|
 | `adaptive_sum` có seed phân kỳ? (seed, vòng) | — |
-| Số so sánh: được ủng hộ / bị bác bỏ / không phân biệt / không hợp lệ | — / — / — / — |
+| Số so sánh: được ủng hộ / bị bác bỏ / không kết luận / không hợp lệ | — / — / — / — |
 | **Phán định H1 toàn thể** (không được ủng hộ — Adaptive phân kỳ / bị bác bỏ / được ủng hộ / không phân định) | — |
 | Cờ của tinh chỉnh liên quan (cấu hình, cờ) | — |
 | Kịch bản F8 theo d̄_toàn bộ(`adaptive_sum`, `personalized`) (A: \|d̄\| ≤ 0.005; B: d̄ < −0.005; C: d̄ > 0.005) | — |
+| ItemPop trên 809 người dùng sparse (cho câu sàn sparse) | — |
 
-Câu báo cáo (đánh dấu đúng một câu H1; thêm các câu phụ khi áp dụng; điền {…} từ bảng 4):
-- [ ] H1 được ủng hộ: "Ở siêu tham số chọn trên mục validation, Adaptive (khởi tạo fusion đã sửa) có NDCG@10 trên mục test cao
-  hơn Baseline, Personalized và PFedRec, trên toàn bộ 6040 người dùng và trên 809 người dùng sparse (điểm theo người dùng trung
-  bình ba seed; Wilcoxon một phía, Holm trên sáu so sánh, p < 0.05; khoảng bootstrap 95% của hiệu trên 0; hiệu dương ở cả ba
-  seed)."
-- [ ] H1 bị bác bỏ: "H1 bị bác bỏ ở kiến trúc đã trích dẫn, K ≤ 16: Adaptive (khởi tạo fusion đã sửa) thấp hơn {X} trên {nhóm}
-  (hiệu {d̄} [{L}, {U}], p sau Holm {p̃⁻}, âm ở cả ba seed)." — một dòng cho mỗi so sánh bị bác bỏ: —
-- [ ] H1 không phân định: "H1 không được ủng hộ ở kiến trúc đã trích dẫn, K ≤ 16: dữ liệu không phân biệt được Adaptive với {X}
-  trên {nhóm} (hiệu {d̄} [{L}, {U}])." — một dòng cho mỗi so sánh không phân biệt: —
-- [ ] Adaptive phân kỳ: "H1 không được ủng hộ: ở siêu tham số đã chọn, Adaptive (khởi tạo fusion đã sửa) phân kỳ ở seed {S}."
-- [ ] (phụ) So sánh không hợp lệ vì đối thủ: "So sánh với {X} không phán định được vì {X} {phân kỳ / thiếu seed} ở seed {S}."
-- [ ] (phụ) Cờ: "Siêu tham số của {X} nằm ở {biên dưới / biên trên} của dải tốc độ học đã thử (hoặc ở K = 16, hoặc ở lr_eta =
-  20); tối ưu có thể nằm ngoài dải."
-- [ ] (luôn có) Phạm vi: "Các kiểm định đo biến thiên giữa người dùng với ba seed và cách lấy mẫu client này; chúng không đo biến
-  thiên giữa các lần huấn luyện, và không nói về tập dữ liệu, siêu tham số hay kiến trúc khác."
+**Câu báo cáo (chỉ khi GVHD đồng ý).** "Ở cấu hình đã chọn" = "ở cấu hình chọn trên mục validation (seed 7) từ lưới đã đăng ký,
+trên MovieLens 1M". Đánh dấu đúng một câu H1 chính; thêm các câu phụ khi áp dụng; điền {…} từ bảng 4 và 8.
+- [ ] H1 được ủng hộ: "Ở cấu hình đã chọn, trên ba seed này, Adaptive (khởi tạo fusion đã sửa) có NDCG@10 trên mục test cao hơn
+  Baseline ({d̄} [{L}, {U}] trên toàn bộ; {d̄} [{L}, {U}] trên sparse), Personalized ({d̄} [{L}, {U}]; {d̄} [{L}, {U}]) và PFedRec
+  ({d̄} [{L}, {U}]; {d̄} [{L}, {U}]), trên toàn bộ 6040 người dùng và trên 809 người dùng sparse (18–28 mục huấn luyện; không phải
+  người dùng khởi đầu lạnh); điểm theo người dùng trung bình ba seed; Wilcoxon một phía, Holm trên sáu so sánh, p < 0.05; khoảng 95%
+  gồm biến thiên giữa các seed nằm trên 0; hiệu dương ở cả ba seed."
+- [ ] H1 bị bác bỏ: "H1 bị bác bỏ ở cấu hình đã chọn: Adaptive (khởi tạo fusion đã sửa) thấp hơn {X} trên {nhóm} (hiệu {d̄} [{L},
+  {U}], p sau Holm {p̃⁻}, âm ở cả ba seed)." — một câu cho mỗi so sánh bị bác bỏ: —
+- [ ] H1 không phân định: "H1 không được ủng hộ ở cấu hình đã chọn." — và cho mỗi so sánh "không kết luận", đúng một câu theo điều
+  kiện không thỏa:
+  - [ ] (ii) không thỏa: "Dữ liệu không phân biệt được Adaptive với {X} trên {nhóm} (hiệu {d̄} [{L}, {U}])." — —
+  - [ ] chỉ (i) không thỏa: "Adaptive cao hơn {X} trên {nhóm} theo khoảng ({d̄} [{L}, {U}]) và ở cả ba seed, nhưng p sau Holm là {p̃}
+    (≥ 0.05): không kết luận." — —
+  - [ ] chỉ (iii) không thỏa: "Khoảng của hiệu giữa Adaptive và {X} trên {nhóm} nằm {trên / dưới} 0 ({d̄} [{L}, {U}]), nhưng hiệu
+    ngược dấu ở seed {S} (D = {D_S}): không kết luận." — —
+  - [ ] (i) và (iii) cùng không thỏa: ghép hai câu trên. — —
+  - [ ] (luôn có khi có câu "không kết luận") độ nhạy: "Với ba seed, quy tắc này chỉ ủng hộ được một hiệu trên người dùng sparse cỡ
+    0.03 NDCG@10 trở lên; 'không kết luận' không phải bằng chứng là không có hiệu."
+- [ ] Adaptive phân kỳ: "H1 không được ủng hộ: ở cấu hình đã chọn, Adaptive (khởi tạo fusion đã sửa) phân kỳ ở seed {S}."
+- [ ] (phụ) So sánh không hợp lệ vì đối thủ: "So sánh với {X} không phán định được vì {X} phân kỳ ở seed {S}." — —
+- [ ] (luôn có, cạnh mọi phán định sparse) "Trên 809 người dùng sparse, ItemPop đạt {ip_sparse}; Adaptive {ở trên / thấp hơn / không
+  kết luận so với} mốc này (hiệu {d̄} [{L}, {U}])."
+- [ ] (phụ) Biên diễn đạt: "(hiệu nhỏ hơn 0.01 NDCG@10)" / "nếu có khác biệt thì nhỏ hơn 0.01 NDCG@10" cho: —
+- [ ] (phụ) Cờ: "Siêu tham số của {X} nằm ở {biên dưới / biên trên} của dải tốc độ học đã thử (hoặc ở K = 16, hoặc ở lr_eta = 20);
+  tối ưu có thể nằm ngoài dải." — —
+- [ ] (luôn có) Phạm vi: "Phép thử theo người dùng đo biến thiên giữa người dùng với ba seed và cách lấy mẫu client này; biến thiên
+  giữa các lần huấn luyện chỉ được mô tả bằng khoảng có tính ba seed và dấu theo seed; không câu nào nói về tập dữ liệu, siêu tham
+  số hay kiến trúc khác."
 - [ ] (luôn có, mô tả) "Với khởi tạo fusion của module như bản đã trích dẫn, NDCG@10 trên mục test là {S̄} ± {SD} (hiệu với biến
   thể chính {d̄} [{L}, {U}]); đây là mô tả, không phải kiểm định."
-- [ ] (khi số cũ đứng cạnh) năm khác biệt của README mục 7.8 và phạt `n < 20` cho 177 thay vì 86 người dùng.
 
 ## 6. H2: `personalized` − `baseline` (nguồn: `COMPARISONS.csv`, `family` ∈ {H2, H2_group})
 
-| nhóm | ràng buộc | n | hiệu NDCG [khoảng] | hiệu HR [khoảng] | hiệu MRR [khoảng] | n ≠ 0 | r | p⁺ | p⁻ | Holm p⁺ / p⁻ (nhóm, trên 3) | Pratt | D_42 / D_43 / D_44 | t (p) | phán định |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng (họ một phần tử) | — | — / — / — | — (—) | — |
-| sparse | báo cáo | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — |
-| medium | báo cáo | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — |
-| dense | báo cáo | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — |
+| nhóm | ràng buộc | n | d̄ NDCG | SE_ng | s_D | [L, U] | [bootstrap] NDCG | hiệu HR [bootstrap] | hiệu MRR [bootstrap] | n ≠ 0 | r | p⁺ | p⁻ | Holm p⁺ / p⁻ (nhóm, trên 3) | Pratt | D_42 / D_43 / D_44 | t (p) | điều kiện không thỏa | phán định |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | không áp dụng (họ một phần tử) | — | — / — / — | — (—) | — | — |
+| sparse | báo cáo | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — | — |
+| medium | báo cáo | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — | — |
+| dense | báo cáo | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — | — / — | — | — / — / — | — (—) | — | — |
 
-Câu báo cáo (đánh dấu đúng một):
+Câu báo cáo (chỉ khi GVHD đồng ý; đánh dấu đúng một, luôn kèm câu hệ quả):
 - [ ] "Personalized cao hơn Baseline trên toàn bộ người dùng (hiệu {d̄} [{L}, {U}], p {p⁺})."
 - [ ] "Personalized thấp hơn Baseline trên toàn bộ người dùng (hiệu {d̄} [{L}, {U}], p {p⁻})."
-- [ ] "Personalized không phân biệt được với Baseline trên toàn bộ người dùng (hiệu {d̄} [{L}, {U}])."
-- [ ] "So sánh không phán định được vì {cấu hình} {phân kỳ / thiếu seed} ở seed {S}."
+- [ ] "Personalized không kết luận được so với Baseline trên toàn bộ người dùng (hiệu {d̄} [{L}, {U}]; điều kiện không thỏa: {…})."
+- [ ] "So sánh không phán định được vì {cấu hình} phân kỳ ở seed {S}."
+- [ ] (luôn có) Hệ quả: "Bảng người dùng của Baseline được gộp trung bình trên mọi client của vòng, nên Baseline gần như không có phần
+  riêng cho người dùng: H2 so sánh một vector người dùng riêng với một mô hình gần như không cá nhân hóa, không phải với một vector
+  chung đã học."
+- [ ] (phụ) Biên diễn đạt 0.01: —
 
-## 7. Sàn: mỗi cấu hình so với ItemPop trên mục test (nguồn: `COMPARISONS.csv`, `family` ∈ {floor, floor_group})
+## 7. Nơi đặt: `pfedrec` so với hai phương pháp họ BPR (nguồn: `COMPARISONS.csv`, `family` ∈ {placement, placement_group})
 
-| Cấu hình | nhóm | ràng buộc | n | hiệu NDCG [khoảng] | hiệu HR [khoảng] | hiệu MRR [khoảng] | r | p hai phía | Holm (trên 5) | D_42 / D_43 / D_44 | phán định (trên / dưới / không phân biệt với ItemPop) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `baseline` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — |
-| `personalized` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — |
-| `pfedrec` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — |
-| `adaptive_sum` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — |
-| `adaptive_module` | toàn bộ | có | — | — [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — |
-| `baseline` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | không áp dụng | không áp dụng |
-| `personalized` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | không áp dụng | không áp dụng |
-| `pfedrec` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | không áp dụng | không áp dụng |
-| `adaptive_sum` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | không áp dụng | không áp dụng |
-| `adaptive_module` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | không áp dụng | không áp dụng |
+| So sánh | nhóm | ràng buộc | n | d̄ NDCG | SE_ng | s_D | [L, U] | [bootstrap] NDCG | hiệu HR [bootstrap] | hiệu MRR [bootstrap] | r | p hai phía | Holm (trên 2) | D_42 / D_43 / D_44 | t (p) | điều kiện không thỏa | phán định (PFedRec cao hơn / thấp hơn / không kết luận) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `pfedrec` − `personalized` | toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — (—) | — | — |
+| `pfedrec` − `baseline` | toàn bộ | có | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — (—) | — | — |
+| `pfedrec` − `personalized` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | — | — | không áp dụng | không áp dụng |
+| `pfedrec` − `baseline` | sparse / medium / dense | mô tả | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | — / — / — | không áp dụng | — | — | không áp dụng | không áp dụng |
 
-Câu báo cáo (một dòng cho mỗi cấu hình không "trên ItemPop"; không câu nào nếu cả năm "trên"):
-- [ ] "{X} không vượt mốc ItemPop trên mục test (hiệu {d̄} [{L}, {U}])." — —
-- [ ] "{X} không phân biệt được với ItemPop trên mục test." — —
-- [ ] Cả năm cấu hình trên ItemPop: không thêm câu.
+Câu báo cáo (chỉ khi GVHD đồng ý; một câu cho mỗi so sánh ràng buộc):
+- [ ] "Ở cấu hình mặc định của từng phương pháp (kiến trúc, hàm mất mát, số mẫu âm, chiều nhúng và bộ tối ưu khác nhau; chỉ ba trục
+  được tinh chỉnh), PFedRec {cao hơn / thấp hơn / không kết luận so với} Personalized trên toàn bộ người dùng (hiệu {d̄} [{L}, {U}], p
+  sau Holm {p̃}{; điều kiện không thỏa: …}); hiệu này không quy được cho riêng vị trí đặt phần riêng."
+- [ ] Câu tương tự với Baseline.
+- [ ] (phụ) Biên diễn đạt 0.01: —
 
-## 8. Mô tả (không bao giờ là đại lượng quyết định)
+## 8. Sàn: mỗi cấu hình so với ItemPop trên mục test (nguồn: `COMPARISONS.csv`, `family` ∈ {floor_all, floor_sparse, floor_group})
 
-### 8.1. `adaptive_sum` − `adaptive_module` (nguồn: `COMPARISONS.csv`, `family` = descriptive)
+| Cấu hình | họ | n | d̄ NDCG | SE_ng | s_D | [L, U] | [bootstrap] NDCG | hiệu HR [bootstrap] | hiệu MRR [bootstrap] | r | p hai phía | Holm (trên 5, trong họ) | D_42 / D_43 / D_44 | điều kiện không thỏa | phán định (trên / thấp hơn / không kết luận) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `baseline` | toàn bộ | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `personalized` | toàn bộ | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `pfedrec` | toàn bộ | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `adaptive_sum` | toàn bộ | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `adaptive_module` | toàn bộ | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `baseline` | sparse | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `personalized` | sparse | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `pfedrec` | sparse | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `adaptive_sum` | sparse | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| `adaptive_module` | sparse | — | — | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — | — / — / — | — | — |
+| năm cấu hình | medium / dense (mô tả) | — | d̄ theo cấu hình: — | — | — | — | — | — | — | — | — | không áp dụng | — | không áp dụng | không áp dụng |
 
-| nhóm | n | hiệu NDCG [khoảng] | hiệu HR [khoảng] | hiệu MRR [khoảng] | r | p hai phía (không hiệu chỉnh) | D_42 / D_43 / D_44 | t (p) |
-|---|---|---|---|---|---|---|---|---|
-| toàn bộ | — | — [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
-| sparse | — | — [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
-| medium | — | — [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
-| dense | — | — [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
+Câu báo cáo (chỉ khi GVHD đồng ý; một câu cho mỗi cấu hình và họ; có số trong mọi câu):
+- [ ] "{X} thấp hơn mốc ItemPop trên mục test, {toàn bộ / sparse} (hiệu {d̄} [{L}, {U}], p sau Holm {p̃}, âm ở cả ba seed)." — —
+- [ ] "{X} không kết luận được so với ItemPop trên mục test, {toàn bộ / sparse} (hiệu {d̄} [{L}, {U}]; điều kiện không thỏa: {…}, ví
+  dụ {X} dưới ItemPop ở seed {S})." — —
+- [ ] "{X} trên mốc ItemPop trên mục test, {toàn bộ / sparse} (hiệu {d̄} [{L}, {U}])." — —
+- [ ] (phụ) Biên diễn đạt 0.01: —
 
-### 8.2. Số validation của cùng các lần chạy (nguồn: `MAIN_TABLE.csv`, `target = valid`; mang độ khớp của việc chọn, README mục 7.9)
+## 9. Mô tả (không bao giờ là đại lượng quyết định)
+
+### 9.1. `adaptive_sum` − `adaptive_module` (nguồn: `COMPARISONS.csv`, `family` = descriptive)
+
+| nhóm | n | d̄ NDCG | [L, U] | [bootstrap] NDCG | hiệu HR [bootstrap] | hiệu MRR [bootstrap] | r | p hai phía (không hiệu chỉnh) | D_42 / D_43 / D_44 | t (p) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| toàn bộ | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
+| sparse | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
+| medium | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
+| dense | — | — | [—, —] | [—, —] | — [—, —] | — [—, —] | — | — | — / — / — | — (—) |
+
+### 9.2. Số validation của cùng các lần chạy (nguồn: `MAIN_TABLE.csv`, `target = valid`; mang độ khớp của việc chọn, README mục 7.10)
 
 | Cấu hình | NDCG@10 toàn bộ | sparse | medium | dense | HR@10 toàn bộ | MRR toàn bộ | validation − test, NDCG@10 toàn bộ (F4) |
 |---|---|---|---|---|---|---|---|
@@ -267,7 +321,7 @@ Câu báo cáo (một dòng cho mỗi cấu hình không "trên ItemPop"; không
 | `adaptive_module` (mô tả) | — ± — | — ± — | — ± — | — ± — | — ± — | — ± — | — |
 | ItemPop | — | — | — | — | — | — | — |
 
-### 8.3. Đường học (nguồn: `LEARNING_CURVES.csv`; chỉ validation, các client của vòng; trung bình ba seed)
+### 9.3. Đường học (nguồn: `LEARNING_CURVES.csv`; chỉ validation, các client của vòng; trung bình ba seed)
 
 NDCG@10 validation của các client của vòng / của ItemPop trên đúng các client đó:
 
@@ -281,23 +335,42 @@ NDCG@10 validation của các client của vòng / của ItemPop trên đúng c�
 
 Hình đường học (tệp, nếu vẽ): —.
 
-## 9. Đối chiếu dự đoán (README mục 9)
+## 10. Số cũ cạnh số mới (chỉ khi GVHD đồng ý; README mục 7.9)
 
-| # | Đại lượng quyết định | Giá trị | Ngưỡng / quy tắc | Phán định (Đúng / Sai / Không phân biệt) | Ghi chú (SE ghép cặp khi có; cấu hình thiếu seed) |
+- [ ] Có số cũ đứng cạnh số mới ở: —. Khi đó nêu cả hai danh sách:
+  - giao thức (năm): danh sách cố định so với rút lại mỗi vòng; quy tắc xếp hạng khi điểm bằng nhau; mỗi người dùng ít hơn một tương
+    tác huấn luyện; vòng cuối so với vòng tốt nhất; mẫu âm huấn luyện sạch so với rò rỉ;
+  - huấn luyện (bảy): weight decay ở mức bộ tối ưu dựng lại mỗi lượt → không có; proximal 0.01 → 0; epoch hiệu chuẩn cuối → bỏ;
+    vector người dùng ban đầu của Personalized lớn hơn khoảng mười lần → khởi tạo chung; siêu tham số đã trích dẫn → K, lr, quy tắc
+    gộp đã tinh chỉnh; chính sách trọng số client không module nào áp → áp theo từng phương pháp; một lần chạy không seed → ba lần
+    chạy có seed; với Adaptive, phạt `n < 20` cho 177 thay vì 86 người dùng;
+  - câu cố định: "Khác biệt giữa số cũ và số mới không thể quy cho riêng một yếu tố nào trong các yếu tố trên."
+
+## 11. Đối chiếu dự đoán (README mục 9)
+
+| # | Đại lượng quyết định | Giá trị | Ngưỡng / quy tắc | Phán định (Đúng / Sai / Không phân biệt) | Ghi chú (SE khi có; cấu hình thiếu seed) |
 |---|---|---|---|---|---|
 | F1 | d̄_toàn bộ(`personalized`, `baseline`) | — | > 0.02 (Đúng > 0.021; Sai < 0.019) | — | — |
 | F2 | d̄_toàn bộ(m, ItemPop) cho `personalized` / `pfedrec` / `adaptive_sum` | — / — / — | mỗi cái > 0 với biên 0.001; 3/3 | — | — |
 | F3 | \|S̄_toàn bộ(`baseline`) − IP_T\| | — | ≤ 0.03 (Đúng ≤ 0.029; Sai > 0.031) | — | — |
 | F4 | V̄ − S̄ (toàn bộ) cho năm cấu hình | — / — / — / — / — | mỗi cái > 0 với biên 0.001; 5/5 | — | — |
 | F5 | S̄(`adaptive_sum`) − S̄(`adaptive_module`), toàn bộ | — | > −0.003 (Đúng > −0.002; Sai < −0.004) | — | — |
-| F6 | độ lệch chuẩn qua seed, NDCG@10 toàn bộ, năm cấu hình | — / — / — / — / — | mỗi cái < 0.01 (Đúng: cả năm < 0.009; Sai: một > 0.011) | — | — |
+| F6 | độ lệch chuẩn qua seed, NDCG@10 toàn bộ, năm cấu hình | — / — / — / — / — | mỗi cái < 0.01 (Đúng: cả năm < 0.009; Sai: một > 0.011) | — | rủi ro nhiễu (README mục 9): — |
 | F7 | S̄_sparse − S̄_dense cho năm cấu hình | — / — / — / — / — | mỗi cái > 0 với biên 0.001; 5/5 | — | — |
 | F8 | phán định H1 toàn thể (bảng 5) | — | ≠ "được ủng hộ" | — | kịch bản: — |
 | F9 | phán định so sánh `adaptive_sum` − `baseline`, toàn bộ | — | "được ủng hộ" | — | — |
-| F10 | d̄_sparse(`adaptive_sum`, `personalized`) − d̄_dense(`adaptive_sum`, `personalized`) | — | > 0 (Đúng > 0.001; Sai < −0.001) | — | SE ≈ — |
+| F10 | Δ = d̄_sparse(`adaptive_sum`, `personalized`) − d̄_dense(`adaptive_sum`, `personalized`); SE_Δ; s_Δ | — ; — ; — | Đúng nếu Δ > 2·SE_Δ; Sai nếu Δ < −2·SE_Δ | — | — |
 
-## 10. Sai lệch so với đăng ký (ghi trước khi trích bất kỳ ô nào)
+## 12. Báo cáo cho GVHD (quyết định 8 của tác giả, README mục 13.3)
 
-| # | Mục của README | Đã đăng ký | Đã xảy ra | Lý do | Ảnh hưởng tới ô nào |
-|---|---|---|---|---|---|
-| — | — | — | — | — | — |
+| Hạng mục | Giá trị |
+|---|---|
+| Ngày báo cáo gửi cô | — |
+| Các phán định có trong báo cáo (H1 từng so sánh và toàn thể, H2, "Nơi đặt", sàn), kể cả phán định âm | — |
+| Có phán định nào không được gửi? (phải: không) | — |
+
+## 13. Sai lệch so với đăng ký (ghi trước khi trích bất kỳ ô nào; phán định theo quy tắc đã đăng ký luôn được báo cáo trước)
+
+| # | Mục của README | Đã đăng ký | Đã xảy ra | Lý do | Viết trước / sau khi bảng tinh chỉnh có trên remote | Ảnh hưởng tới ô nào |
+|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — |
