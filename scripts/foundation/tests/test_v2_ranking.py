@@ -9,6 +9,7 @@ import pytest
 
 from fedrec_foundation.v2.ranking import (
     PER_USER_COLUMNS,
+    VALID_ONLY_COLUMNS,
     hit_at_k,
     ndcg_at_k,
     per_user_frame,
@@ -89,6 +90,20 @@ def test_per_user_csv_carries_its_bundle(tmp_path: Path) -> None:
     (tmp_path / "scores.csv.meta.json").unlink()
     with pytest.raises(RuntimeError, match="meta.json"):
         read_per_user_csv(path)
+
+
+def test_a_validation_only_table_has_no_test_column(tmp_path: Path) -> None:
+    frame = per_user_frame([1, 0, 3, 2], GROUPS, [11, 1, 50, 3], None, num_users=4)
+    assert tuple(frame.columns) == VALID_ONLY_COLUMNS == ("user_idx", "user_group", "valid_rank", "valid_hr10", "valid_ndcg10")
+    assert frame["valid_rank"].tolist() == [1, 11, 3, 50]
+    assert set(summarise(frame)["overall"]) == {"n", "valid_hr10", "valid_ndcg10"}
+    path = write_per_user_csv(tmp_path / "valid.csv", frame, "c" * 64, extra={"method": "toy", "run_seed": 7})
+    loaded, contract = read_per_user_csv(path)
+    assert tuple(loaded.columns) == VALID_ONLY_COLUMNS and contract == "c" * 64
+    import json
+    with open(str(path) + ".meta.json") as handle:
+        meta = json.load(handle)
+    assert meta["method"] == "toy" and meta["run_seed"] == 7 and meta["columns"] == list(VALID_ONLY_COLUMNS)
 
 
 def test_per_user_frame_and_summary() -> None:

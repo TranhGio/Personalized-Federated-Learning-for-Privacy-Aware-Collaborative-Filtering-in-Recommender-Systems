@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import Dict, Sequence, Tuple, Union
+from typing import Any, Dict, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import pandas as pd
@@ -27,6 +27,7 @@ PER_USER_COLUMNS: Tuple[str, ...] = (
     "test_hr10",
     "test_ndcg10",
 )
+VALID_ONLY_COLUMNS: Tuple[str, ...] = PER_USER_COLUMNS[:5]
 _METRIC_COLUMNS: Tuple[str, ...] = ("valid_hr10", "valid_ndcg10", "test_hr10", "test_ndcg10")
 _GROUPS: Tuple[str, ...] = ("sparse", "medium", "dense")
 
@@ -83,7 +84,7 @@ def per_user_frame(
     user_idx: Sequence[int],
     user_group_by_user: Sequence[str],
     valid_rank: Sequence[int],
-    test_rank: Sequence[int],
+    test_rank: Optional[Sequence[int]],
     num_users: int,
 ) -> pd.DataFrame:
     """Build the per-user result table of a model or reference.
@@ -98,15 +99,19 @@ def per_user_frame(
         The user of each input row.
     user_group_by_user : Sequence[str]
         Group of user ``u`` at position ``u`` (length ``num_users``).
-    valid_rank, test_rank : Sequence[int]
-        Rank of the validation and of the test item, aligned with ``user_idx``.
+    valid_rank : Sequence[int]
+        Rank of the validation item, aligned with ``user_idx``.
+    test_rank : Optional[Sequence[int]]
+        Rank of the test item, aligned with ``user_idx``; None for a
+        validation-only table (tuning must never see the test item).
     num_users : int
         Number of users of the bundle.
 
     Returns
     -------
     pandas.DataFrame
-        Columns ``PER_USER_COLUMNS``, one row per user, ascending ``user_idx``.
+        Columns ``PER_USER_COLUMNS`` (``VALID_ONLY_COLUMNS`` without test
+        ranks), one row per user, ascending ``user_idx``.
 
     Raises
     ------
@@ -115,7 +120,7 @@ def per_user_frame(
         user exactly once.
     """
     users = np.asarray(list(user_idx), dtype=np.int64)
-    if not len(users) == len(valid_rank) == len(test_rank):
+    if len(users) != len(valid_rank) or (test_rank is not None and len(users) != len(test_rank)):
         raise ValueError("user_idx, valid_rank and test_rank must have the same length")
     if len(user_group_by_user) != num_users:
         raise ValueError(f"user_group_by_user must have {num_users} entries, got {len(user_group_by_user)}")
@@ -126,21 +131,30 @@ def per_user_frame(
         )
     order = np.argsort(users, kind="stable")
     valid = [int(valid_rank[i]) for i in order]
-    test = [int(test_rank[i]) for i in order]
-    frame = pd.DataFrame({
+    columns: Dict[str, Any] = {
         "user_idx": np.arange(num_users, dtype=np.int64),
         "user_group": [user_group_by_user[u] for u in range(num_users)],
         "valid_rank": valid,
         "valid_hr10": [hit_at_k(r) for r in valid],
         "valid_ndcg10": [ndcg_at_k(r) for r in valid],
+    }
+    if test_rank is None:
+        return pd.DataFrame(columns)[list(VALID_ONLY_COLUMNS)]
+    test = [int(test_rank[i]) for i in order]
+    columns.update({
         "test_rank": test,
         "test_hr10": [hit_at_k(r) for r in test],
         "test_ndcg10": [ndcg_at_k(r) for r in test],
     })
-    return frame[list(PER_USER_COLUMNS)]
+    return pd.DataFrame(columns)[list(PER_USER_COLUMNS)]
 
 
-def write_per_user_csv(path: Union[str, Path], frame: pd.DataFrame, bundle_contract: str) -> Path:
+def write_per_user_csv(
+    path: Union[str, Path],
+    frame: pd.DataFrame,
+    bundle_contract: str,
+    extra: Optional[Dict[str, Any]] = None,
+) -> Path:
     """Write a per-user table and, next to it, the bundle it was scored on.
 
     Parameters
@@ -152,6 +166,9 @@ def write_per_user_csv(path: Union[str, Path], frame: pd.DataFrame, bundle_contr
         Output of :func:`per_user_frame`.
     bundle_contract : str
         ``contract_sha256`` of the bundle whose lists were ranked.
+    extra : Optional[Dict[str, Any]]
+        Identity of what produced the table (method, seed, configuration,
+        code hash), stored in the sidecar so that a copied table stays traceable.
 
     Returns
     -------
@@ -159,15 +176,14 @@ def write_per_user_csv(path: Union[str, Path], frame: pd.DataFrame, bundle_contr
         The CSV path.
     """
     path = Path(path)
-    if tuple(frame.columns) != PER_USER_COLUMNS:
+    if tuple(frame.columns) not in (PER_USER_COLUMNS, VALID_ONLY_COLUMNS):
         raise ValueError(f"unexpected columns {list(frame.columns)}")
     path.parent.mkdir(parents=True, exist_ok=True)
     frame.to_csv(path, index=False)
+    meta: Dict[str, Any] = dict(extra or {})
+    meta.update({"bundle_contract": bundle_contract, "num_users": int(len(frame)), "columns": list(frame.columns)})
     with open(str(path) + ".meta.json", "w") as handle:
-        json.dump(
-            {"bundle_contract": bundle_contract, "num_users": int(len(frame)), "columns": list(PER_USER_COLUMNS)},
-            handle, indent=2, sort_keys=True,
-        )
+        json.dump(meta, handle, indent=2, sort_keys=True)
     return path
 
 
@@ -203,14 +219,14 @@ def summarise(frame: pd.DataFrame) -> Dict[str, Dict[str, float]]:
     -------
     Dict[str, Dict[str, float]]
         Keys ``overall``, ``sparse``, ``medium``, ``dense``; each holds ``n``
-        and the mean of ``valid_hr10``, ``valid_ndcg10``, ``test_hr10``,
-        ``test_ndcg10`` (NaN for an empty group).
+        and the mean of the metric columns the table has (``valid_*`` and, if
+        present, ``test_*``; NaN for an empty group).
     """
     summary: Dict[str, Dict[str, float]] = {}
     parts = [("overall", frame)] + [(g, frame[frame["user_group"] == g]) for g in _GROUPS]
     for name, part in parts:
         row: Dict[str, float] = {"n": int(len(part))}
-        for column in _METRIC_COLUMNS:
+        for column in (c for c in _METRIC_COLUMNS if c in frame.columns):
             row[column] = float(part[column].mean()) if len(part) > 0 else float("nan")
         summary[name] = row
     return summary
