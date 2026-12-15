@@ -1,0 +1,61 @@
+{
+  "path": "results/federated/baseline/20260725-093704-e81518/global_state_last.pt",
+  "sha256": "d68e77524f2f5bed3f2516a24e2c1ed9f7ba34b05aa1c2c4e153df2f83c71613",
+  "tensors": [
+    {
+      "name": "global_bias",
+      "shape": [
+        1
+      ],
+      "mean_abs": 0.0
+    },
+    {
+      "name": "user_embeddings.weight",
+      "shape": [
+        6040,
+        64
+      ],
+      "mean_abs": 0.01569393200049968,
+      "row_norm_q05": 0.13130208294595394,
+      "row_norm_q50": 0.14481593033689352,
+      "row_norm_q95": 0.15793185089049158,
+      "xavier_mean_abs": 0.015676112338015316,
+      "ratio_to_xavier": 1.0011367399071995
+    },
+    {
+      "name": "item_embeddings.weight",
+      "shape": [
+        3706,
+        64
+      ],
+      "mean_abs": 0.0005195744813473822,
+      "row_norm_q05": 0.003018725553499507,
+      "row_norm_q50": 0.0043556225398957565,
+      "row_norm_q95": 0.004788229425174813,
+      "xavier_mean_abs": 0.019946879056255407,
+      "ratio_to_xavier": 0.0260479085415842
+    },
+    {
+      "name": "user_bias.weight",
+      "shape": [
+        6040,
+        1
+      ],
+      "mean_abs": 0.00795612033047627,
+      "row_norm_q05": 0.0005758542771218345,
+      "row_norm_q50": 0.006706208921968937,
+      "row_norm_q95": 0.019569533318281176
+    },
+    {
+      "name": "item_bias.weight",
+      "shape": [
+        3706,
+        1
+      ],
+      "mean_abs": 0.0005441579235377878,
+      "row_norm_q05": 7.690839083807077e-05,
+      "row_norm_q50": 0.0004830332472920418,
+      "row_norm_q95": 0.00083298803656362
+    }
+  ]
+}

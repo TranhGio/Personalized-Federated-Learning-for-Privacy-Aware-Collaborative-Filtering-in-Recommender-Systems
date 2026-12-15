@@ -1,0 +1,37 @@
+{
+  "path": "results/federated/adaptive/20260613-152226-869730/global_state_last.pt",
+  "sha256": "9740267a74fae3c4fb06c6e3bc3ab416452b3e993f0109b8ca8950b72923eaf0",
+  "tensors": [
+    {
+      "name": "item_embeddings.weight",
+      "shape": [
+        3706,
+        64
+      ],
+      "mean_abs": 0.0016042332401404195,
+      "row_norm_q05": 0.004983712056892251,
+      "row_norm_q50": 0.010107251829385558,
+      "row_norm_q95": 0.027437861133047938,
+      "xavier_mean_abs": 0.019946879056255407,
+      "ratio_to_xavier": 0.0804252753333523
+    },
+    {
+      "name": "item_bias.weight",
+      "shape": [
+        3706,
+        1
+      ],
+      "mean_abs": 0.0005793580704325735,
+      "row_norm_q05": 0.00011401840856706258,
+      "row_norm_q50": 0.0005684332572855055,
+      "row_norm_q95": 0.0010684736771509051
+    },
+    {
+      "name": "global_bias",
+      "shape": [
+        1
+      ],
+      "mean_abs": 0.0
+    }
+  ]
+}
