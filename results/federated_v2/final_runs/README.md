@@ -1,11 +1,13 @@
 # Các lần chạy cuối của giao thức v2 — 5 cấu hình × 3 seed trên mục test, giả thuyết H1/H2 (Giai đoạn 4–5 của chiến dịch huấn luyện lại)
 
-**Trạng thái: ĐĂNG KÝ TRƯỚC, CHƯA CHẠY.** Phiên bản 1.1 (sau phản biện), ngày 15/12/2026.
+**Trạng thái: ĐĂNG KÝ TRƯỚC, CHƯA CHẠY.** Phiên bản 1.2 (công cụ đã xây; mọi cách đọc bản đăng ký của các công cụ được ghi trước
+bảng tinh chỉnh), ngày 16/12/2026.
 Commit: v1.0 = `69e2e87` (`69e2e87dd55f256f0b634a7775512024955c705f`, 15/12/2026 20:15 +07, viết và commit trước khi có bất kỳ
 kết quả tinh chỉnh nào; đã đẩy lên nhánh riêng `origin/registration/v2-final-runs` ngày 15/12/2026, khi
 `origin/feat/clean-retraining-campaign` còn ở `87c84af` và chưa có kết quả tinh chỉnh nào); v1.1 = `43bbd8a` (`43bbd8a167c58c63b3a87dfa30f9f68ae8d13d55`, 15/12/2026,
-đẩy lên cùng nhánh riêng ngay sau khi commit). `REG` = commit của phiên bản có hiệu lực khi mục 1 bắt đầu; K0 kiểm thứ tự của nó
-với bảng tinh chỉnh.
+đẩy lên cùng nhánh riêng ngay sau khi commit); v1.2 = — (ghi khi commit; phải được đẩy lên `origin/registration/v2-final-runs`
+trước khi `SELECTED.json` có trên remote, nếu không mọi sửa đổi mục 5–9 của v1.2 là sai lệch theo mục 7.12). `REG` = commit của
+phiên bản có hiệu lực khi mục 1 bắt đầu; K0 kiểm thứ tự của nó với bảng tinh chỉnh.
 
 **GVHD.** GVHD chưa được báo về chiến dịch huấn luyện lại. Quyết định gần nhất của cô (30/11/2026, phương án (a): giữ bản
 luận văn hiện tại, không chạy lại) vẫn có hiệu lực cho đến khi cô quyết định khác. Kết quả của các lần chạy này chỉ vào luận
@@ -32,10 +34,13 @@ vào các lần chạy cuối); quyết định của tác giả ngày 15/12/202
 (`_workspace/A-v2-final-runs/02_review_findings_statistics.md` F-01…F-18, `02_review_findings_protocol.md` P-F01…P-F16,
 `02_numbers_audit.md`) và danh sách sửa `03_fix_list.md`, áp dụng toàn bộ ở phiên bản này.
 
-**Thời điểm đăng ký.** v1.0 và v1.1 đều được viết khi tinh chỉnh (Giai đoạn 3) đang chạy trên máy trạm và trước khi bất kỳ kết
-quả nào của nó được thấy. Lúc viết v1.1: `results/federated_v2/tuning_seed7/runs/` trên laptop chỉ có `.gitignore` và một
+**Thời điểm đăng ký.** v1.0, v1.1 và v1.2 đều được viết khi tinh chỉnh (Giai đoạn 3) đang chạy trên máy trạm và trước khi bất kỳ
+kết quả nào của nó được thấy. Lúc viết v1.1: `results/federated_v2/tuning_seed7/runs/` trên laptop chỉ có `.gitignore` và một
 `.lock` rỗng (0 byte, 15/12 19:48), không có `TUNING_TABLE.csv` hay `SELECTED.json`; `origin/feat/clean-retraining-campaign` ở
-`87c84af` (commit cuối của bản đăng ký tinh chỉnh). Siêu tham số của các lần chạy là **chỗ trống mang tên trường nguồn** trong
+`87c84af` (commit cuối của bản đăng ký tinh chỉnh). Lúc viết v1.2 (kiểm ngày 15/12/2026 lúc 23:49 và lại ngày 16/12/2026 lúc 00:02 +07 theo
+đồng hồ laptop, mỗi lần sau `git fetch origin`): vẫn như vậy — `origin/feat/clean-retraining-campaign` ở `87c84af`, `tuning_seed7/runs/` chỉ có `.gitignore` và
+`.lock` rỗng, không nhánh nào trên remote có tệp nào dưới `results/federated_v2/tuning_seed7/` ngoài `GRID.json`, `README.md`,
+`RESULT.md`, `runs/.gitignore`; `origin/registration/v2-final-runs` ở `659b46e` (các công cụ, mục 2.5). Siêu tham số của các lần chạy là **chỗ trống mang tên trường nguồn** trong
 `SELECTED.json`, chép máy móc (mục 2.3).
 
 **Mặc định ràng buộc.** Mọi điểm từng là câu hỏi mở có thể đổi quy tắc quyết định nay đã được quyết, ràng buộc từ phiên bản này
@@ -65,13 +70,16 @@ vào `RESULT.md` (ô không có trong mẫu thì không báo cáo).
   biên diễn đạt m = 0.01. (mục 6, 7)
 - **Không bao giờ là đại lượng quyết định:** `adaptive_sum` so với `adaptive_module`; HR@10, MRR; khoảng bootstrap chỉ theo người
   dùng; nhóm medium và dense; số validation; t ghép cặp trên ba hiệu theo seed; đường học. (mục 6, 10)
-- **Không kênh tự động nào hiển thị số test** trước khi cả 15 mục được phân loại (W&B, thông báo, console: chỉ validation; mỗi
-  mục chỉ commit `RUN.json` và `CROSSCHECK.json`). (mục 7.11)
+- **Không kênh tự động nào hiển thị số test** trước khi cả 15 mục được phân loại (W&B, thông báo, console: chỉ validation — thông
+  báo cuối có NDCG@10 và HR@10 validation ở vòng cuối, của toàn bộ người dùng và người dùng sparse, một đại diện gần của số test;
+  mỗi mục chỉ commit `RUN.json` và `CROSSCHECK.json`). (mục 7.11)
 - **Kiểm tra tin cậy:** K0–K17; hỏng là dừng, không điền ô nào. **Dự đoán:** F1–F10, trong đó F8: H1 **không** được ủng hộ.
   (mục 8, 9)
-- **Chưa có (mục 14.1):** công cụ `scripts/thesis/v2_final.py` (`plan`, `crosscheck`, `analyse`), wrapper hàng đợi
-  `.bug-investigation/run_v2_final_runs.sh`, tùy chọn khóa cấu hình Flower cho cổng tương đương. Phần ghi W&B (`b9af239`) và thay
-  đổi "chỉ validation" của `federated-v2` (`acb2ca5`) đã commit.
+- **Công cụ (mục 14.1):** đã xây, commit và đẩy lên nhánh riêng (`659b46e`): `scripts/thesis/v2_final.py` (`plan`, `crosscheck`,
+  `analyse`), hàng đợi `scripts/thesis/v2_final_queue.py` với wrapper `.bug-investigation/run_v2_final_runs.sh`, tùy chọn
+  `--flower-config` của cổng tương đương; 239 ca kiểm thử (98 + 121 + 20). Phần ghi W&B (`b9af239`) và thay đổi "chỉ validation"
+  của `federated-v2` (`acb2ca5`) đã commit. Mọi cách đọc bản đăng ký của các công cụ được ghi ở mục 15 (v1.2), trước bảng tinh
+  chỉnh. **Còn lại:** tinh chỉnh (K1), `PLAN.json` (P8), tiền kiểm, môi trường máy trạm và bốn cổng ở đó.
 - **Chi phí ước lượng:** 12–70 giờ thời gian tường cho 15 lần chạy Flower theo tốc độ laptop (tùy K được chọn), GPU = 0. (mục 12)
 
 ---
@@ -128,7 +136,8 @@ hyper-parameters" — ở đây mỗi cấu hình ở siêu tham số **riêng**
 Mọi con số trong mục này được tính ngày 15/12/2026 bằng đoạn Python chỉ đọc, chạy ở gốc repo với
 `PYTHONPATH=scripts/foundation:scripts`: ở HEAD `87c84af` (v1.0) và kiểm lại ở HEAD `b9af239` và `acb2ca5` (v1.1). Mã của
 `CODE_PATHS` (mục 2.5) giống hệt commit `5a91cac` của tinh chỉnh: `git diff --quiet 5a91cac acb2ca5 -- CODE_PATHS` đúng, không có
-thay đổi chưa commit trên các đường dẫn đó. Nguồn ghi bên cạnh từng số. Không có số nào của mục test của một mô hình đã huấn luyện được tính khi
+thay đổi chưa commit trên các đường dẫn đó. Kiểm lại khi viết v1.2 (HEAD `659b46e`): `git diff --quiet 5a91cac 659b46e --
+CODE_PATHS` đúng; không có thay đổi chưa commit ở `BOUND_PATHS` (danh sách mục 2.5). Nguồn ghi bên cạnh từng số. Không có số nào của mục test của một mô hình đã huấn luyện được tính khi
 viết bản này.
 
 ### 2.1. Dữ liệu, danh sách và nhóm
@@ -151,12 +160,12 @@ viết bản này.
 | Gộp | FedAvg có trọng số, tích lũy float64 theo thứ tự người dùng tăng dần; μ = 0; `weight_decay = 0`. Trọng số client: `num_positives` (ba phương pháp họ BPR), `uniform` (PFedRec) — mặc định của phương pháp (`weight-policy=""`). Bảng phía phim theo `item_aggregation` của điểm chọn; bảng người dùng của Baseline luôn trung bình trên mọi client của vòng | `aggregate.py`, `server_app.py`, tinh chỉnh mục 2.3 |
 | Đánh giá cuối | sau vòng 100, **mọi** người dùng được chấm trên danh sách validation **và** danh sách test (`targets="both"`) với trạng thái riêng đang giữ; không vòng tốt nhất, không khôi phục, không epoch hiệu chuẩn | `server.py` |
 | Đánh giá trong vòng lặp | mỗi 5 vòng (vòng 5, 10, …, 100), chỉ các client của vòng, trên cả hai danh sách (máy chủ chấm mọi danh sách trong `targets`). Chỉ cột validation được dùng, cho đường học mô tả; cột test trong vòng lặp nằm trong `results.json`, **không được báo cáo, không được dùng, không được hiển thị** | `server.py`; mục 10, 7.11 |
-| Lưu trạng thái | Flower: `save-states="all"` — trạng thái chung của mọi vòng (`global_state_round_XXX.pt`, và `server_state_round_XXX.npz` của Adaptive) trong thư mục lần chạy, chỉ trên máy trạm; trạng thái riêng nằm ở `FEDREC_V2_PRIVATE_DIR/<run_id>/user_<u>.pt` và không được chép. Lean: `--save-states none` | thiết kế mục 8, Giai đoạn 1, mục 5; `client_logic.py`, `transport.py` |
+| Lưu trạng thái | Flower: `save-states="all"` — trạng thái chung của mọi vòng (`global_state_round_XXX.pt`, và `server_state_round_XXX.npz` của Adaptive) trong thư mục lần chạy, chỉ trên máy trạm; trạng thái riêng nằm ở `FEDREC_V2_PRIVATE_DIR/<run_id>/user_<u>.pt` (hàng đợi đặt `FEDREC_V2_PRIVATE_DIR` = `<private_root>/<c>/seed<S>`, mặc định `<private_root>` = `<repo>/federated-v2/.private_state/final_runs`, git bỏ qua) và không bao giờ được commit (lưu trữ sang HDD: mục 14.5, bước 8). Lean: `--save-states none` | thiết kế mục 8, Giai đoạn 1, mục 5; `client_logic.py`, `transport.py` |
 | Seed | 42, 43, 44. Chọn client, khởi tạo, thứ tự dữ liệu, mẫu âm huấn luyện, dropout suy ra từ (seed, người dùng, vòng, mục đích); danh sách đánh giá từ hằng số 20261215 | thiết kế mục 6; `seeding.py` |
 | Mẫu âm huấn luyện | đều trên các phim không thuộc tập train của người dùng (phim validation và phim test có thể bị rút: không rò rỉ) | các `v2_method.py` |
 | Máy | máy trạm, **CPU**: ứng dụng khai báo `num-gpus = 0`; 8 tiến trình client (`options.backend.init-args.num-cpus = 8`), `torch-threads = 1` ở máy chủ và client; lean: `--threads 1`, `OMP_NUM_THREADS=1`. Cả 30 lần chạy (15 Flower + 15 lean) và bốn cổng trên **một** máy và **một** bộ thư viện | `federated-v2/pyproject.toml` |
 | Đường truyền | Flower simulation `local-simulation`, 6040 supernode; `message-timeout = 1800` giây cho mỗi lượt trao đổi (một client trễ = trả lời thiếu = hủy lần chạy) | `pyproject.toml`, `transport.py` |
-| Ghi nhật ký | W&B project `federated-cf-protocol-v2`, entity **`vinh-federated-learning`** (ghim trong lệnh); W&B, thông báo cuối và console của `federated-v2` chỉ hiển thị điểm validation (commit `acb2ca5`, mục 2.5); runner lean **in** số test ra console (`lean_run.py`, thuộc `CODE_PATHS`, không sửa), nên wrapper chuyển đầu ra của nó vào tệp nhật ký của mục (mục 14.5) | `federated-v2/pyproject.toml`, `server_app.py`, `wandb_logging.py`, `lean_run.py` |
+| Ghi nhật ký | W&B project `federated-cf-protocol-v2`, entity **`vinh-federated-learning`** (ghim trong lệnh); W&B, thông báo cuối và console của `federated-v2` chỉ hiển thị điểm validation (commit `acb2ca5`, mục 2.5); runner lean **in** số test ra console (`lean_run.py`, thuộc `CODE_PATHS`, không sửa), nên hàng đợi (`v2_final_queue.py`, do wrapper gọi) chuyển đầu ra của nó vào tệp nhật ký của mục (mục 14.5) | `federated-v2/pyproject.toml`, `server_app.py`, `wandb_logging.py`, `lean_run.py` |
 
 #### 2.2.1. Lấy mẫu client ở ba seed (tính lại, chỉ đọc)
 
@@ -221,20 +230,22 @@ kỳ vọng 0.0454, HR@10 0.10, MRR 0.0519 (giải tích trên 100 ứng viên).
 | Hạng mục | Giá trị |
 |---|---|
 | HEAD lúc viết v1.1 | `acb2ca5` (thay đổi "chỉ validation" của `federated-v2`: W&B, thông báo và console không bao giờ hiển thị số test; 52 kiểm thử của ứng dụng qua, theo người điều phối) trên `b9af239` (phần ghi W&B và thông báo cuối, tắt mặc định) trên `69e2e87` (v1.0 của bản này). `69e2e87` đã có trên `origin/registration/v2-final-runs`; `origin/feat/clean-retraining-campaign` ở `87c84af`. Trong cây làm việc còn các tệp `thesis/` chưa commit (không thuộc `BOUND_PATHS`) |
+| HEAD lúc viết v1.2 | `659b46e` (hàng đợi sau phản biện) trên `abd8888` (hàng đợi, wrapper, `--flower-config`) trên `46f0f09` (`v2_final.py`) trên `e62b572` (ghi commit của v1.1) trên `43bbd8a` (v1.1). `origin/registration/v2-final-runs` = `659b46e` (`git ls-remote`, lúc viết); `origin/feat/clean-retraining-campaign` = `87c84af`. Cây làm việc: chỉ các tệp ngoài `BOUND_PATHS` chưa commit (`thesis/`, một thư mục chưa theo dõi) |
 | `CODE_PATHS` (đường dẫn wrapper tinh chỉnh ràng buộc vào `5a91cac`) | `scripts/foundation/fedrec_foundation`, `federated-baseline-cf/federated_baseline_cf`, `federated-personalized-cf/federated_personalized_cf`, `federated-pfedrec/federated_pfedrec`, `federated-adaptive-personalized-cf/federated_adaptive_personalized_cf`, `data/derived_v2`. Các lần chạy cuối phải dùng **đúng** mã này (K3) |
-| Đường dẫn ràng buộc của các lần chạy cuối (`BOUND_PATHS`) | `CODE_PATHS` + `federated-v2/` + `scripts/thesis/v2_final.py` + `scripts/thesis/v2_equivalence_gate.py` + `scripts/thesis/gate_stats.py` + wrapper + `results/federated_v2/final_runs/PLAN.json` |
+| Đường dẫn ràng buộc của các lần chạy cuối (`BOUND_PATHS`) | `CODE_PATHS` + `federated-v2` + `scripts/thesis/v2_final.py` + `scripts/thesis/v2_equivalence_gate.py` + `scripts/thesis/gate_stats.py` + `.bug-investigation/run_v2_final_runs.sh` + `scripts/thesis/v2_final_queue.py` + `results/federated_v2/final_runs/PLAN.json` + `scripts/thesis/v2_tuning.py` + `scripts/thesis/__init__.py` — đúng hằng số `BOUND_PATHS` của `v2_final_queue.py`. **Từ v1.2** (cách đọc B1): thêm hàng đợi (nơi chứa logic của wrapper) và hai tệp mà `v2_final.py` nhập; `REG_RUN` (mục 8) tính trên danh sách này nên rộng hơn ở v1.1. `README.md` không thuộc danh sách: sửa README không đổi `REG_RUN`. `REG_RUN` lúc viết v1.2 = `659b46e` (`PLAN.json` chưa có) |
 | Ứng dụng Flower | `federated-v2/` (`server_app.py`, `client_app.py`, `client_logic.py`, `transport.py`, `wire.py`, `wandb_logging.py`); `flwr run` trả mã 0 cả khi ứng dụng hỏng: thành công = `results.json` có `status == "ok"` |
 | Runner lean | `python -m fedrec_foundation.v2.lean_run` |
-| Cổng tương đương | `scripts/thesis/v2_equivalence_gate.py` (sha256 `553e23b5…7f816fa61` lúc viết v1.0); hàm `compare(lean_dir, flower_dir, min_repeats)` được dùng lại cho đối chiếu từng lần chạy (P4); cần thêm một tùy chọn truyền khóa cấu hình cho lần chạy Flower (P7) |
-| Thống kê | `scripts/thesis/gate_stats.py` (sha256 `0ea2e0ca…0f950c738` lúc viết v1.0): `wilcoxon_block`, `paired_bootstrap_ci`, `holm_adjust`; scipy 1.18.1, numpy 2.4.1 trên laptop |
-| Công cụ mới (chưa có) | `scripts/thesis/v2_final.py` (`plan`, `crosscheck`, `analyse`), wrapper `.bug-investigation/run_v2_final_runs.sh` (mục 14.1) |
+| Cổng tương đương | `scripts/thesis/v2_equivalence_gate.py`: sha256 `553e23b5…7f816fa61` lúc viết v1.0; từ `abd8888` (tùy chọn `--flower-config`, P7) là `1a18d4bf5380a38cd3f1ab70bee61f40edccef283a0ccde3d5fe06f141a7ea6d` (kiểm ở `659b46e`); hàm `compare(lean_dir, flower_dir, min_repeats)` được `crosscheck` và `analyse` dùng lại (P4, K12) |
+| Thống kê | `scripts/thesis/gate_stats.py` (sha256 `0ea2e0ca…0f950c738` lúc viết v1.0, không đổi ở `659b46e`; commit cuối `093554e`): `wilcoxon_block`, `paired_bootstrap_ci`, `holm_adjust`; scipy 1.18.1, numpy 2.4.1 trên laptop |
+| Công cụ của các lần chạy cuối (sha256 của tệp ở `659b46e`; các commit đã đổi tệp) | `scripts/thesis/v2_final.py` (`46f0f09`, `abd8888`): `e875ad61809c34edeb85c91265a9dae20788b2b0ca8d342d7d285fe510fa3681`; `scripts/thesis/v2_final_queue.py` (`abd8888`, `659b46e`): `50742b4d1ac965c1a901085f43df334543b69f5acc17844f6f0234b9cfe2a0ad`; `.bug-investigation/run_v2_final_runs.sh` (`abd8888`, `659b46e`): `2dd5275d190b1b218d682632147fb2f7c762edc650829e0a1db3bf3cfb88484a`; `scripts/thesis/v2_tuning.py` (`5a91cac`): `e74b4921aec31b37844b6c44839e0973ef9e9aed4eff14f2489d8971870814dd`; `scripts/thesis/__init__.py` (`34459fe`, tệp rỗng): `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| Kiểm thử của công cụ (đếm ngày 15/12/2026 trong `scripts/foundation`: `grep -c "def test_"` và `python -m pytest <tệp> --collect-only -q`, chỉ thu thập, không chạy) | `scripts/foundation/tests/test_v2_final.py` (P1, P4, P5): 98 ca (73 hàm, phần còn lại do tham số hóa); `scripts/foundation/tests/test_v2_final_queue.py` (P3, P6): 121 ca (81 hàm; 2 ca chậm, bỏ qua với `FEDREC_SKIP_SLOW=1`); `scripts/foundation/tests/test_v2_equivalence_gate.py` (P7): 20 ca (8 hàm; 1 ca chậm). Người viết bản này không chạy chúng; "qua" theo thông điệp commit `659b46e` của người xây công cụ |
 | Đầu vào nặng | không có; bundle nằm trong git. Đầu ra nặng (trạng thái chung mỗi vòng, trạng thái riêng) chỉ ở máy trạm (mục 11, 12) |
 
 ### 2.6. Những gì đã biết trước khi đăng ký (khai báo)
 
 | # | Việc đã làm | Đã thấy gì | Hệ quả cho đăng ký này |
 |---|---|---|---|
-| E1 | Tinh chỉnh (Giai đoạn 3), seed 7, chỉ mục validation, máy trạm | **chưa thấy gì** lúc viết v1.0 và v1.1 (thư mục `runs/` và remote như ở đầu tệp) | siêu tham số là chỗ trống (mục 2.3); K0 kiểm thứ tự |
+| E1 | Tinh chỉnh (Giai đoạn 3), seed 7, chỉ mục validation, máy trạm | **chưa thấy gì** lúc viết v1.0, v1.1 và v1.2 (thư mục `runs/` và remote như ở đầu tệp) | siêu tham số là chỗ trống (mục 2.3); K0 kiểm thứ tự |
 | E2 | B1, B2, B7 của tinh chỉnh (mục 2.6 của nó): bộ mô phỏng Baseline dưới giao thức cũ trên mục test; hai lần chạy thăm dò Personalized ở seed 7 dưới v2 (validation và test); ItemPop trên test | B1: 0.1544–0.2889; B2: test 0.2209 (K = 1, lr 0.005, `mean`) và 0.3111 (K = 5, lr 0.05, `rowwise`); ItemPop test 0.2397 | sai lệch Q14 của tinh chỉnh mang sang đây (mục 7.10); dùng trong F1, F2, F4 |
 | E3 | Người viết bản này đọc `summary` theo nhóm của hai lần chạy B2 (`_workspace/G-improvement-recon-20261214/lean_smoke/*/results.json`) khi viết F7 (v1.0) | test NDCG@10 sparse / medium / dense: K = 1: 0.2638 / 0.2393 / 0.1943; K = 5 `rowwise`: 0.3643 / 0.3486 / 0.2664 | thông tin về mục test (Personalized, seed 7, ngoài lưới) dùng cho F7 |
 | E4 | Các run đã trích dẫn dưới giao thức cũ: `results/federated/<module>/<run>/results.json`, khóa `final_metrics.best.sampled_ndcg@10` (và `final_metrics.best_round`) | Baseline `e81518` 0.1882 (vòng 83), Personalized `f18e64` 0.2275 (vòng 33), Adaptive `869730` 0.2144 (vòng 83), PFedRec `cf72e0` (có epoch hiệu chuẩn) 0.3447 (vòng 83); PFedRec `ef41ab` (không hiệu chuẩn) 0.3352 (vòng 100); ItemPop trên danh sách cũ 0.2400 (E10) | dùng trong F2, F8; ba run họ BPR **chưa học** (lỗi tối ưu, Giai đoạn 0), nên thứ tự của chúng không nói gì về các phương pháp đã sửa |
@@ -245,30 +256,41 @@ kỳ vọng 0.0454, HR@10 0.10, MRR 0.0519 (giải tích trên 100 ứng viên).
 | E9 | Số theo nhóm của bốn run đã trích dẫn (đang in trong luận văn, `thesis/tables/numbers.tex`; khóa `final_metrics.best.sampled_ndcg@10/{sparse,medium,dense}`), đọc lại khi viết v1.1 | NDCG@10 toàn bộ / sparse / medium / dense: Baseline `e81518` 0.1882 / 0.2469 / 0.1994 / 0.1629; Personalized `f18e64` 0.2275 / 0.2726 / 0.2451 / 0.2009; PFedRec `cf72e0` 0.3447 / 0.4270 / 0.3802 / 0.2935; Adaptive `869730` 0.2144 / 0.2355 / 0.2264 / 0.1989 | F7 (sparse > dense ở cả bốn), F10 (ngược chiều, mục 9) |
 | E10 | Tệp ItemPop theo người dùng ngày 14/12 (`_workspace/G-improvement-recon-20261214/itempop_per_user.csv`, danh sách cũ, cùng phim test); trung bình theo nhóm được người viết tính khi viết v1.1 | NDCG@10 toàn bộ 0.2400 (HR@10 0.4333); sparse 0.2879, medium 0.2586, dense 0.2118; phân vị phổ biến trung vị của phim test (`test_pop_pct`): sparse 0.904, medium 0.883, dense 0.811 | F7, F10 |
 | E11 | Quyết định của tác giả về bốn điểm của mục 13.3 (khoảng (ii) và điều kiện (iii); ngưỡng hiệu; GVHD; nhánh riêng), ngày 15/12/2026 | lúc trả lời, **không có kết quả tinh chỉnh nào**: `tuning_seed7/runs/` chỉ có `.gitignore` và `.lock` rỗng, `origin/feat/clean-retraining-campaign` ở `87c84af` (theo người điều phối và kiểm lại khi viết v1.1). Các số test tác giả có thể đã thấy là những số khai báo ở E2, E4, E9 (các lần chạy thăm dò và các số đang in trong luận văn); chưa có số nào của seed 42–44 | các quyết định ghi ở mục 13.3 và 15; một câu trả lời đổi mục 5–9 sau khi `SELECTED.json` có trên remote sẽ là sai lệch (mục 7.12); các câu hỏi mở còn lại (mục 13.2) không đổi quy tắc |
+| E12 | Kiểm thử của các công cụ (người xây công cụ, 15/12/2026; docstring của ba tệp kiểm thử, mục 2.5) | lần chạy lean và Flower thật chỉ trên bundle tổng hợp; một cổng thật một phương pháp trên bundle đã ghim (seed 38, 3 vòng, chỉ danh sách validation); ItemPop trên bundle đã ghim (không có mô hình nào) chỉ được so với các số đã khai báo 0.2397 / 0.4444 / 0.24960448 / 0.461093 — trung bình theo nhóm do hàm `summarise` tính trong bộ nhớ nhưng không được kiểm, in hay lưu | không có số test nào của một mô hình đã huấn luyện trên bundle đã ghim; mục 2.4 không đổi |
 
 ## 3. Giao thức của một lần chạy (cấu hình c, seed S)
 
 Mỗi mục của hàng đợi gồm một lần chạy Flower và một lần chạy lean cùng cấu hình và seed, trên cùng máy, có thể song song
 (mỗi tiến trình một luồng; tính tất định không phụ thuộc việc chạy song song). Đường dẫn: `F=results/federated_v2/final_runs`,
-`R=$F/runs/<c>/seed<S>`. Lệnh được `v2_final.py plan` dựng sẵn trong `PLAN.json` (P1); wrapper chỉ đọc chúng. Đầu ra console
-của cả hai lần chạy đi vào tệp nhật ký của mục (`$R/flower.log`, `$R/lean.log`); terminal chỉ hiển thị trạng thái và phân loại.
+`R=$F/runs/<c>/seed<S>`. Lệnh được `v2_final.py plan` dựng sẵn trong `PLAN.json` (P1): `flower_run_config` là giá trị của
+`--run-config` dưới đây (không có dấu nháy ngoài), `lean_command` là lệnh lean từ `python -m` trở đi với chữ `<repo>` giữ nguyên,
+để `PLAN.json` dựng lại trùng từng byte trên mọi máy (cách đọc A3). Hàng đợi (`scripts/thesis/v2_final_queue.py`, do wrapper gọi;
+mục 14.5) chỉ đọc chúng: thay `<repo>` bằng checkout và `python` bằng trình thông dịch của wrapper, thêm biến môi trường, và từ
+chối một `PLAN.json` có lệnh khác lệnh `v2_final.py` dựng (K2). Đầu ra console của cả hai lần chạy đi vào tệp nhật ký của mục
+(`$R/flower.log`, `$R/lean.log`; các dòng trạng thái của hàng đợi cũng vào `$R/wrapper.log`); terminal chỉ hiển thị mục, lần thử,
+trạng thái và phân loại.
 
 **Flower** (chạy ở gốc repo):
 
 ```
-FEDREC_V2_RESULTS_DIR=<repo>/$R/flower  FEDREC_V2_PRIVATE_DIR=<thư mục trên NVMe, ghi vào RUN.json> \
+FEDREC_V2_RESULTS_DIR=<repo>/$R/flower  FEDREC_V2_PRIVATE_DIR=<private_root>/<c>/seed<S> \
 PYTHONPATH=<repo>/scripts/foundation:<repo>/federated-v2 \
-timeout <T> flwr run <repo>/federated-v2 local-simulation --run-config \
+flwr run <repo>/federated-v2 local-simulation --run-config \
   'method="<m>" run-seed=<S> num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy="" item-aggregation="<A>" targets="both" save-states="all" hparams="<H>" torch-threads=1 run-label="final_runs/<c>/seed<S>" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project="federated-cf-protocol-v2" wandb-entity="vinh-federated-learning"'
 ```
 
-(m, A, H theo mục 2.3; kết quả nằm ở `$R/flower/<m>/<run_id>/`; khóa `wandb-*` như ở `b9af239`. T = max(24 giờ, 3 × thời gian dự
-kiến của mục 12). Khi hết thời gian, wrapper giết **cả nhóm tiến trình** của lần chạy và chờ nó kết thúc trước khi làm gì khác.)
+(m, A, H theo mục 2.3; kết quả nằm ở `$R/flower/<m>/<run_id>/`; khóa `wandb-*` như ở `b9af239`; `flwr` là lệnh nằm cạnh trình
+thông dịch của wrapper; `<private_root>` mặc định `<repo>/federated-v2/.private_state/final_runs`, git bỏ qua, ghi vào `RUN.json`.
+**Thời gian chờ T** = `timeout_seconds` của `PLAN.json` = max(86 400, ⌈3 × `wall_clock_seconds` × 883 / 505⌉) giây, tức max(24
+giờ, 3 × thời gian dự kiến của mục 12); `expected_minutes` làm tròn 0.1 phút (cách đọc A4). Hàng đợi tự đo T trong Python (không
+dùng lệnh `timeout`) cho cả lần chạy Flower lẫn lean, mỗi lần chạy trong một nhóm tiến trình riêng. Hết thời gian: SIGTERM cho
+**cả nhóm tiến trình**, SIGKILL sau 60 giây, chờ tiến trình đầu nhóm, rồi SIGKILL mọi tiến trình còn mang dấu môi trường của lần
+thử (một tiến trình đã rời nhóm); một tiến trình còn sống sau đó dừng hàng đợi trước lần thử sau (K13; cách đọc B9).)
 
-**Lean** (chạy trong `scripts/foundation`, như tinh chỉnh):
+**Lean** (chạy trong `scripts/foundation`, như tinh chỉnh; `python` = trình thông dịch của wrapper; cùng T, nhóm tiến trình riêng):
 
 ```
-OMP_NUM_THREADS=1 PYTHONPATH=<repo>/scripts/foundation timeout <T> \
+OMP_NUM_THREADS=1 PYTHONPATH=<repo>/scripts/foundation \
 python -m fedrec_foundation.v2.lean_run --method <m> --seed <S> --rounds 100 --fraction-train 0.1 --eval-every 5 \
   --item-aggregation <A> --targets both --save-states none --threads 1 --out <repo>/$R/lean --set <k>=<v> ...
 ```
@@ -287,20 +309,46 @@ python -m fedrec_foundation.v2.lean_run --method <m> --seed <S> --rounds 100 --f
 7. Sau vòng 100: chấm mọi người dùng trên hai danh sách; ghi `results.json` (nguyên khối), `per_user.csv` (8 cột) và
    `per_user.csv.meta.json`. Không ghi đè: runner từ chối thư mục đã có `results.json`; mỗi lần chạy Flower có `run_id` mới.
 
-**Phân loại kết quả của một mục (ràng buộc; wrapper ghi vào `RUN.json`, người phân tích kiểm lại):**
+**Phân loại kết quả của một mục (ràng buộc; hàng đợi ghi vào `RUN.json`, `analyse` và người phân tích kiểm lại):**
 
 | Loại | Điều kiện | Xử lý |
 |---|---|---|
 | (a) **hợp lệ** | Flower `status == "ok"`, lean `status == "ok"`, đối chiếu trùng (K12) | dùng trong phân tích |
 | (b) **phân kỳ** | lean `invalid_nonfinite`, và Flower hoặc bị hủy không có `results.json`, hoặc có `invalid_nonfinite` | kết quả của cấu hình, không phải sự cố: **không chạy lại**, không tinh chỉnh lại, không thay thế; mục 7.7 |
-| (c) **hủy do hạ tầng** | Flower không có `results.json` (hết thời gian, lỗi ray, máy khởi động lại, …) trong khi lean `ok` | chạy lại Flower (`run_id` mới; thư mục kết quả cũ giữ lại, nhãn `aborted` trong `RUN.json`; trạng thái riêng dở dang xử lý như mục 14.7), tối đa **3 lần thử**; mỗi lần thử một dòng trong `RESULT.md`; sau 3 lần: **lần chạy lean của mục thay thế, ở mọi seed**, mang nhãn (mục 7.7) |
-| (d) **lệch** | cả hai có `results.json` nhưng đối chiếu không trùng, hoặc trạng thái hai bên khác nhau (một `ok`, một `invalid_nonfinite`) | **dừng hàng đợi**; K12 hỏng; không điền ô nào; xử lý theo mục 7.7 (hai nhánh) |
-| (e) lean bị hủy | lean không có `results.json`, Flower có | chạy lại lean (thư mục dở dang đổi tên `lean.aborted.<n>`), tối đa 3 lần; sau đó như (d) |
-| (f) **cả hai bị hủy** | không đường nào có `results.json` | chạy lại cả hai (mỗi đường tính một lần thử), tối đa 3 lần thử mỗi đường; nếu lean vẫn không xong sau 3 lần: như (d) (một tính toán tất định thất bại ba lần là lỗi, không phải hạ tầng) |
+| (c) **hủy do hạ tầng** | Flower không có `results.json` (hết thời gian, lỗi ray, máy khởi động lại, người vận hành ngắt, …) trong khi lean `ok` | chạy lại Flower sau 30 phút chờ (`run_id` mới; thư mục kết quả cũ giữ lại, `results_status: null` trong `RUN.json`; trạng thái riêng dở dang được lưu trữ sau khi mục được phân loại, mục 14.5 bước 8), tối đa **3 lần thử**; mỗi lần thử một dòng trong `RESULT.md`; sau 3 lần: **lần chạy lean của mục thay thế, ở mọi seed**, mang nhãn (mục 7.7) — **trừ khi** cả ba lần đều đã tạo thư mục lần chạy và lưu cùng một vòng cao nhất: khi đó là (d) (điểm 4 dưới bảng; quy tắc từ v1.2) |
+| (d) **lệch** | cả hai có `results.json` nhưng đối chiếu không trùng, hoặc trạng thái hai bên khác nhau (một `ok`, một `invalid_nonfinite`); từ v1.2 cũng: một `status` lạ hoặc `results.json` không đọc được, `crosscheck` bị lỗi, ba lần Flower bị hủy cùng một vòng lưu cao nhất với lean `ok` (điểm 4, 6) | **dừng hàng đợi**; K12 hỏng; không điền ô nào; xử lý theo mục 7.7 (hai nhánh) |
+| (e) lean bị hủy | lean không có `results.json`, Flower có | chạy lại lean (thư mục dở dang đổi tên `lean.aborted.<n>`), tối đa 3 lần; sau đó dừng như (d), `RUN.json` giữ chữ (e) với `stopped: true` |
+| (f) **cả hai bị hủy** | không đường nào có `results.json` | chạy lại cả hai (mỗi đường tính một lần thử), tối đa 3 lần thử mỗi đường; khi Flower đã hết 3 lần thử mà lean chưa xong: **chỉ chạy lại lean**, và nếu lean xong `ok` thì là (c) với thay thế bằng lean (hoặc (d) theo điểm 4); nếu lean vẫn không xong sau 3 lần: dừng như (d), giữ chữ (f) với `stopped: true` (một tính toán tất định thất bại ba lần là lỗi, không phải hạ tầng) |
+
+**Hàng đợi áp dụng bảng như sau (ràng buộc từ v1.2; cách đọc B7, B8, B13, B14, B15 ở mục 15):**
+1. Một mục bắt đầu bằng cả hai đường. Một đường chưa từng được thử thì luôn được chạy (Flower cả khi lean đã xong, và ngược lại)
+   trước khi phân loại.
+2. **Mọi lần thử kết thúc không có `results.json` tính vào ba lần thử của đường đó**, kể cả khi do người vận hành (Ctrl-C, `kill`,
+   đóng tmux) hay do máy khởi động lại; `RUN.json` ghi `interrupted: true`.
+3. **Trước mỗi lần thử Flower**, môi trường được kiểm lại: có khóa W&B trên máy (khi lần chạy ghi W&B), `RAY_ADDRESS` không được
+   đặt, không có tệp cụm Ray (`ray/ray_current_cluster` dưới `RAY_TMPDIR`, `TMPDIR` hoặc `/tmp`; sống hay cũ — `ray.init()` sẽ nhập
+   vào cụm đó). Hỏng → hàng đợi dừng (mã 1), **không tính lần thử nào**. Lần thử Flower thứ 2 và thứ 3 chỉ bắt đầu sau một lần chờ
+   cố định 30 phút (1800 giây) sau khi lần trước kết thúc (cả khi lean được chạy lại cùng lúc, trường hợp (f)); lần thử lean không
+   chờ.
+4. **Quy tắc mới (v1.2): ba lần Flower bị hủy mà cả ba đều đã tạo thư mục lần chạy và lưu cùng một vòng cao nhất** (tệp
+   `global_state_round_NNN.pt` lớn nhất; cũng khi cả ba đều chưa lưu vòng nào), với lean `ok`, là **(d)** — tất định, không phải
+   hạ tầng; hàng đợi dừng. "Hạ tầng" ở (c)
+   được đọc là chỉ hạ tầng: một thay thế bằng lean cần ba lần hủy **không** cùng dấu hiệu đó. `RUN.json` ghi cho mỗi lần thử Flower
+   `run_dir_created` và `highest_saved_round`.
+5. (f) khi Flower đã hết ba lần thử: chỉ lean được chạy lại; lean `ok` → (c) với thay thế (hoặc (d) theo điểm 4).
+6. Một `status` khác `ok` / `invalid_nonfinite`, hay một `results.json` không đọc được → (d); một lỗi của `crosscheck` không phải là
+   "trùng" → (d) (`crosscheck_error` trong `RUN.json`).
+7. `classification` là `null` cho đến khi mục xong hoặc dừng; các chữ cái tạm thời nằm trong `outcomes`. (e) và (f) sau ba lần thử
+   lean giữ chữ của mình với `stopped: true`.
+8. **Ở mỗi lần thử** (K10, K11, K13): không đường dẫn nào của `BOUND_PATHS` được commit hay sửa kể từ bước 0; dung lượng trống đủ
+   (GB = 10⁹ byte, kiểm trước mục và trước mỗi lần thử); sau mỗi lần chạy, các khóa nguồn gốc của `results.json` (`git_commit`,
+   `git_dirty`, `hostname`, `source_sha256`, `torch_threads`, phiên bản torch / numpy / python / flwr / ray; không có điểm số nào)
+   được chép vào lần thử; máy khác, cây bẩn hay mã khác `REG_RUN` → hàng đợi dừng.
 
 Vì mỗi lần chạy là tất định ở một máy, một bộ thư viện và một luồng (thiết kế mục 8, "Runner as built"), chạy lại một mục bị
 hủy do hạ tầng không tạo bậc tự do lựa chọn: lần chạy thành công cho đúng các số mà lần bị hủy lẽ ra cho; và lần chạy lean trùng
-từng byte với Flower ở mọi nơi đã đối chiếu, nên thay thế bằng lean không đổi số.
+từng byte với Flower ở mọi nơi đã đối chiếu, nên thay thế bằng lean không đổi số. Điểm 4 là hệ quả của cùng lập luận: một lần hủy
+lặp lại ở đúng một vòng là tính chất của tính toán, không phải của hạ tầng.
 
 ## 4. Các ô (cố định; không thêm, không bớt sau khi chạy)
 
@@ -337,10 +385,14 @@ chạy (K12); không có lần chạy lặp lại nào khác.
 
 **Đơn vị và ghép cặp.** Đơn vị là người dùng. Với một so sánh A − X trên nhóm G, vector d = (s(A, u) − s(X, u)) với u ∈ G. Ghép cặp
 hợp lệ vì mọi cấu hình và mọi seed xếp hạng cùng danh sách test cố định của mỗi người dùng (K8) và `per_user.csv` sắp theo
-`user_idx`. Với sàn, X = ItemPop và s(X, u) = ip(u).
+`user_idx`. Với sàn, X = ItemPop và s(X, u) = ip(u). **Cách tính s(m, u)** (định nghĩa ở mục 1 không đổi; cách đọc của công cụ,
+ràng buộc từ v1.2): ba giá trị theo seed được cộng theo thứ tự tăng dần rồi chia 3, để hai cấu hình có cùng ba giá trị của một
+người dùng (theo thứ tự seed khác nhau) cho đúng cùng một số: hiệu đúng bằng 0, bị quy tắc số không của Wilcoxon bỏ như đã đăng
+ký, thay vì một nhiễu dấu phẩy động cỡ 1e-17.
 
 **Ba điều kiện của một so sánh** (dùng chung cho H1, H2, "Nơi đặt" và sàn; chiều và họ ở bảng dưới):
-- (i) p của Wilcoxon sau Holm trong họ của nó < 0.05;
+- (i) p của Wilcoxon sau Holm trong họ của nó < 0.05 (đọc là "p < 0.05 đúng": một p không hữu hạn không bao giờ thỏa (i); cách
+  đọc từ v1.2);
 - (ii) **khoảng ràng buộc** [L, U] = d̄ ± 1.96·√(SE_ng² + s_D²/3) nằm hẳn một bên của 0, với SE_ng = sd(d, ddof = 1)/√|G| (chọn
   công thức này thay cho độ lệch chuẩn bootstrap: tất định, cùng giá trị ở mọi máy) và s_D = độ lệch chuẩn (ddof = 1) của D_42,
   D_43, D_44. s_D²/3 là phương sai của trung bình ba seed do biến thiên giữa các seed;
@@ -355,8 +407,8 @@ hợp lệ vì mọi cấu hình và mọi seed xếp hạng cùng danh sách te
   dùng có hoàn lại, seed 42 tạo bên trong hàm, NDCG và HR dùng cùng các lần lấy lại. MRR: gọi cùng hàm với hiệu MRR ở đối số thứ
   nhất và đọc `ci95_ndcg`. Khoảng bootstrap được tính và báo cáo cho mọi so sánh nhưng **chỉ để mô tả**; điều kiện (ii) dùng khoảng
   ràng buộc ở trên. Hệ quả của seed cố định: mọi so sánh trên cùng nhóm dùng cùng chỉ số lấy lại.
-- `holm_adjust`: Holm step-down. Một p bằng `None` (mọi hiệu bằng 0) được thay bằng 1.0 **trước** khi hiệu chỉnh, để kích thước
-  họ không đổi.
+- `holm_adjust`: Holm step-down. Một p bằng `None` (mọi hiệu bằng 0, hoặc so sánh không hợp lệ) hay không hữu hạn được thay bằng
+  1.0 **trước** khi hiệu chỉnh, để kích thước họ không đổi.
 - **Mô tả, không bao giờ quyết định:** t ghép cặp trên ba hiệu theo seed, t = mean(D) / (sd(D, ddof = 1) / √3), 2 bậc tự do, p
   hai phía từ phân phối Student; luôn kèm câu "ba seed không đủ để mang một kiểm định; t chỉ để mô tả".
 
@@ -424,7 +476,8 @@ Với p̃⁺ = p một phía A > X sau Holm trong H1⁺, p̃⁻ = p một phía 
 - **được ủng hộ** ⇔ p̃⁺ < 0.05 **và** L > 0 **và** D_42 > 0, D_43 > 0, D_44 > 0;
 - **bị bác bỏ** ⇔ p̃⁻ < 0.05 **và** U < 0 **và** D_42 < 0, D_43 < 0, D_44 < 0;
 - **không kết luận** ⇔ không thuộc hai trường hợp trên (hai trường hợp loại trừ nhau vì L > 0 và U < 0 không cùng xảy ra);
-  `failed_conditions` ghi điều kiện nào không thỏa theo chiều của d̄: (i), (ii), (iii), hoặc tổ hợp;
+  `failed_conditions` ghi điều kiện nào không thỏa theo chiều của d̄: (i), (ii), (iii), hoặc tổ hợp; khi d̄ = 0 đúng, một điều
+  kiện chỉ được ghi nếu nó không thỏa theo **cả hai** chiều (cách đọc A6, ràng buộc từ v1.2);
 - **không hợp lệ** ⇔ A hoặc X không có đủ ba seed hợp lệ (mục 7.7); không tính kiểm định nào cho so sánh này, và trong cả hai họ nó
   mang p = 1.0, nên kích thước họ Holm luôn là 6 (một so sánh thiếu không làm các so sánh khác dễ được ủng hộ hay bị bác bỏ hơn).
   Một đối thủ phân kỳ làm so sánh "không hợp lệ", **không bao giờ** là một lần Adaptive thắng (quyết định 5).
@@ -470,7 +523,8 @@ Bốn nhóm, cùng các đại lượng như 7.1 (p hai phía không hiệu ch�
 - **Phân kỳ** (b): dòng của cấu hình ghi "phân kỳ ở seed S (vòng r)" cho seed đó; không chạy lại, không tinh chỉnh lại, không
   thay bằng seed khác. Cấu hình không có s(m, u); mọi so sánh có nó là "không hợp lệ (phân kỳ)". Số của các seed hợp lệ còn lại
   chỉ được báo cáo theo seed, kèm nhãn "trên < 3 seed".
-- **Hủy do hạ tầng sau 3 lần thử** (c): ở **mọi** seed (kể cả 42), lần chạy lean của mục (cùng máy, `status == "ok"`) thay thế, mang
+- **Hủy do hạ tầng sau 3 lần thử** (c; ba lần Flower bị hủy **không** mang dấu hiệu tất định của mục 3 điểm 4 — cả ba đã tạo thư
+  mục lần chạy và cùng một vòng lưu cao nhất — vì khi đó là (d), quy tắc từ v1.2): ở **mọi** seed (kể cả 42), lần chạy lean của mục (cùng máy, `status == "ok"`) thay thế, mang
   nhãn "lean (hạ tầng)" trong mọi bảng; K12 không áp dụng cho mục đó (quyết định 6; câu "seed 42 is always Flower" của thiết kế mục 9
   gắn với một cửa sổ GPU không còn ràng buộc). Không có kết quả "thiếu seed vì hạ tầng".
 - **Lệch** (d), hoặc (e)/(f) sau ba lần: dừng; không điền ô nào cho đến khi nguyên nhân được ghi ở mục 15. Hai nhánh:
@@ -479,6 +533,20 @@ Bốn nhóm, cùng các đại lượng như 7.1 (p hai phía không hiệu ch�
     tinh chỉnh vẫn hợp lệ (K3 vẫn đúng);
   - sửa **trong** `CODE_PATHS`: các lần chạy cuối **vô hiệu** và được báo cáo như vậy; một chiến dịch mới cần đăng ký tinh chỉnh
     mới và đăng ký các lần chạy cuối mới, cả hai khai báo mọi số test đã thấy (kể cả của chiến dịch này).
+- **Làm lại một mục đã dừng** (cách đọc B4, ràng buộc từ v1.2): hàng đợi chỉ làm lại một mục dừng ở (d)/(e)/(f) khi có một commit
+  sửa `README.md` (dòng mục 15 ghi nguyên nhân) đến **sau** commit của `RUN.json` đã dừng; trước khi làm lại, thư mục cũ của mục
+  được chuyển sang `superseded/runs/<c>/seed<S>.<n>` trong một commit riêng (không xóa gì), và các tệp chứa số test của nó đi vào
+  commit cuối duy nhất (mục 7.11). Một lần dừng mà commit bị cắt ngang được chính hàng đợi commit ở lần khởi động sau. Nếu nguyên
+  nhân là lỗi mã, hai nhánh trên áp dụng không đổi: một thay đổi đường dẫn ràng buộc sau khi đã có mục chạy (ngoài chính mục đã
+  dừng) bị hàng đợi từ chối ở bước 0 (K11; cách đọc B5), nên cả 15 mục được chạy lại dưới một phiên bản mới (thư mục `runs/` được
+  chuyển sang bên bằng tay). Làm lại không tạo bậc tự do lựa chọn: lần chạy lean là tất định, và một mục chỉ hợp lệ khi bảng của
+  lần chạy Flower trùng từng byte với bảng lean.
+- **Các lần dừng khác của hàng đợi** (không phải một phân loại; như đã xây): môi trường trước một lần thử Flower (mục 3, điểm 3),
+  mã thay đổi giữa chừng (K11), máy hay bộ thư viện khác (K10), dung lượng dưới ngưỡng, tiến trình sống sót, số trạng thái riêng
+  khác số người dùng sau một mục (a) (K13), một commit có tệp không được phép (K17). Hàng đợi dừng với mã 1 (mã 3 nếu ở bước 0);
+  các lần thử đã có nằm trong `RUN.json` của mục đang làm, một lần thử bị cắt ngang được ghi là bị ngắt; không mục nào được phân
+  loại vì lần dừng đó. Khởi động lại bằng cùng lệnh khi nguyên nhân đã hết. Mục (a) đã dừng vì K13 đã được commit với phân loại (a) và được bỏ
+  qua ở lần khởi động sau; K13 của nó do người phân tích phán từ `private_state` của `RUN.json` (mục 8).
 - **Tinh chỉnh không đạt** (K1 hỏng): không mục nào bắt đầu; nguyên nhân được sửa và **toàn bộ lưới** chạy lại dưới một phiên bản
   mới của đăng ký tinh chỉnh; quy tắc ở đây không đổi; `PLAN.json` dựng lại từ `SELECTED.json` mới.
 - **Chiến dịch bị dừng** (vì bất kỳ lý do nào ngoài các quy tắc trên, ví dụ quyết định của tác giả hay GVHD) sau khi mục 1 đã bắt
@@ -519,8 +587,9 @@ trên MovieLens 1M"):
 - **H1 không phân định:** "H1 không được ủng hộ ở cấu hình đã chọn." rồi, cho mỗi so sánh "không kết luận", đúng một câu theo điều
   kiện không thỏa:
   - (ii) không thỏa (khoảng chứa 0): "Dữ liệu không phân biệt được Adaptive với {X} trên {nhóm} (hiệu {d̄} [{L}, {U}])."
-  - chỉ (i) không thỏa: "Adaptive cao hơn {X} trên {nhóm} theo khoảng ({d̄} [{L}, {U}]) và ở cả ba seed, nhưng p sau Holm là {p̃}
-    (≥ 0.05): không kết luận."
+  - chỉ (i) không thỏa: "Adaptive {cao hơn / thấp hơn} {X} trên {nhóm} theo khoảng ({d̄} [{L}, {U}]) và ở cả ba seed, nhưng p sau
+    Holm theo chiều đó là {p̃⁺ / p̃⁻} (≥ 0.05): không kết luận." (chiều = chiều của d̄: "thấp hơn" khi khoảng nằm dưới 0 và ba hiệu
+    theo seed đều âm; câu theo cả hai chiều từ v1.2)
   - chỉ (iii) không thỏa: "Khoảng của hiệu giữa Adaptive và {X} trên {nhóm} nằm {trên / dưới} 0 ({d̄} [{L}, {U}]), nhưng hiệu ngược
     dấu ở seed {S} (D = {D_S}): không kết luận."
   - (i) và (iii) cùng không thỏa: ghép hai câu trên.
@@ -583,11 +652,18 @@ Khi một số của giao thức cũ (các run đã trích dẫn, E4, E9) đứn
 - Cả 15 lần chạy được làm theo thứ tự đăng ký **bất kể số của chúng**. Không lần chạy nào bị dừng, lặp, bỏ hay đổi thứ tự vì số của
   nó (chỉ các quy tắc của mục 3 và 7.7).
 - **Không kênh tự động nào hiển thị một số test trước khi cả 15 mục được phân loại** (quyết định 7): (i) W&B, thông báo cuối và
-  console của `federated-v2` chỉ hiển thị điểm validation (commit `acb2ca5`, P2); (ii) wrapper chuyển đầu
-  ra của Flower và lean vào tệp nhật ký của mục, terminal chỉ hiển thị trạng thái và phân loại (runner lean in số test ra console);
-  (iii) mỗi mục chỉ commit `RUN.json` và `CROSSCHECK.json` (không chứa số test); các tệp chứa số test (`results.json`, `per_user.csv`
-  của cả hai đường) được commit **một lần**, sau khi cả 15 mục được phân loại; `analyse` từ chối chạy trước đó; (iv) `RESULT.md`
-  mục 0 có dòng "ai đã thấy số test nào trước khi việc phân loại hoàn tất". Không ô nào của `RESULT.md` được điền trước đó.
+  console của `federated-v2` chỉ hiển thị điểm validation (commit `acb2ca5`, P2) — thông báo cuối của mỗi lần chạy (kể cả bốn lần
+  chạy Flower của cổng thứ tư) có NDCG@10 và HR@10 **validation** ở vòng cuối của toàn bộ người dùng và của người dùng sparse, một
+  đại diện gần của kết quả test; điều này nằm trong quyết định 7 và được ghi ở dòng "ai đã thấy" của `RESULT.md`; (ii) hàng đợi
+  (`v2_final_queue.py`, do wrapper gọi) chuyển đầu ra của Flower và lean vào tệp nhật ký của mục, terminal chỉ hiển thị mục, lần
+  thử, trạng thái và phân loại (runner lean in số test ra console); một lỗi của hàng đợi chỉ in tên lỗi, vết lỗi vào
+  `runs/queue_crash.log`; mọi `*.log`, `*.pt`, `*.npz` dưới `runs/` và `GATE_WORKSTATION/` bị git bỏ qua (hai tệp `.gitignore`,
+  commit `659b46e`); (iii) mỗi mục chỉ commit `RUN.json` (sau mỗi lần thử, khi phân loại, sau bước lưu trữ) và `CROSSCHECK.json`
+  (không chứa số test; một khóa chứa "test" bị từ chối khi ghi); các tệp chứa số test (`results.json`, `per_user.csv`,
+  `per_user.csv.meta.json` của mọi thư mục lần chạy Flower, của `lean/`, của `lean.aborted.*` và của `superseded/runs/`) được commit
+  **một lần**, trong một commit, sau khi cả 15 mục được phân loại (cách đọc B12); `analyse` từ chối chạy trước đó (K17); (iv)
+  `RESULT.md` mục 0 có dòng "ai đã thấy số test nào trước khi việc phân loại hoàn tất". Không ô nào của `RESULT.md` được điền trước
+  đó.
 - **GVHD (quyết định 8 của tác giả, 15/12/2026; cô không được báo trước các lần chạy):** mọi phán định ở đây, kể cả phán định âm,
   được báo cho GVHD dù kết quả thế nào; nếu chiến dịch dừng sau khi
   mục 1 đã bắt đầu, báo cáo gửi cô gồm mọi mục đã chạy (mục 7.7). Việc số có vào luận văn hay không vẫn do cô quyết.
@@ -599,35 +675,51 @@ Khi một số của giao thức cũ (các run đã trích dẫn, E4, E9) đứn
   `SELECTED.json` đã có trên remote — là **sai lệch**, được ghi "viết sau khi bảng tinh chỉnh đã có", và phán định theo phiên bản
   trước đó được báo cáo **trước** phán định theo phiên bản mới. Nếu bảng tinh chỉnh lên remote trước khi v1.1 được đẩy lên nhánh
   riêng, `REG` = `69e2e87` (v1.0) và mọi sửa đổi của v1.1 là sai lệch theo nghĩa này (các quyết định của tác giả ở E11 vẫn được ghi
-  là đã làm trước khi có kết quả tinh chỉnh, theo mục 15).
+  là đã làm trước khi có kết quả tinh chỉnh, theo mục 15). Cũng vậy cho v1.2: nếu bảng tinh chỉnh lên remote trước khi v1.2 được
+  đẩy lên nhánh riêng, `REG` = `43bbd8a` (v1.1) và các sửa đổi mục 5–9 của v1.2 là sai lệch; khi đó `plan` chỉ dựng được `PLAN.json`
+  với `REG` = `43bbd8a` nếu mục 5–9 ở HEAD là của v1.1 (cách đọc A5).
 - Mọi thay đổi mục 5–8 sau khi mục 1 đã bắt đầu: một dòng ở mục 15, và kết quả theo quy tắc gốc vẫn được báo cáo trước (K16).
+- **Các công cụ thực thi mục này như sau (ràng buộc từ v1.2; cách đọc A5, B6), ghi ở một chỗ:** `plan` ghi vào `PLAN.json` sha256
+  của mục 5–9 của README tại `REG` (`readme_rules_sha256`: từ dòng bắt đầu `## 5.` đến trước dòng bắt đầu `## 10.`) và từ chối nếu
+  mục 5–9 ở HEAD khác ở `REG`, nếu `S_ADD` là tổ tiên của `REG`, nếu `REG` không là tổ tiên của HEAD, hay nếu `REG` không có trên
+  `origin/registration/v2-final-runs`. **Trước mục 1**, hàng đợi từ chối khởi động nếu mục 5–9 ở HEAD hoặc ở `REG_RUN` khác hash đó —
+  chặt hơn đoạn đầu: một thay đổi mục 5–9 viết sau bảng tinh chỉnh không thể được dùng để chạy (`plan` cũng từ chối một `REG` có
+  `S_ADD` là tổ tiên), nên một phiên bản viết sau bảng (ví dụ dòng mục 15 sau một lần dừng) không bao giờ thành `REG` và chỉ có hiệu
+  lực nếu mục 5–9 không đổi. **Sau khi mục 1 đã bắt đầu**, hàng đợi ghi thay đổi là sai lệch trong `QUEUE.json` (`checks.K0`) và
+  các lần chạy tiếp tục (chúng không phụ thuộc quy tắc; mục 7.11), còn `analyse` từ chối chạy ở một HEAD, hay với một `REG_RUN` của
+  mục 1, có mục 5–9 khác hash của `PLAN.json`: phán định theo phiên bản đã đăng ký được tính trước, bằng `analyse` ở một commit có
+  mục 5–9 đúng hash đó; `analyse` không tính phán định theo quy tắc nào khác.
 
 ## 8. Kiểm tra tin cậy (bắt buộc; một kiểm tra hỏng là dừng, không điền ô kết quả nào)
 
 `REG` = commit của phiên bản README có hiệu lực khi mục 1 bắt đầu (mục 15; ghi vào `PLAN.json` bởi `v2_final.py plan
 --registration`). `S_ADD` = commit đầu tiên thêm `results/federated_v2/tuning_seed7/runs/SELECTED.json`. `REG_RUN` = commit cuối
-cùng thay đổi một đường dẫn của `BOUND_PATHS` (mục 2.5), tính lại ở mỗi lần khởi động và ghi vào `RUN.json` của từng mục.
+cùng thay đổi một đường dẫn của `BOUND_PATHS` (mục 2.5; từ v1.2 danh sách gồm cả `v2_final_queue.py`, `v2_tuning.py` và
+`scripts/thesis/__init__.py`, nên định nghĩa rộng hơn ở v1.1 — cách đọc B1), tính lại ở mỗi lần khởi động và ghi vào `RUN.json`
+của từng mục và của từng lần thử. Cột cuối nêu, từ v1.2, ai **thực thi** (từ chối hay dừng) và ai chỉ kiểm: `plan`, hàng đợi
+(`v2_final_queue.py`; ở bước 0 hay ở mỗi lần thử), `analyse`, người phân tích. Mã A1–A14 (của `v2_final.py`) và B1–B18 (của
+`v2_final_queue.py`) là các cách đọc liệt kê ở mục 15, dòng v1.2.
 
 | # | Kiểm tra | Điều kiện đạt | Khi nào, ai kiểm |
 |---|---|---|---|
-| K0 | Đăng ký trước bảng tinh chỉnh | (a) **tổ tiên:** `git merge-base --is-ancestor S_ADD REG` **sai** (bảng không là tổ tiên của bản đăng ký); `git merge-base --is-ancestor REG REG_RUN` đúng; điều tương tự (`S_ADD` không là tổ tiên) cho **mọi** commit đã thay đổi mục 5–9 của README trước mục 1, nếu không thì mục 7.12 áp dụng. (b) **nhánh remote** (quyết định 9 của tác giả): `REG` và mọi commit đó có trên `origin/registration/v2-final-runs` (`git merge-base --is-ancestor <commit> origin/registration/v2-final-runs` đúng); thời điểm đẩy từng commit lên nhánh này và thời điểm đẩy `S_ADD` lên `origin/feat/clean-retraining-campaign` được đọc từ lịch sử hoạt động (push) của kho trên GitHub và ghi vào `RESULT.md`; một commit thay đổi mục 5–9 được đẩy **sau** `S_ADD` là sai lệch (mục 7.12). Lúc viết v1.1: `69e2e87` đã có trên nhánh riêng trong khi `origin/feat/clean-retraining-campaign` còn ở `87c84af`. (c) nhánh được tích hợp bằng merge, **không bao giờ** rebase (rebase làm mất bằng chứng tổ tiên và đổi mã commit). Ngày commit được ghi nhưng không phải bằng chứng (đặt được bằng tay) | `v2_final.py plan`, wrapper (bước 0) và người phân tích |
+| K0 | Đăng ký trước bảng tinh chỉnh | (a) **tổ tiên:** `git merge-base --is-ancestor S_ADD REG` **sai** (bảng không là tổ tiên của bản đăng ký); `git merge-base --is-ancestor REG REG_RUN` đúng; điều tương tự (`S_ADD` không là tổ tiên) cho **mọi** commit đã thay đổi mục 5–9 của README trước mục 1, nếu không thì mục 7.12 áp dụng. (b) **nhánh remote** (quyết định 9 của tác giả): `REG` và mọi commit đó có trên `origin/registration/v2-final-runs` (`git merge-base --is-ancestor <commit> origin/registration/v2-final-runs` đúng); thời điểm đẩy từng commit lên nhánh này và thời điểm đẩy `S_ADD` lên `origin/feat/clean-retraining-campaign` được đọc từ lịch sử hoạt động (push) của kho trên GitHub và ghi vào `RESULT.md`; một commit thay đổi mục 5–9 được đẩy **sau** `S_ADD` là sai lệch (mục 7.12). Lúc viết v1.1: `69e2e87` đã có trên nhánh riêng trong khi `origin/feat/clean-retraining-campaign` còn ở `87c84af`. Lúc viết v1.2: nhánh riêng ở `659b46e`, `origin/feat/clean-retraining-campaign` vẫn ở `87c84af`. (c) nhánh được tích hợp bằng merge, **không bao giờ** rebase (rebase làm mất bằng chứng tổ tiên và đổi mã commit). Ngày commit được ghi nhưng không phải bằng chứng (đặt được bằng tay). (d) **hash quy tắc** (từ v1.2; A5, B6, mục 7.12): mục 5–9 của README tại `REG`, tại HEAD khi dựng `PLAN.json`, tại HEAD và `REG_RUN` ở mỗi lần khởi động hàng đợi, tại `REG_RUN` của mục 1 và tại HEAD khi chạy `analyse` có cùng sha256 = `readme_rules_sha256` của `PLAN.json` (sau khi mục 1 đã bắt đầu, khác biệt ở hàng đợi là sai lệch được ghi, không dừng) | `plan` từ chối: (a) `S_ADD` là tổ tiên của `REG`, `REG` không là tổ tiên của HEAD; (b) `REG` không có trên nhánh remote đã fetch; (d) tại `REG` ≠ HEAD. Hàng đợi, bước 0, từ chối: `S_ADD` (phải = `selected_added_commit` của `PLAN.json`) là tổ tiên của `REG`, `REG` không là tổ tiên của `REG_RUN`; (d) trước mục 1. `analyse` từ chối: (d) tại `REG_RUN` của mục 1 hay tại HEAD. Người phân tích: thời điểm đẩy (b), không rebase (c) |
 | K1 | Tinh chỉnh xong và đạt | README tinh chỉnh ở trạng thái `ĐÃ CHẠY`; `tuning_seed7/RESULT.md` có T0–T10 đều ĐẠT; `SELECTED.json` đã commit; mọi cấu hình có `valid_points ≥ 1`. Hỏng → mục 7.7 | trước mục 1; người phân tích |
-| K2 | `PLAN.json` là bản chép máy móc | `v2_final.py plan` chạy lại từ `SELECTED.json` đã commit cho `PLAN.json` trùng từng byte với bản đã commit; 15 mục đúng thứ tự mục 4; với mọi mục `parse_overrides(hparams.split())` = `settings`, `item_aggregation` = `SELECTED.json`; `selected_sha256` = sha256 của `SELECTED.json` đã commit; `wandb-entity` = `vinh-federated-learning` | trước mục 1; công cụ + người phân tích |
-| K3 | Mã = mã của tinh chỉnh | `git diff --quiet 5a91cac REG_RUN -- CODE_PATHS` đúng; `environment.source_sha256` của mọi lần chạy **lean** bằng `SELECTED.json` → `provenance.source_sha256[<method>]` | trước mục 1 (wrapper) và sau (người phân tích) |
-| K4 | Cổng tương đương trên máy trạm | do wrapper chạy ở bước 0, trước mục 1: bốn lần `v2_equivalence_gate.py` (mục 14.3) đều có `GATE.json` với `passed = true` và mỗi phương pháp `users_trained_more_than_once ≥ 5`; `environment.hostname` trong `results.json` của các lần chạy cổng là máy chạy; `environment.git_commit` của chúng là `REG_RUN` hoặc một commit không khác `REG_RUN` ở `BOUND_PATHS`; `GATE.json` và các `results.json` đó được commit (chỉ chứa số validation) | wrapper (từ chối chạy mục nào nếu hỏng) + người phân tích |
-| K5 | Cấu hình đúng | mỗi lần chạy (Flower và lean): `config.method`, `run_seed` = PLAN; `num_rounds` = 100, `fraction_train` = 0.1, `eval_every` = 5, `targets` = `both`, `item_aggregation` = PLAN, `weight_policy` = `num_positives` (BPR) / `uniform` (PFedRec), `device` = cpu; Flower `save_states` = `all`, `transport` = `flower`; lean `save_states` = `none`; `config.hparams` của Flower = của lean = siêu tham số của dòng điểm chọn trong `TUNING_TABLE.csv` (mọi cột `hp_*`, so sánh số) | người phân tích (công cụ `analyse` từ chối nếu sai) |
-| K6 | Trạng thái và phân loại | mỗi mục có phân loại (a)–(f) trong `RUN.json` khớp với các `results.json`; số lần thử ≤ 3 mỗi đường; không mục (d) nào còn mở; mỗi thay thế bằng lean có ba lần Flower bị hủy ghi lại | người phân tích |
+| K2 | `PLAN.json` là bản chép máy móc | `v2_final.py plan` chạy lại từ `SELECTED.json` đã commit cho `PLAN.json` trùng từng byte với bản đã commit; 15 mục đúng thứ tự mục 4; với mọi mục `parse_overrides(hparams.split())` = `settings`, `item_aggregation` = `SELECTED.json`; `selected_sha256` = sha256 của `SELECTED.json` đã commit; `wandb-entity` = `vinh-federated-learning` | trước mục 1. `plan` từ chối `SELECTED.json` hay `TUNING_TABLE.csv` không được commit trong HEAD như trên đĩa, thiếu hay thừa cấu hình, `settings` khác các khóa đăng ký (mục 2.3), `fusion_init` sai, điểm chọn không phải đúng một dòng `ok` của bảng, hay chuỗi `hparams` không đọc ngược ra `settings`. Hàng đợi, bước 0, từ chối (B18): `PLAN.json` chưa commit như trên đĩa, không đúng 15 mục theo thứ tự, thiếu `readme_rules_sha256` hay `tuning_hparams`, `results_dir` hay `--out` của lean khác thư mục đăng ký, `timeout_seconds` không dương, `parse_overrides(hparams)` ≠ `settings`, hay `flower_run_config` / `lean_command` khác chuỗi `v2_final.py` dựng. `analyse` từ chối một `PLAN.json` sai cấu trúc như vậy. Người phân tích: dựng lại trùng từng byte (mục 14.2) |
+| K3 | Mã = mã của tinh chỉnh | `git diff --quiet 5a91cac REG_RUN -- CODE_PATHS` đúng; `environment.source_sha256` của mọi lần chạy **lean** bằng `SELECTED.json` → `provenance.source_sha256[<method>]` | trước mục 1 (hàng đợi ở bước 0 từ chối nếu `CODE_PATHS` khác) và sau (người phân tích, cả phần `source_sha256`) |
+| K4 | Cổng tương đương trên máy trạm | do hàng đợi (gọi từ wrapper) chạy ở bước 0, trước mục 1: bốn lần `v2_equivalence_gate.py` (mục 14.3) đều có `GATE.json` với `passed = true` và mỗi phương pháp `users_trained_more_than_once ≥ 5`; `environment.hostname` trong `results.json` của các lần chạy cổng là máy chạy; `environment.git_commit` của chúng là `REG_RUN` hoặc một commit không khác `REG_RUN` ở `BOUND_PATHS`; `GATE.json` và các `results.json` đó được commit (chỉ chứa số validation). Từ v1.2 (B3): một cổng đã commit chỉ được dùng lại khi thỏa mọi điều kiện trên và đúng thiết lập đăng ký (seed 38, 3 vòng, 2% client, `min_repeats` 5, phương pháp, gộp, `--set`, `--flower-config`), `save_states` đúng từng phía (lean `none`; Flower `none`, riêng cổng thứ tư `all`), chỉ validation (`targets = valid`, không khóa nào chứa "test"), `status = ok`, `git_dirty = false`; mọi thư mục cổng khác có sẵn được chuyển sang `GATE_WORKSTATION/superseded/<tên>.<n>` (không xóa gì) và cổng chạy lại (tối đa 4 giờ mỗi cổng); một cổng hỏng → từ chối và không commit gì (nó được commit sau, dưới `superseded/`) | hàng đợi ở bước 0 (từ chối chạy mục nào nếu hỏng) + người phân tích |
+| K5 | Cấu hình đúng | mỗi lần chạy (Flower và lean): `config.method`, `run_seed` = PLAN; `num_rounds` = 100, `fraction_train` = 0.1, `eval_every` = 5, `targets` = `both`, `item_aggregation` = PLAN, `weight_policy` = `num_positives` (BPR) / `uniform` (PFedRec), `device` = cpu; Flower `save_states` = `all`, `transport` = `flower`; lean `save_states` = `none`; `config.hparams` của Flower = của lean = siêu tham số của dòng điểm chọn trong `TUNING_TABLE.csv` (mọi cột `hp_*`, so sánh số) | `analyse` từ chối nếu sai (so với `tuning_hparams` của `PLAN.json`, chép từ dòng điểm chọn, A1; `transport` của lean = `in_process`) + người phân tích |
+| K6 | Trạng thái và phân loại | mỗi mục có phân loại (a)–(f) trong `RUN.json` khớp với các `results.json`; số lần thử ≤ 3 mỗi đường; không mục (d) nào còn mở; mỗi thay thế bằng lean có ba lần Flower bị hủy ghi lại. Từ v1.2 (A9) nghĩa là: (a) đúng một `results.json` Flower, `status = ok`, là `run_dir` của lần thử Flower thành công duy nhất, lean `ok`; (b) lean `invalid_nonfinite` và mọi `results.json` Flower `invalid_nonfinite`; thay thế bằng lean: lean `ok`, không `results.json` Flower nào, đúng ba lần thử Flower bị hủy (`results_status: null`); `RUN.json` mô tả đúng mục của `PLAN.json`; `lean_substituted` chỉ đi với (c); mục "đã phân loại" = (a), (b), hoặc (c) với thay thế | `analyse` từ chối + hàng đợi (phân loại theo mục 3, dừng ở (d)/(e)/(f)) + người phân tích |
 | K7 | Người dùng và cột | `per_user.csv` của mọi lần chạy hợp lệ (cả hai đường): 6040 dòng, cột đúng `user_idx, user_group, valid_rank, valid_hr10, valid_ndcg10, test_rank, test_hr10, test_ndcg10`, `user_idx` = 0…6039, không giá trị thiếu, nhóm 809 / 2322 / 2909; `summary` của `results.json` = tính lại từ `per_user.csv` | công cụ `analyse` + người phân tích |
 | K8 | Bundle | `bundle_contract` của mọi `results.json` và `per_user.csv.meta.json` = `84c2ce45…8c64dd` | công cụ `analyse` (từ chối bảng của bundle khác) |
 | K9 | Lấy mẫu client | `clients_per_round` = 604; 100 danh sách, mỗi danh sách 604 người dùng khác nhau; sha256 của `json.dumps(selected_clients_per_round)` = giá trị của seed ở mục 2.2.1; `never_sampled_users` = []; `train_loss_per_round` có 100 giá trị hữu hạn; `in_loop` có 20 dòng (vòng 5, 10, …, 100) | người phân tích |
-| K10 | Một máy, một bộ thư viện | một `hostname` cho cả 30 lần chạy và bốn cổng; một giá trị mỗi `torch_version`, `numpy_version`, `python_version`; một `flwr_version` và một `ray_version` cho 15 lần chạy Flower; `torch_threads` = 1 ở mọi lần chạy; luồng client trong `transport` = 1; `message-timeout` = 1800 trong `transport`. Phiên bản thư viện và tên máy được **so với** `provenance` của `SELECTED.json` và ghi lại; khác nhau thì khai báo, **không** dừng | người phân tích (chép giá trị vào `RESULT.md`) |
-| K11 | Mã và cây sạch | `git_dirty` = false ở mọi lần chạy; mọi `git_commit` là `REG_RUN` của mục đó (ghi trong `RUN.json`) hoặc một commit không khác nó ở `BOUND_PATHS`; một `source_sha256` cho mỗi `method` trong các lần chạy Flower và một trong các lần chạy lean | wrapper + người phân tích |
-| K12 | Đối chiếu lean | mỗi mục (a): `CROSSCHECK.json` có `identical = true` — `per_user.csv` trùng từng byte; `final_global_sha256`, `final_server_state_sha256`, `selected_clients_per_round`, `train_loss_per_round`, `in_loop`, `summary`, `never_sampled_users`, `nonfinite_users`, `status`, `bundle_contract` bằng nhau; `hparams` và `weight_policy` bằng nhau; ≥ 5 người dùng tham gia hơn một lần (hàm `compare` của `v2_equivalence_gate.py`). `per_user.csv` của lean **luôn** được commit (cùng các tệp chứa số test, mục 7.11) để người phân tích chạy lại `compare` trên laptop và để một seed thay bằng lean dựng lại được | wrapper (dừng hàng đợi nếu sai) + người phân tích |
-| K13 | Đĩa, trạng thái riêng, thời gian chờ | `RUN.json` ghi dung lượng trống trước và sau, đường dẫn trạng thái riêng; mục Adaptive chỉ bắt đầu khi còn ≥ 10 GB trống trên hệ tệp của trạng thái riêng (≥ 3 GB với mục khác); sau mục hợp lệ thư mục trạng thái riêng có đúng 6040 tệp `user_<u>.pt`; bước lưu trữ có manifest sha256 được kiểm trước khi xóa bản gốc; mọi lần hết thời gian được ghi, nhóm tiến trình đã bị giết và không còn tiến trình mồ côi trước lần thử sau | wrapper + người phân tích |
-| K14 | ItemPop tái lập | công cụ `analyse` tính ItemPop trên bundle: test NDCG@10 và HR@10 làm tròn 4 chữ số = 0.2397 và 0.4444; validation = 0.24960448 (8 chữ số) và HR@10 0.461093 | công cụ + người phân tích |
-| K15 | Đủ, đúng thứ tự, không ghi đè | 15 mục có phân loại; thời điểm bắt đầu tăng theo thứ tự mục 4; mỗi thư mục `flower/<method>/<run_id>/` có đúng một `results.json`; các tệp `results.json`, `per_user.csv`, `per_user.csv.meta.json`, `CROSSCHECK.json` dưới `runs/` chỉ được thêm một lần và không bao giờ sửa (`git log --diff-filter=M` rỗng cho chúng; `RUN.json`, `RUNS_SHA256.txt`, `QUEUE.json` được phép cập nhật); `RUNS_SHA256.txt` khớp mọi tệp đã commit | người phân tích |
-| K16 | Công cụ phân tích cố định trước khi chạy | `v2_final.py` và `gate_stats.py` được commit trước mục 1 (tổ tiên của `REG_RUN` của mục 1); `ANALYSIS.json` ghi `tool_sha256` = sha256 của `git show <REG_RUN của mục 1>:scripts/thesis/v2_final.py` và `gate_stats_sha256` tương tự; **mọi thay đổi mục 5–8 hoặc công cụ sau khi mục 1 đã bắt đầu** là một dòng ở mục 15, và kết quả theo quy tắc và bản công cụ gốc vẫn được báo cáo trước | người phân tích |
-| K17 | Không ai thấy số test trước khi phân loại xong | mỗi commit của wrapper trước khi 15 mục được phân loại chỉ chứa `RUN.json`, `CROSSCHECK.json`, `QUEUE.json` và tệp cổng; các tệp chứa số test được thêm trong **một** commit sau đó; `ANALYSIS.json` ghi thời điểm chạy `analyse` sau commit đó; mã của `federated-v2` ở `REG_RUN` có thay đổi "chỉ validation" (kiểm thử của ứng dụng qua); dòng "ai đã thấy số test nào" của `RESULT.md` được điền | người phân tích |
+| K10 | Một máy, một bộ thư viện | một `hostname` cho cả 30 lần chạy và bốn cổng; một giá trị mỗi `torch_version`, `numpy_version`, `python_version`; một `flwr_version` và một `ray_version` cho 15 lần chạy Flower; `torch_threads` = 1 ở mọi lần chạy; luồng client trong `transport` = 1; `message-timeout` = 1800 trong `transport`. Phiên bản thư viện và tên máy được **so với** `provenance` của `SELECTED.json` và ghi lại; khác nhau thì khai báo, **không** dừng | hàng đợi (B15, B17): bước 0 từ chối khi một mục đã chạy có máy khác hay phiên bản thư viện khác (python, torch, numpy, pandas, flwr, ray, wandb, scipy của trình thông dịch của hàng đợi; `versions` trong `RUN.json`); ở mỗi lần thử, `hostname` trong `results.json` của từng lần chạy phải là máy này, nếu không hàng đợi dừng; các khóa nguồn gốc được chép vào lần thử (`run_environment`). Người phân tích: phần còn lại, so với tinh chỉnh (khai báo, không dừng), chép giá trị vào `RESULT.md` |
+| K11 | Mã và cây sạch | `git_dirty` = false ở mọi lần chạy; mọi `git_commit` là `REG_RUN` của mục đó (ghi trong `RUN.json`) hoặc một commit không khác nó ở `BOUND_PATHS`; một `source_sha256` cho mỗi `method` trong các lần chạy Flower và một trong các lần chạy lean | hàng đợi (B1, B2, B5, B15): bước 0 từ chối khi một đường dẫn ràng buộc thiếu trong HEAD, khác giữa `REG_RUN` và HEAD hay có thay đổi chưa commit, hoặc khi một mục đã chạy (ngoài mục đã dừng) dùng mã khác `REG_RUN` ở `BOUND_PATHS` (→ chạy lại cả 15 mục, mục 7.7); ở mỗi lần thử, dừng nếu một đường dẫn ràng buộc đã được commit hay sửa kể từ bước 0; sau mỗi lần chạy, dừng nếu `git_dirty` ≠ false hay `git_commit` không phải HEAD của mã ở bước 0 hoặc một commit không khác `REG_RUN` ở `BOUND_PATHS`; `source_sha256` chỉ được ghi theo lần thử. Người phân tích: một `source_sha256` mỗi phương pháp mỗi đường |
+| K12 | Đối chiếu lean | mỗi mục (a): `CROSSCHECK.json` có `identical = true` — `per_user.csv` trùng từng byte; `final_global_sha256`, `final_server_state_sha256`, `selected_clients_per_round`, `train_loss_per_round`, `in_loop`, `summary`, `never_sampled_users`, `nonfinite_users`, `status`, `bundle_contract` bằng nhau; `hparams` và `weight_policy` bằng nhau; ≥ 5 người dùng tham gia hơn một lần (hàm `compare` của `v2_equivalence_gate.py`). `per_user.csv` của lean **luôn** được commit (cùng các tệp chứa số test, mục 7.11) để người phân tích chạy lại `compare` trên laptop và để một seed thay bằng lean dựng lại được | hàng đợi (`crosscheck` sau mỗi mục; không trùng hay `crosscheck` lỗi → (d), dừng) + `analyse` (chạy lại `compare` trên các tệp đã commit của mọi mục (a), từ chối nếu khác; A9) + người phân tích |
+| K13 | Đĩa, trạng thái riêng, thời gian chờ | `RUN.json` ghi dung lượng trống trước và sau, đường dẫn trạng thái riêng; mục Adaptive chỉ bắt đầu khi còn ≥ 10 GB trống trên hệ tệp của trạng thái riêng (≥ 3 GB với mục khác); sau mục hợp lệ thư mục trạng thái riêng có đúng 6040 tệp `user_<u>.pt`; bước lưu trữ có manifest sha256 được kiểm trước khi xóa bản gốc; mọi lần hết thời gian được ghi, nhóm tiến trình đã bị giết và không còn tiến trình mồ côi trước lần thử sau. Từ v1.2 (B9, B11, B12, B16): GB = 10⁹ byte, kiểm trước mục và trước mỗi lần thử; hết thời gian → SIGTERM cho nhóm, SIGKILL sau 60 giây, SIGKILL mọi tiến trình mang dấu của lần thử, một tiến trình còn sống → dừng; ở bước 0, một tiến trình của lần trước còn sống → từ chối; sau một mục (a) mà số tệp `user_<u>.pt` (u < số người dùng) khác số người dùng hay thư mục có tệp khác → dừng sau commit của mục; lưu trữ: bản gốc chỉ được thay bằng liên kết (không bao giờ xóa) sau khi mọi bản sao được đọc lại và khớp `MANIFEST.sha256` của mục; gốc lưu trữ không bao giờ được tạo; gốc thiếu, bản sao sai, lỗi I/O hay thiếu chỗ → `[CHECK]`, giữ trạng thái, hàng đợi đi tiếp; trạng thái của một mục đã dừng ở lại NVMe. Một mục (a) dừng vì số tệp trạng thái riêng: số của mục không đổi (lần chạy chỉ kết thúc với `status == "ok"` nếu mọi client đã nạp được trạng thái của mình khi chấm; thiếu tệp trong lúc chạy làm lần chạy bị hủy); K13 của mục đó là "đạt, có ghi chú" khi nguyên nhân — ghi ở mục 15 trước lần khởi động lại — nằm sau lúc lần chạy kết thúc, và "hỏng" (chặn các ô) khi không xác định được nguyên nhân | hàng đợi + người phân tích |
+| K14 | ItemPop tái lập | công cụ `analyse` tính ItemPop trên bundle: test NDCG@10 và HR@10 làm tròn 4 chữ số = 0.2397 và 0.4444; validation = 0.24960448 (8 chữ số) và HR@10 0.461093 | `analyse` từ chối nếu không tái lập (`--bundle` / `--unpinned` chỉ cho kiểm thử; `--unpinned` bị từ chối trên bundle đã ghim, A13) + người phân tích |
+| K15 | Đủ, đúng thứ tự, không ghi đè | 15 mục có phân loại; thời điểm bắt đầu tăng theo thứ tự mục 4; mỗi thư mục `flower/<method>/<run_id>/` có đúng một `results.json` (một lần thử Flower tạo hai thư mục → hàng đợi dừng); các tệp `results.json`, `per_user.csv`, `per_user.csv.meta.json`, `CROSSCHECK.json` dưới `runs/` **ở đường dẫn cuối của chúng** chỉ được thêm một lần và không bao giờ sửa (`git log --diff-filter=M` rỗng cho chúng; `RUN.json`, `RUNS_SHA256.txt`, `QUEUE.json` được phép cập nhật). Từ v1.2 (B4): một mục dừng rồi làm lại có bản cũ dưới `superseded/runs/<c>/seed<S>.<n>` (giữ lịch sử của nó) và bản mới được thêm ở đường dẫn cũ. `RUNS_SHA256.txt` (B12) liệt kê, theo định dạng `sha256sum -c` với đường dẫn tương đối với `runs/`, mọi `results.json` / `per_user.csv` / `per_user.csv.meta.json` của 15 thư mục mục (mọi thư mục Flower, `lean/`, `lean.aborted.*`) cùng `RUN.json` và `CROSSCHECK.json` của 15 mục (không gồm `superseded/`), và khớp các tệp đã commit | hàng đợi (viết `RUNS_SHA256.txt` ở bước 10) + người phân tích |
+| K16 | Công cụ phân tích cố định trước khi chạy | `v2_final.py` và `gate_stats.py` được commit trước mục 1 (tổ tiên của `REG_RUN` của mục 1); `ANALYSIS.json` ghi `tool_sha256` = sha256 của `git show <REG_RUN của mục 1>:scripts/thesis/v2_final.py` và `gate_stats_sha256` tương tự; **mọi thay đổi mục 5–8 hoặc công cụ sau khi mục 1 đã bắt đầu** là một dòng ở mục 15, và kết quả theo quy tắc và bản công cụ gốc vẫn được báo cáo trước. Từ v1.2 (A14, B5): `analyse` **từ chối** trừ khi hai tệp đó có ở `REG_RUN` của mục 1 và trùng các tệp đang chạy (ghi cả hai hash: đã commit và đang chạy); một thay đổi công cụ sau khi đã có mục chạy bị hàng đợi từ chối ở bước 0 (K11) → cả 15 mục chạy lại dưới phiên bản mới (mục 7.7) | `analyse` + hàng đợi + người phân tích |
+| K17 | Không ai thấy số test trước khi phân loại xong | mỗi commit của hàng đợi (gọi từ wrapper) trước khi 15 mục được phân loại chỉ chứa `RUN.json`, `CROSSCHECK.json`, `QUEUE.json` và tệp cổng; các tệp chứa số test được thêm trong **một** commit sau đó; `ANALYSIS.json` ghi thời điểm chạy `analyse` sau commit đó; mã của `federated-v2` ở `REG_RUN` có thay đổi "chỉ validation" (kiểm thử của ứng dụng qua); dòng "ai đã thấy số test nào" của `RESULT.md` được điền. Từ v1.2: `analyse` từ chối, **trước khi mở bất kỳ tệp chứa số test nào**, trừ khi 15 mục đã phân loại (chỉ đọc `RUN.json`), `RUN.json`, `CROSSCHECK.json` và mọi tệp chứa số test của 15 thư mục mục đã commit như trên đĩa, các tệp chứa số test được thêm trong đúng một commit, không khóa nào của `RUN.json` / `CROSSCHECK.json` chứa "test", và không `*.log` nào dưới `runs/` được git theo dõi. Hàng đợi: mỗi commit chỉ chứa tệp được phép của bước đó (bước 0: `QUEUE.json`, `GATE.json` và `results.json` của cổng; mỗi mục: `RUN.json`, `CROSSCHECK.json`; chuyển sang `superseded/`: `RUN.json`, `CROSSCHECK.json`), không bao giờ `*.pt`, `*.npz`, `*.pth`, `*.log`; một commit có tệp khác → dừng; `RUN.json` và `QUEUE.json` không bao giờ được ghi với một khóa chứa "test" | hàng đợi + `analyse` + người phân tích (dòng "ai đã thấy") |
 
 Mỗi lần chạy bị hủy hay chạy lại được ghi một dòng trong `RESULT.md` (ngày, mục, lần thử, lý do, xử lý), kể cả khi không có ô
 nào được tạo ra. Kết quả của một lần chạy bị hủy không được dùng để sửa bất kỳ mục nào đã đăng ký.
@@ -636,8 +728,9 @@ nào được tạo ra. Kết quả của một lần chạy bị hủy không �
 
 **Quy tắc phán định chung** (như tinh chỉnh mục 9): mỗi dự đoán là một bất đẳng thức; **Đúng** nếu nó thỏa với biên 0.001;
 **Sai** nếu chiều ngược lại thỏa với biên 0.001; **Không phân biệt** nếu đại lượng quyết định nằm trong ±0.001 quanh ngưỡng, hoặc
-một cấu hình cần cho dự đoán không có đủ ba seed hợp lệ (trừ khi dự đoán nêu cách khác; F10 có quy tắc riêng). Biên 0.001 là quy
-ước (mục 6). Mọi đại lượng là trung bình qua ba seed trên mục test (trừ F4, F6). IP_T là giá trị tái lập ở K14.
+một cấu hình cần cho dự đoán không có đủ ba seed hợp lệ (trừ khi dự đoán nêu cách khác; F10 có quy tắc riêng). Cách đọc A11, ràng
+buộc từ v1.2: "Sai nếu ≥ 1 ngược" của F2, F4, F7 không phải là "cách khác" — với một cấu hình thiếu seed, ba dự đoán đó là Không
+phân biệt kể cả khi một cấu hình khác ngược; chỉ F6 nêu một ngoại lệ. Biên 0.001 là quy ước (mục 6). Mọi đại lượng là trung bình qua ba seed trên mục test (trừ F4, F6). IP_T là giá trị tái lập ở K14.
 
 **Liên hệ với tinh chỉnh.** F1 và F3 dựa trên lập luận "Baseline ≈ mức phổ biến" mà D1, D3, D7 của tinh chỉnh kiểm trên mục
 validation. Tinh chỉnh mục 9 ghi rằng nếu D1, D3 hoặc D7 Sai thì lập luận đó "phải được viết lại trước khi đăng ký các lần chạy
@@ -681,21 +774,36 @@ test) hoặc "cuối" (một lần, sau khi cả 15 mục được phân loại,
 | Tệp | Nội dung | Ở đâu |
 |---|---|---|
 | `README.md`, `RESULT.md` | bản này; mẫu kết quả | commit |
-| `PLAN.json` | (P1) `registration_commit` (`REG`), `selected_file`, `selected_sha256`, `selected_commit`, `tuning_registered_commit` (`5a91cac…`), `itempop_valid`, `runs`: 15 mục {`index`, `configuration`, `method`, `seed`, `item_aggregation`, `settings`, `hparams`, `flags` {`edge`, `axes`, `above_itempop`}, `flower_run_config`, `lean_command`, `results_dir`, `tuning_wall_clock_seconds`, `expected_minutes`, `timeout_seconds`}, `extension_sides`, `selection_on_edge` | commit (trước mục 1) |
-| `QUEUE.json` | (P3) đầu ra bước 0 của wrapper: máy, phiên bản thư viện, số lõi, bộ nhớ, dung lượng trống, `REG`, `REG_RUN`, kết quả K0/K3/K4, thời gian dự kiến; cập nhật ở mỗi lần khởi động | commit (mỗi lần khởi động) |
-| `GATE_WORKSTATION/{default,adaptive_sum,rowwise,final_keys}/GATE.json` và `…/{lean,flower}/…/results.json` | bốn cổng tương đương trên máy trạm (K4); chỉ số validation; `per_user.csv` của cổng chỉ ở máy trạm | commit (bước 0) |
-| `runs/<c>/seed<S>/RUN.json` | (P3) `configuration`, `seed`, `index`, `reg_run`, `attempts` [{`path` (flower/lean), `start`, `end`, `exit_code`, `timed_out`, `process_group_killed`, `results_status`, `run_dir`, `private_dir`, `free_gb_before`, `free_gb_after`}], `classification` (a–f), `lean_substituted`, `crosscheck_identical`, `private_state` {`action`, `archive_path`, `manifest_sha256`, `files`, `bytes`}, `host`; **không chứa số test** | commit (mỗi mục) |
-| `runs/<c>/seed<S>/CROSSCHECK.json` | (P4) đầu ra của `compare` + sha256 của hai `per_user.csv` + đường dẫn hai thư mục; **không chứa số test** | commit (mỗi mục) |
+| `PLAN.json` | (P1; không có thời điểm nào: dựng hai lần trùng từng byte) gốc: `registration_commit` (`REG`), `readme_rules_sha256` (sha256 của mục 5–9 tại `REG`, mục 7.12), `selected_file`, `selected_sha256`, `selected_commit` (commit **cuối** đổi `SELECTED.json`), `selected_added_commit` (`S_ADD`, commit **đầu** thêm nó), `table_file`, `table_sha256` (`TUNING_TABLE.csv`), `tuning_registered_commit` (`5a91cac…`), `itempop_valid` (khóa `itempop` của `SELECTED.json`), `extension_sides`, `selection_on_edge`, `runs`: 15 mục {`index`, `configuration`, `method`, `seed`, `item_aggregation`, `settings`, `hparams`, `flags` {`edge`, `axes`, `above_itempop`}, `flower_run_config` (giá trị `--run-config` của mục 3, không dấu nháy ngoài), `lean_command` (từ `python -m`, chữ `<repo>` giữ nguyên), `results_dir`, `tuning_wall_clock_seconds`, `expected_minutes`, `timeout_seconds`, `tuning_point`, `difference_to_itempop`, `tuning_hparams` (mọi cột `hp_*` không rỗng của dòng điểm chọn, cho K5)} (cách đọc A1–A4) | commit (trước mục 1) |
+| `QUEUE.json` | (P3) bước 0 của hàng đợi, viết lại ở mỗi lần khởi động: `written_at`, `host`, `python_executable`, `versions` (python, torch, numpy, pandas, flwr, ray, wandb, scipy), `cores`, `memory_gb` {`total`, `available`}, `free_gb` {`repository`, `private_root`, `archive_root`}, `reg`, `reg_run`, `code_head`, `selected_added_commit`, `tuning_commit`, `checks` {`K0` (kèm ghi chú sai lệch nếu mục 5–9 đổi sau mục 1), `K3`, `K4` (mỗi cổng: `reused` / `ran`, `passed`, `timed_out`), `K11`}, `items` (chỉ số, cấu hình, seed, phân loại, `lean_substituted`), `remaining_items`, `expected_minutes_remaining`, `private_root`, `archive_root`, `unregistered_options` (tùy chọn chỉ dành cho kiểm thử; bị từ chối trên checkout của công cụ) | commit (mỗi lần khởi động, cùng tệp cổng) |
+| `GATE_WORKSTATION/{default,adaptive_sum,rowwise,final_keys}/GATE.json` và `…/{lean,flower}/…/results.json` | bốn cổng tương đương trên máy trạm (K4); chỉ số validation; `per_user.csv` của cổng chỉ ở máy trạm (hàng đợi chỉ commit `GATE.json` và `results.json`). `GATE_WORKSTATION/superseded/<tên>.<n>/`: cổng có sẵn không hợp lệ cho máy và mã này, hay cổng hỏng (chuyển, không xóa; B3). `GATE_WORKSTATION/<tên>.log`: nhật ký của cổng (git bỏ qua) | commit (bước 0) |
+| `runs/<c>/seed<S>/RUN.json` | (P3; hợp đồng mà `analyse` đọc — docstring của `v2_final.py`, A8, B10; **không khóa nào chứa "test"**) gốc: `configuration`, `seed`, `index`, `method`, `results_dir`, `reg_run`, `host`, `timeout_seconds`, `private_root`, `created_at`, `versions`, `attempts`, `outcomes` (chữ cái tạm), `classification` (`a`…`f`; `null` cho đến khi mục xong hoặc dừng), `lean_substituted` (chỉ đúng với `c`), `crosscheck_identical`, `crosscheck_error` (khi `crosscheck` lỗi), `stopped`, `stop_reason`, `classified_at`, `private_state` {`runs`; với (a): `private_files_expected`, `private_files_found`, `complete`; `action` (`archived` / `archive_failed` / `kept`), `reason`, `archive_path`, `manifest_sha256`, `files`, `bytes`, `problems`, `links_made`}. Mỗi lần thử: `path` (`flower` / `lean`), `attempt`, `start`, `end`, `exit_code`, `timed_out`, `process_group_killed`, `stray_processes_killed`, `leftover_processes`, `interrupted`, `results_status` (`status` của `results.json`; `null` = bị hủy, không có `results.json`), `run_dir`, `private_dir`, `free_gb_before`, `free_gb_after`, `reg_run`, `marker`, `run_environment` {`git_commit`, `git_dirty`, `hostname`, `source_sha256`, `torch_threads`, `torch_version`, `numpy_version`, `python_version`, `flwr_version`, `ray_version`}; riêng Flower: `dirs_before`, `run_dir_created`, `highest_saved_round`. Một mục "đã phân loại" khi chữ là `a` hoặc `b`, hoặc `c` với `lean_substituted` | commit (sau mỗi lần thử, khi phân loại, sau lưu trữ) |
+| `runs/<c>/seed<S>/CROSSCHECK.json` | (P4) đầu ra của `compare` (`lean_dir`, `flower_dir`, `different_result_keys`, `hparams_equal`, `weight_policy`, `torch_threads`, `users_trained_more_than_once`, `enough_repeat_participations`, `final_global_sha256`, `per_user_csv_identical`, `identical`; khi hai bảng khác nhau thêm `users_with_another_rank` và `abs_diff_mean_valid_ndcg10`, chỉ validation) + `missing_results` + `per_user_csv_sha256` {`flower`, `lean`}; viết cho mọi mục đã phân loại hoặc đã dừng; **không chứa số test** (khóa chứa "test" → không ghi gì) | commit (mỗi mục) |
 | `runs/<c>/seed<S>/flower/<method>/<run_id>/results.json`, `per_user.csv`, `per_user.csv.meta.json` | lần chạy Flower: `results.json` schema 2 (như tinh chỉnh mục 11, thêm `environment.flwr_version`, `ray_version`, `transport`); `per_user.csv` 8 cột (K7) | commit (cuối) |
-| `runs/<c>/seed<S>/lean/results.json`, `per_user.csv`, `per_user.csv.meta.json` | lần chạy lean đối chiếu; **luôn** commit cả `per_user.csv` | commit (cuối) |
-| `runs/<c>/seed<S>/flower/<method>/<run_id>/global_state_round_XXX.pt`, `server_state_round_XXX.npz` | trạng thái chung mỗi vòng (mục 12) | máy trạm, rồi lưu trữ (git bỏ qua `*.pt`; wrapper không bao giờ thêm `*.npz`) |
-| `runs/<c>/seed<S>/{flower,lean,wrapper}.log` | nhật ký (ghi nối tiếp; có số test của runner lean) | máy trạm, không đọc trước khi phân loại xong |
-| `runs/RUNS_SHA256.txt` | sha256 của mọi tệp kết quả dưới `runs/` | commit (cuối) |
-| `analysis/MAIN_TABLE.csv` | (P5) cột `configuration, method, target, group, metric, n_users, valid_seeds, value_seed42, value_seed43, value_seed44, mean_over_seeds, sd_over_seeds, label`; `target` ∈ {test, valid}, `group` ∈ {all, sparse, medium, dense}, `metric` ∈ {ndcg10, hr10, mrr}; dòng ItemPop có `configuration = itempop` (ba giá trị bằng nhau, độ lệch chuẩn 0); `label` = "lean (hạ tầng)" hoặc rỗng | commit |
-| `analysis/COMPARISONS.csv` | (P5) cột `family, comparison, a, b, group, n, binding, sided, mean_diff_ndcg, se_user, s_d, ci95_bind_low, ci95_bind_high, ci95_boot_ndcg_low, ci95_boot_ndcg_high, mean_diff_hr, ci95_boot_hr_low, ci95_boot_hr_high, mean_diff_mrr, ci95_boot_mrr_low, ci95_boot_mrr_high, n_nonzero, w_plus, w_minus, rank_biserial_r, p_greater, p_less, p_two_sided, p_pratt_greater, holm_family_size, holm_greater, holm_less, holm_two_sided, d_seed42, d_seed43, d_seed44, t_over_seeds, p_t_over_seeds, failed_conditions, within_margin, verdict`; `family` ∈ {H1, H2, H2_group, placement, placement_group, floor_all, floor_sparse, floor_group, descriptive} | commit |
-| `analysis/PER_USER_MEAN.csv.gz` | (P5) `user_idx, user_group`, ItemPop (`itempop_test_rank`, `itempop_test_ndcg10`, `itempop_test_hr10`, `itempop_valid_rank`, …) và với mỗi cấu hình s(m, u) cho NDCG@10, HR@10, MRR trên test và validation | commit |
-| `analysis/LEARNING_CURVES.csv` | (P5) `configuration, seed, round, train_loss, n, valid_ndcg10, valid_hr10, itempop_valid_ndcg10, itempop_valid_hr10` (100 dòng mỗi lần chạy; cột trong vòng lặp trống ở vòng không chấm) | commit |
-| `analysis/ANALYSIS.json` | (P5) `tool_sha256`, `tool_commit`, `gate_stats_sha256`, thời điểm chạy, phiên bản scipy / numpy, sha256 của mọi tệp đầu vào, ItemPop (test và validation, toàn bộ và theo nhóm), phân loại 15 mục, phán định (H1 từng so sánh và toàn thể, H2, "Nơi đặt", sàn), đại lượng của F1–F10 (kể cả Δ và SE_Δ của F10) | commit |
+| `runs/<c>/seed<S>/lean/results.json`, `per_user.csv`, `per_user.csv.meta.json`; `runs/<c>/seed<S>/lean.aborted.<n>/…` | lần chạy lean đối chiếu; **luôn** commit cả `per_user.csv`. `lean.aborted.<n>/` = thư mục lean dở dang, đổi tên trước lần thử lean sau; các tệp chứa số test có trong đó (nếu có) cũng vào commit cuối | commit (cuối) |
+| `superseded/runs/<c>/seed<S>.<n>/` | mục đã dừng ở (d)/(e)/(f) rồi được làm lại (mục 7.7, B4): `RUN.json` và `CROSSCHECK.json` được chuyển trong một commit riêng; các tệp chứa số test của nó vào commit cuối | commit (khi chuyển; cuối) |
+| `runs/<c>/seed<S>/flower/<method>/<run_id>/global_state_round_XXX.pt`, `server_state_round_XXX.npz`; `<private_root>/<c>/seed<S>/<run_id>/user_<u>.pt` | trạng thái chung mỗi vòng (mục 12); trạng thái riêng (mặc định `<private_root>` = `<repo>/federated-v2/.private_state/final_runs`) | máy trạm; sau khi mục được phân loại, lưu trữ sang `<ARCHIVE_ROOT>/federated_v2/final_runs/<c>/seed<S>/<run_id>/{global,private}/` với một `MANIFEST.sha256` mỗi mục (định dạng `sha256sum -c`, ở `<ARCHIVE_ROOT>/federated_v2/final_runs/<c>/seed<S>/`), bản gốc thay bằng liên kết (mục 14.5 bước 8; B11); git bỏ qua `*.pt`, `*.npz`, `.private_state/` |
+| `runs/<c>/seed<S>/{flower,lean,wrapper}.log`, `runs/queue_crash.log` | nhật ký (ghi nối tiếp; có số test của runner lean); vết lỗi khi hàng đợi hỏng | máy trạm, git bỏ qua, không đọc trước khi phân loại xong |
+| `runs/.gitignore`, `GATE_WORKSTATION/.gitignore` | (commit `659b46e`) bỏ qua `*.log`, `*.npz`, `*.pt`; dưới `runs/` thêm `/.lock` (tệp khóa `flock` của wrapper) | commit |
+| `runs/RUNS_SHA256.txt` | (B12) sha256 theo định dạng `sha256sum -c`, đường dẫn tương đối với `runs/`, của mọi `results.json` / `per_user.csv` / `per_user.csv.meta.json` trong 15 thư mục mục (mọi thư mục Flower, `lean/`, `lean.aborted.*`) và của `RUN.json`, `CROSSCHECK.json` của 15 mục; không gồm `superseded/` | commit (cuối) |
+| `analysis/MAIN_TABLE.csv` | (P5) cột `configuration, method, target, group, metric, n_users, valid_seeds, value_seed42, value_seed43, value_seed44, mean_over_seeds, sd_over_seeds, label`; `target` ∈ {test, valid}, `group` ∈ {all, sparse, medium, dense}, `metric` ∈ {ndcg10, hr10, mrr}; **144 dòng** = 5 cấu hình × 2 × 4 × 3 (120) + ItemPop (24; `configuration = itempop`, `valid_seeds` rỗng, ba giá trị bằng nhau, độ lệch chuẩn 0; A12); `label` (A7) = các phần "lean (hạ tầng): seed S", "phân kỳ ở seed S (vòng r)", "trên < 3 seed" nối bằng "; ", hoặc rỗng | commit |
+| `analysis/COMPARISONS.csv` | (P5) cột `family, comparison, a, b, group, n, binding, sided, mean_diff_ndcg, se_user, s_d, ci95_bind_low, ci95_bind_high, ci95_boot_ndcg_low, ci95_boot_ndcg_high, mean_diff_hr, ci95_boot_hr_low, ci95_boot_hr_high, mean_diff_mrr, ci95_boot_mrr_low, ci95_boot_mrr_high, n_nonzero, w_plus, w_minus, rank_biserial_r, p_greater, p_less, p_two_sided, p_pratt_greater, holm_family_size, holm_greater, holm_less, holm_two_sided, d_seed42, d_seed43, d_seed44, t_over_seeds, p_t_over_seeds, failed_conditions, within_margin, verdict`; `family` ∈ {H1, H2, H2_group, placement, placement_group, floor_all, floor_sparse, floor_group, descriptive}; **48 dòng**: H1 12 (6 ràng buộc trên toàn bộ / sparse + 6 mô tả trên medium / dense), H2 1, H2_group 3, placement 2, placement_group 6, floor_all 5, floor_sparse 5, floor_group 10, descriptive 4; `binding` ∈ {`yes`, `reported` (H2 theo nhóm), `no`} và `sided` ∈ {`one`, `two`}; dòng `binding = no` không có `verdict` (A10); mã ở bảng dưới | commit |
+| `analysis/PER_USER_MEAN.csv.gz` | (P5) `user_idx`, `user_group`; ItemPop: `itempop_{test,valid}_rank`, `itempop_{test,valid}_{ndcg10,hr10,mrr}`; mỗi cấu hình: `<cấu hình>_{test,valid}_{ndcg10,hr10,mrr}` = s(m, u) (cộng theo thứ tự tăng dần, mục 6; rỗng (NaN) nếu cấu hình không có ba seed hợp lệ); gzip với `mtime` 0 (cùng byte mọi ngày) | commit |
+| `analysis/LEARNING_CURVES.csv` | (P5) `configuration, seed, round, train_loss, n, valid_ndcg10, valid_hr10, itempop_valid_ndcg10, itempop_valid_hr10`; chỉ các mục hợp lệ (A12), 100 dòng mỗi lần chạy; `n`, điểm trong vòng lặp và ItemPop chỉ ở vòng có chấm (5, 10, …, 100), trống ở vòng khác | commit |
+| `analysis/ANALYSIS.json` | (P5) `tool`, `tool_commit` (= `REG_RUN` của mục 1), `tool_sha256` / `tool_sha256_running`, `gate_stats_sha256` / `gate_stats_sha256_running`, `readme_rules_sha256`, `created_at`, `argv`, `scipy_version`, `numpy_version`, `pandas_version`, `head`, `test_files_added_in` {commit: `committed_at`, `files`}, `bundle_contract`, `unpinned`, `inputs_sha256` (`PLAN.json` và mọi tệp đã commit được đọc), `trust_checks` {K0, K5, K6, K7, K8, K12, K14, K16, K17}, `itempop` (test và validation × toàn bộ / ba nhóm × ba chỉ số, kèm `n`), `items` (chỉ số, cấu hình, seed, phân loại, `lean_substituted`, `source`, `run_dir`, `failed_round`), `verdicts` {H1 {`comparisons`, `counts`, `overall`, `adaptive_sum_diverged_seeds`}, H2, H2_group, placement, floor_all, floor_sparse}, `predictions` {F1…F10, kể cả Δ, SE_Δ, s_Δ của F10} | commit |
+
+**Mã trong `COMPARISONS.csv` và `ANALYSIS.json`** (mục 7 và 9 → mã; cách đọc A10, docstring của `v2_final.py`):
+
+| Văn bản đăng ký | Mã |
+|---|---|
+| "được ủng hộ" / "bị bác bỏ" (H1, H2, H2 theo nhóm) | `supported` / `refuted` |
+| "PFedRec cao hơn" / "PFedRec thấp hơn" | `pfedrec_higher` / `pfedrec_lower` |
+| "trên ItemPop" / "thấp hơn ItemPop" | `above_itempop` / `below_itempop` |
+| "không kết luận" / "không hợp lệ" | `inconclusive` / `invalid` |
+| H1 toàn thể: "không được ủng hộ — Adaptive phân kỳ" / "bị bác bỏ" / "được ủng hộ" / "không phân định" | `not_supported_adaptive_diverged` / `refuted` / `supported` / `undecided` |
+| Dự đoán: "Đúng" / "Sai" / "Không phân biệt" | `true` / `false` / `indistinguishable` |
+| `failed_conditions` | `(i)`, `(ii)`, `(iii)` nối bằng `+`, ví dụ `(i)+(iii)`; rỗng khi có phán định có hướng |
+| `within_margin` | đúng khi \|d̄\| < 0.01 với một phán định có hướng, hoặc khi khoảng ràng buộc nằm trong (−0.01, 0.01) với "không kết luận" hay dòng mô tả (chỉ đổi câu chữ, mục 7.8) |
 
 ## 12. Chi phí
 
@@ -756,7 +864,7 @@ mỗi mục. Tệp commit: ≈ 2.0 MB mỗi mục (Flower và lean `results.json
 | Q15 | Bản giao việc: "number of never-sampled users per seed reported (they are scored with their initial private state)" | đã tính: 0 ở cả ba seed; K9 kiểm `never_sampled_users = []` | tính chất được khai báo nhưng không ảnh hưởng ba seed này |
 | Q16 | Bản giao việc: H2 "same three conditions, a family of its own" | phán định ràng buộc là một so sánh (họ một phần tử, p thô); theo nhóm Holm trên ba, báo cáo | — |
 | Q17 | Phần ghi W&B (`b9af239`) hiển thị số test trong vòng lặp và trong thông báo | thay đổi "chỉ validation" (commit `acb2ca5`): W&B, thông báo, console không hiển thị số test, luôn luôn (không có công tắc); runner lean vẫn in số test (thuộc `CODE_PATHS`, không sửa) → đầu ra vào tệp nhật ký | quyết định 7; P2 |
-| Q18 | `scripts/remote/finish_run.sh` chỉ biết bố cục `results/federated/<module>/<run_id>/` | bước commit và lưu trữ của v2 nằm trong wrapper (P3, P6) | — |
+| Q18 | `scripts/remote/finish_run.sh` chỉ biết bố cục `results/federated/<module>/<run_id>/` | bước commit và lưu trữ của v2 nằm trong hàng đợi `v2_final_queue.py` do wrapper gọi (P3, P6) | — |
 | Q19 | Wrapper tinh chỉnh (dòng 166): đẩy kết quả lên nhánh; nếu nhánh đã đi tiếp, lần đẩy thất bại | bản đăng ký được đẩy lên nhánh riêng `registration/v2-final-runs` (quyết định 9 của tác giả; v1.0 đã đẩy), không lên `feat/clean-retraining-campaign` trước khi kết quả tinh chỉnh được đẩy; tích hợp bằng merge | lần đẩy của wrapper tinh chỉnh không bị chặn; nhánh riêng cho một dấu thời gian độc lập với máy của tác giả |
 | Q20 | Luận văn (cây làm việc) H2: "Keeping the user vector private beats averaging it under matched BPR hyper-parameters" | mỗi cấu hình ở siêu tham số riêng do tinh chỉnh chọn; Personalized và Baseline có thể có K, lr, quy tắc gộp khác nhau | H2 ở đây không phải "matched hyper-parameters"; nếu kết quả vào luận văn, câu của H2 trong luận văn phải được viết lại (việc của tác giả) |
 | Q21 | Tinh chỉnh mục 2.3: "Một kết quả H1 âm sẽ được phát biểu là 'ở kiến trúc đã trích dẫn, K ≤ 16'" | câu H1 dùng "ở cấu hình chọn trên mục validation (seed 7) từ lưới đã đăng ký, trên MovieLens 1M" (F-04) | phạm vi của câu hẹp đúng bằng phạm vi của phép thử |
@@ -799,39 +907,59 @@ của danh sách sửa (`03_fix_list.md`), giữ nguyên là quyết định c�
 
 | # | Điều kiện | Kiểm bằng (kiểm thử phải qua) | Trạng thái |
 |---|---|---|---|
-| P0 | README qua vòng phản biện; phát hiện sửa tại chỗ, một dòng ở mục 15; v1.1 được commit và đẩy lên `origin/registration/v2-final-runs` trước khi bảng tinh chỉnh được thấy (K0) | dòng nhật ký; K0 | phản biện của v1.0 xong (phiên bản này); v1.0 đã đẩy; commit và đẩy v1.1 chưa làm |
-| P1 | `scripts/thesis/v2_final.py plan --selected results/federated_v2/tuning_seed7/runs/SELECTED.json --table results/federated_v2/tuning_seed7/runs/TUNING_TABLE.csv --registration <REG> --out results/federated_v2/final_runs/PLAN.json` | kiểm thử trên `SELECTED.json` tổng hợp: 15 mục đúng thứ tự mục 4; `parse_overrides(hparams.split()) == settings` với mọi mục; `item_aggregation`, cờ, `wall_clock_seconds` chép đúng; chạy hai lần cho tệp trùng từng byte; từ chối một `SELECTED.json` thiếu cấu hình, có cấu hình lạ, hoặc chưa được commit trong HEAD; từ chối khi `S_ADD` là tổ tiên của `REG` (K0); lệnh Flower (kèm `wandb-entity="vinh-federated-learning"`) và lean dựng ra khớp mục 3 (so chuỗi) | chưa có |
+| P0 | README qua vòng phản biện; phát hiện sửa tại chỗ, một dòng ở mục 15; v1.1 được commit và đẩy lên `origin/registration/v2-final-runs` trước khi bảng tinh chỉnh được thấy (K0); v1.2 (cách đọc của các công cụ) cũng vậy | dòng nhật ký; K0 | v1.0 (`69e2e87`) và v1.1 (`43bbd8a`) đã đẩy; phản biện hai công cụ xong (`_workspace/A-v2-final-runs/04_tool_review_v2_final.md`, `06_tool_review_queue.md`); **commit và đẩy v1.2 chưa làm** |
+| P1 | `scripts/thesis/v2_final.py plan --selected results/federated_v2/tuning_seed7/runs/SELECTED.json --table results/federated_v2/tuning_seed7/runs/TUNING_TABLE.csv --registration <REG> --out results/federated_v2/final_runs/PLAN.json` | kiểm thử trên `SELECTED.json` tổng hợp: 15 mục đúng thứ tự mục 4; `parse_overrides(hparams.split()) == settings` với mọi mục; `item_aggregation`, cờ, `wall_clock_seconds` chép đúng; chạy hai lần cho tệp trùng từng byte; từ chối một `SELECTED.json` thiếu cấu hình, có cấu hình lạ, hoặc chưa được commit trong HEAD; từ chối khi `S_ADD` là tổ tiên của `REG` (K0); lệnh Flower (kèm `wandb-entity="vinh-federated-learning"`) và lean dựng ra khớp mục 3 (so chuỗi). **Như đã xây:** `scripts/foundation/tests/test_v2_final.py`, 16 ca `test_plan_*` (thêm: từ chối `REG` không trên nhánh đăng ký, không là tổ tiên của HEAD, mục 5–9 đổi sau `REG`; `settings` khác khóa đăng ký; biến thể module ghi là `adaptive_sum`; điểm chọn không có trong bảng) | **xong** (`46f0f09`, `abd8888`) |
 | P2 | Phần ghi W&B, thông báo cuối và console của `federated-v2` chỉ hiển thị điểm validation, luôn luôn | kiểm thử của ứng dụng: bảng theo người dùng giống hệt khi bật và tắt ghi; không số test nào trong dữ liệu gửi W&B, thông báo hay dòng console khi `targets="both"`; một lỗi W&B sau khi mở không làm mất lần chạy | **xong:** phần ghi W&B commit `b9af239`; thay đổi "chỉ validation" commit `acb2ca5` (52 kiểm thử của ứng dụng qua, theo người điều phối; tôi không chạy lại) |
-| P3 | Wrapper `.bug-investigation/run_v2_final_runs.sh` (mục 14.5) | chạy thử trên bundle tổng hợp (`unpinned=true`, 2 vòng, 2 mục): Flower + lean + đối chiếu + danh sách tệp commit; `flwr` giả trả mã 0 mà không có `results.json` → mục bị phân loại hủy, không phải thành công; lean `invalid_nonfinite` + Flower bị hủy → (b), không chạy lại; Flower bị hủy + lean `ok` → chạy lại với `run_id` mới, sau 3 lần → thay bằng lean có nhãn, ở bất kỳ seed nào; cả hai bị hủy → (f); hết thời gian → nhóm tiến trình bị giết, không còn tiến trình mồ côi; từ chối khởi động khi `PLAN.json` chưa commit, khi `BOUND_PATHS` khác `REG_RUN` hoặc có thay đổi chưa commit, khi K0, K3 hoặc một cổng hỏng; chạy bốn cổng ở bước 0 và commit chúng; bỏ qua **chỉ** mục đã phân loại (a), (b) hoặc thay bằng lean; trước khi 15 mục được phân loại chỉ commit `RUN.json`, `CROSSCHECK.json`, `QUEUE.json` và tệp cổng, sau đó commit các tệp chứa số test trong một commit; terminal không bao giờ in một số test (kiểm bằng cách tìm `test_ndcg10` / `test_hr10` trong đầu ra terminal của lần chạy thử); ghi dung lượng trống và thư mục trạng thái riêng vào `RUN.json`; từ chối một mục Adaptive khi còn < 10 GB | chưa có |
-| P4 | `v2_final.py crosscheck --flower <dir> --lean <dir> --out <R>/CROSSCHECK.json` (dùng `v2_equivalence_gate.compare`) | hai thư mục giống nhau → `identical = true`; đổi một byte trong `per_user.csv` → false; `hparams` khác → false; ghi sha256 của hai `per_user.csv`; tệp ra không chứa khóa hay giá trị điểm test nào | chưa có |
-| P5 | `v2_final.py analyse --plan results/federated_v2/final_runs/PLAN.json --runs results/federated_v2/final_runs/runs --out results/federated_v2/final_runs/analysis` | trên bảng theo người dùng tổng hợp: **từ chối chạy** khi chưa đủ 15 mục được phân loại hoặc các tệp chứa số test chưa được commit (K17); từ chối bảng của bundle khác, của cấu hình khác PLAN, bảng thiếu người dùng hay trùng người dùng; seed phân kỳ → "không hợp lệ" theo mục 7.7; seed thay bằng lean → dùng, có nhãn; A = X + 0.05 mọi người dùng, ba seed như nhau → "được ủng hộ"; A = X − 0.05 → "bị bác bỏ"; A = X → "không kết luận" với `failed_conditions` đúng; một seed ngược dấu → "không kết luận", điều kiện (iii); hiệu lớn nhưng ba seed tản mát (s_D lớn) → khoảng ràng buộc chứa 0, điều kiện (ii); khoảng ràng buộc khớp công thức mục 6 (so với tính tay); kích thước họ Holm 6 / 1 / 3 / 2 / 5 / 5, `None` và so sánh không hợp lệ → 1.0; MRR = trung bình 1 / hạng; độ lệch chuẩn ddof = 1; F10 dùng SE_Δ của mục 9; các hàm thống kê được nhập từ `gate_stats.py` (kiểm bằng monkeypatch); ItemPop tái lập được so với 0.2397 / 0.4444 (K14); cột ItemPop của đường học = trung bình ItemPop trên đúng các client của vòng | chưa có |
-| P6 | Bước lưu trữ trạng thái riêng và trạng thái chung (trong wrapper) | trên thư mục tổng hợp: chép sang đích, kiểm manifest sha256 từng tệp, chỉ sau đó thay bản gốc bằng liên kết; một tệp sai → không xóa gì, in `[CHECK]` | chưa có |
-| P7 | Cổng tương đương có tùy chọn `--flower-config '<khóa=giá trị …>'` (nối vào `--run-config` của lần chạy Flower, không đổi lần chạy lean) và cổng thứ tư (mục 14.3) | kiểm thử của cổng: khóa được truyền tới lần chạy Flower (đọc lại từ `config` của `results.json`); một khóa đặt `targets="both"` bị từ chối (cổng chỉ validation); bốn `GATE.json` có `passed = true` trên máy trạm | công cụ có sẵn, tùy chọn chưa có; chưa chạy trên máy trạm |
+| P3 | Wrapper `.bug-investigation/run_v2_final_runs.sh` và hàng đợi `scripts/thesis/v2_final_queue.py run` mà nó gọi (mục 14.5) | chạy thử trên bundle tổng hợp (`unpinned=true`, 2 vòng, 2 mục): Flower + lean + đối chiếu + danh sách tệp commit; `flwr` giả trả mã 0 mà không có `results.json` → mục bị phân loại hủy, không phải thành công; lean `invalid_nonfinite` + Flower bị hủy → (b), không chạy lại; Flower bị hủy + lean `ok` → chạy lại với `run_id` mới, sau 3 lần → thay bằng lean có nhãn, ở bất kỳ seed nào; cả hai bị hủy → (f); hết thời gian → nhóm tiến trình bị giết, không còn tiến trình mồ côi; từ chối khởi động khi `PLAN.json` chưa commit, khi `BOUND_PATHS` khác `REG_RUN` hoặc có thay đổi chưa commit, khi K0, K3 hoặc một cổng hỏng; chạy bốn cổng ở bước 0 và commit chúng; bỏ qua **chỉ** mục đã phân loại (a), (b) hoặc thay bằng lean; trước khi 15 mục được phân loại chỉ commit `RUN.json`, `CROSSCHECK.json`, `QUEUE.json` và tệp cổng, sau đó commit các tệp chứa số test trong một commit; terminal không bao giờ in một số test (kiểm bằng cách tìm `test_ndcg10` / `test_hr10` trong đầu ra terminal của lần chạy thử); ghi dung lượng trống và thư mục trạng thái riêng vào `RUN.json`; từ chối một mục Adaptive khi còn < 10 GB. **Như đã xây:** `scripts/foundation/tests/test_v2_final_queue.py`, 121 ca, với `flwr`, lean và cổng giả trong kho git tạm có `origin` trần; các lệnh giả in chuỗi giống số test để một rò rỉ ra terminal bị thấy; 2 ca chậm (hai mục thật Flower + lean trên bundle tổng hợp; một lần chạy Flower thật hết thời gian không để lại tiến trình nào); thêm các quy tắc v1.2 của mục 3 (điểm 1–8), mục 7.7 (làm lại mục dừng), K2, K10, K11, K13, K17, tệp `.gitignore`, chỉ mục git bị khóa, wrapper là bash hợp lệ và gọi đúng hàng đợi | **xong** (`abd8888`, `659b46e`); chưa chạy trên máy trạm |
+| P4 | `v2_final.py crosscheck --flower <dir> --lean <dir> --out <R>/CROSSCHECK.json` (dùng `v2_equivalence_gate.compare`) | hai thư mục giống nhau → `identical = true`; đổi một byte trong `per_user.csv` → false; `hparams` khác → false; ghi sha256 của hai `per_user.csv`; tệp ra không chứa khóa hay giá trị điểm test nào. **Như đã xây:** `test_v2_final.py`, 6 ca `test_crosscheck_*` (thêm: thiếu `results.json` → không trùng) | **xong** (`46f0f09`) |
+| P5 | `v2_final.py analyse --plan results/federated_v2/final_runs/PLAN.json --runs results/federated_v2/final_runs/runs --out results/federated_v2/final_runs/analysis` | trên bảng theo người dùng tổng hợp: **từ chối chạy** khi chưa đủ 15 mục được phân loại hoặc các tệp chứa số test chưa được commit (K17); từ chối bảng của bundle khác, của cấu hình khác PLAN, bảng thiếu người dùng hay trùng người dùng; seed phân kỳ → "không hợp lệ" theo mục 7.7; seed thay bằng lean → dùng, có nhãn; A = X + 0.05 mọi người dùng, ba seed như nhau → "được ủng hộ"; A = X − 0.05 → "bị bác bỏ"; A = X → "không kết luận" với `failed_conditions` đúng; một seed ngược dấu → "không kết luận", điều kiện (iii); hiệu lớn nhưng ba seed tản mát (s_D lớn) → khoảng ràng buộc chứa 0, điều kiện (ii); khoảng ràng buộc khớp công thức mục 6 (so với tính tay); kích thước họ Holm 6 / 1 / 3 / 2 / 5 / 5, `None` và so sánh không hợp lệ → 1.0; MRR = trung bình 1 / hạng; độ lệch chuẩn ddof = 1; F10 dùng SE_Δ của mục 9; các hàm thống kê được nhập từ `gate_stats.py` (kiểm bằng monkeypatch); ItemPop tái lập được so với 0.2397 / 0.4444 (K14); cột ItemPop của đường học = trung bình ItemPop trên đúng các client của vòng. **Như đã xây:** `test_v2_final.py`, 76 ca còn lại (trong đó 23 ca `test_analyse_*`; thêm: từ chối tệp chứa số test thêm trong hơn một commit, khóa "test" trong `RUN.json`, nhật ký được git theo dõi, mục 5–9 khác ở `REG_RUN` hay ở HEAD, công cụ khác bản ở `REG_RUN`, `--unpinned` trên bundle đã ghim; p NaN; tổng theo thứ tự tăng dần; F2 / F4 / F7 với cấu hình thiếu seed) | **xong** (`46f0f09`, `abd8888`) |
+| P6 | Bước lưu trữ trạng thái riêng và trạng thái chung (trong hàng đợi) | trên thư mục tổng hợp: chép sang đích, kiểm manifest sha256 từng tệp, chỉ sau đó thay bản gốc bằng liên kết; một tệp sai → không xóa gì, in `[CHECK]`. **Như đã xây:** `test_v2_final_queue.py`, 10 ca có `archive` trong tên (thêm: liên kết không trỏ vào kho lưu trữ; không có gốc lưu trữ; tiến trình của hàng đợi đang chạy; lỗi chép, bản sao không đọc được, thiếu chỗ đều cho `archive_failed` chứ không làm hàng đợi hỏng (mã 2), và hàng đợi đi tiếp) | **xong** (`abd8888`, `659b46e`) |
+| P7 | Cổng tương đương có tùy chọn `--flower-config '<khóa=giá trị …>'` (nối vào `--run-config` của lần chạy Flower, không đổi lần chạy lean) và cổng thứ tư (mục 14.3) | kiểm thử của cổng: khóa được truyền tới lần chạy Flower (đọc lại từ `config` của `results.json`); một khóa đặt `targets="both"` bị từ chối (cổng chỉ validation); bốn `GATE.json` có `passed = true` trên máy trạm. **Như đã xây:** `scripts/foundation/tests/test_v2_equivalence_gate.py`, 20 ca (1 ca chậm: một cổng thật một phương pháp trên bundle đã ghim, chỉ validation, đọc lại khóa từ `results.json`); khóa do cổng tự đặt, khóa lạ, khóa lặp, giá trị chuỗi không có nháy kép và `targets` khác `"valid"` bị từ chối trước khi chạy | **tùy chọn xong** (`abd8888`); bốn cổng chưa chạy trên máy trạm (hàng đợi chạy chúng ở bước 0) |
 | P8 | Tinh chỉnh xong (K1); `PLAN.json` được dựng (P1) và commit | K1, K2 | chưa |
+
+**Còn mở trước mục 1:** commit và đẩy v1.2 (P0); tinh chỉnh xong và đạt (K1); `PLAN.json` dựng và commit (P8, K2); tiền kiểm trên
+laptop tại `REG_RUN` (mục 14.2); trên máy trạm: môi trường của wrapper và bốn cổng (bước 0, K4). **Chưa chắc cho đến khi ở máy
+trạm** (phản biện hàng đợi): phiên bản `flwr` / `ray` ở đó (`local-simulation` chạy như một tiến trình con); một cụm Ray lạ hay
+`RAY_ADDRESS` (hàng đợi kiểm ở bước 0 và trước mỗi lần thử Flower); dung lượng trống của ổ lưu trữ HDD (thiếu chỗ → `[CHECK]`, giữ
+trạng thái trên NVMe).
 
 ### 14.2. Tiền kiểm trên laptop tại `REG_RUN`
 
 ```bash
-REPO=$(git rev-parse --show-toplevel)
+REPO=$(git rev-parse --show-toplevel); cd "$REPO"
+git fetch origin                     # K0 (b): plan đọc origin/registration/v2-final-runs đã fetch
 for m in federated-baseline-cf federated-personalized-cf federated-pfedrec federated-adaptive-personalized-cf; do
   (cd "$REPO/$m" && FEDREC_SKIP_SLOW=1 PYTHONPATH="$REPO/scripts/foundation:$REPO/$m" \
      python -m pytest tests/test_v2_method.py -q -p no:cacheprovider) || echo "FAIL: $m"
 done
 (cd "$REPO/scripts/foundation" && python -m pytest tests/test_v2_server.py tests/test_v2_tuning.py -q -p no:cacheprovider) || echo "FAIL: runner"
 (cd "$REPO/federated-v2" && PYTHONPATH="$REPO/scripts/foundation:$REPO/federated-v2" python -m pytest tests -q -p no:cacheprovider) || echo "FAIL: federated-v2"
-# kiểm thử của v2_final.py (P1, P4, P5) và của cổng (P7) — đường dẫn do người xây công cụ ghi vào mục 15
-git diff --quiet 5a91cac REG_RUN -- scripts/foundation/fedrec_foundation federated-baseline-cf/federated_baseline_cf \
+# các công cụ (P1, P3–P7): 98 + 121 + 20 ca; 3 ca chậm chạy Flower thật (FEDREC_SKIP_SLOW=1 bỏ chúng; ghi lại nếu bỏ)
+(cd "$REPO/scripts/foundation" && python -m pytest tests/test_v2_final.py tests/test_v2_final_queue.py \
+   tests/test_v2_equivalence_gate.py -q -p no:cacheprovider) || echo "FAIL: tools"
+bash -n "$REPO/.bug-investigation/run_v2_final_runs.sh" || echo "FAIL: wrapper"
+CODE_PATHS="scripts/foundation/fedrec_foundation federated-baseline-cf/federated_baseline_cf \
   federated-personalized-cf/federated_personalized_cf federated-pfedrec/federated_pfedrec \
-  federated-adaptive-personalized-cf/federated_adaptive_personalized_cf data/derived_v2 && echo "K3 ok"
-git merge-base --is-ancestor S_ADD REG && echo "K0 FAIL" || echo "K0 ok (S_ADD không là tổ tiên của REG)"
+  federated-adaptive-personalized-cf/federated_adaptive_personalized_cf data/derived_v2"
+BOUND_PATHS="$CODE_PATHS federated-v2 scripts/thesis/v2_final.py scripts/thesis/v2_equivalence_gate.py \
+  scripts/thesis/gate_stats.py .bug-investigation/run_v2_final_runs.sh scripts/thesis/v2_final_queue.py \
+  results/federated_v2/final_runs/PLAN.json scripts/thesis/v2_tuning.py scripts/thesis/__init__.py"
+REG_RUN=$(git log -1 --format=%H -- $BOUND_PATHS)
+REG=$(python -c "import json; print(json.load(open('results/federated_v2/final_runs/PLAN.json'))['registration_commit'])")
+S_ADD=$(git log --reverse --diff-filter=A --format=%H -- results/federated_v2/tuning_seed7/runs/SELECTED.json | head -1)
+git status --porcelain -- $BOUND_PATHS | grep -q . && echo "K11 FAIL (thay đổi chưa commit)" || echo "K11 ok"
+git diff --quiet 5a91cac "$REG_RUN" -- $CODE_PATHS && echo "K3 ok" || echo "K3 FAIL"
+git merge-base --is-ancestor "$S_ADD" "$REG" && echo "K0 FAIL" || echo "K0 ok (S_ADD không là tổ tiên của REG)"
+git merge-base --is-ancestor "$REG" "$REG_RUN" && echo "K0 ok (REG là tổ tiên của REG_RUN)" || echo "K0 FAIL"
 python scripts/thesis/v2_final.py plan --selected results/federated_v2/tuning_seed7/runs/SELECTED.json \
-  --table results/federated_v2/tuning_seed7/runs/TUNING_TABLE.csv --registration REG --out /tmp/PLAN.check.json \
-  && cmp /tmp/PLAN.check.json results/federated_v2/final_runs/PLAN.json && echo "K2 ok"
+  --table results/federated_v2/tuning_seed7/runs/TUNING_TABLE.csv --registration "$REG" --out /tmp/PLAN.check.json \
+  && cmp /tmp/PLAN.check.json results/federated_v2/final_runs/PLAN.json && echo "K2 ok"   # plan cũng kiểm K0 (a), (b), (d)
 ```
 
-Số kiểm thử qua được ghi vào `RESULT.md` (bảng 0).
+Số kiểm thử qua được ghi vào `RESULT.md` (bảng 0). Trên máy trạm, cùng các kiểm này (trừ kiểm thử) được hàng đợi làm lại ở bước 0
+(mục 14.5).
 
-### 14.3. Bốn cổng tương đương (chạy bởi wrapper ở bước 0, trên máy trạm, trước mục 1; K4)
+### 14.3. Bốn cổng tương đương (chạy bởi hàng đợi ở bước 0, trên máy trạm, trước mục 1; K4)
 
 ```bash
 G=results/federated_v2/final_runs/GATE_WORKSTATION
@@ -842,65 +970,109 @@ python scripts/thesis/v2_equivalence_gate.py --out $G/final_keys \
   --flower-config 'save-states="all" wandb-enabled=true wandb-project="federated-cf-protocol-v2" wandb-entity="vinh-federated-learning"'
 ```
 
-(mặc định: seed 38, 3 vòng, 2% client, `min_repeats` 5; chỉ validation. Cổng thứ hai phủ biến thể chính, cổng thứ ba dùng thiết lập
-của cổng `rowwise` đã qua trên laptop (gộp theo hàng, K = 2, lr 0.05), nay ở seed mặc định 38, cổng thứ tư dùng các khóa của các
-lần chạy cuối (lưu trạng thái mỗi vòng, W&B bật) trên lần chạy Flower. `--flower-config` là P7. Một cổng đã commit được dùng lại
-ở lần khởi động sau nếu cùng máy và commit của nó không khác `REG_RUN` ở `BOUND_PATHS`.)
+(mặc định: seed 38, 3 vòng, 2% client, `min_repeats` 5; chỉ validation. Hàng đợi chạy mỗi lệnh ở gốc repo bằng trình thông dịch
+của wrapper, trong một nhóm tiến trình riêng, tối đa 4 giờ, nhật ký vào `$G/<tên>.log`. Cổng thứ hai phủ biến thể chính, cổng thứ
+ba dùng thiết lập của cổng `rowwise` đã qua trên laptop (gộp theo hàng, K = 2, lr 0.05), nay ở seed mặc định 38, cổng thứ tư dùng
+các khóa của các lần chạy cuối (lưu trạng thái mỗi vòng, W&B bật) trên lần chạy Flower: `GATE.json` của nó phải cho
+`save_states = "all"` ở phía Flower (lean: `none`); nó tạo bốn lần chạy W&B và bốn thông báo trong project
+`federated-cf-protocol-v2` (chỉ số validation). `--flower-config` là P7. Một cổng đã commit được dùng lại ở lần khởi động sau chỉ
+khi thỏa mọi điều kiện K4 (cùng máy, commit không khác `REG_RUN` ở `BOUND_PATHS`, thiết lập đăng ký, `save_states` từng phía, chỉ
+validation, cây sạch; B3); thư mục cổng khác có sẵn được chuyển sang `$G/superseded/<tên>.<n>` và cổng chạy lại.)
 
 ### 14.4. Khởi động
 
 `scripts/remote/start_run.sh .bug-investigation/run_v2_final_runs.sh v2final` (quy trình `/train-remote`; `MIN_FREE_GB` mặc định
 40 của `start_run.sh` giữ nguyên). Một wrapper chạy cả hàng đợi; khởi động lại cùng lệnh sẽ tiếp tục từ mục chưa xong. Laptop
-không đẩy lên nhánh này trong suốt hàng đợi.
+không đẩy lên nhánh này trong suốt hàng đợi. Wrapper là một tệp bash mỏng: nó kiểm môi trường của máy (mục 14.5, bước 0) rồi gọi
+`python scripts/thesis/v2_final_queue.py run --archive-root "$ARCHIVE_ROOT"` (biến môi trường `ARCHIVE_ROOT` đổi gốc lưu trữ, mặc
+định `/mnt/nfs-data/vinh_dataset/movie-rec`, như `finish_run.sh`; các tùy chọn chỉ dành cho kiểm thử bị từ chối trên checkout của
+công cụ).
 
-### 14.5. Các bước của wrapper (yêu cầu cho P3; `F=results/federated_v2/final_runs`)
+**Mã thoát** (wrapper trả mã của hàng đợi):
 
-0. **Tiền kiểm (mỗi lần khởi động):** có `PLAN.json`, `README.md`; `REG_RUN` = `git log -1 --format=%H -- BOUND_PATHS` (chưa commit
-   → dừng). Dừng nếu `git diff REG_RUN HEAD` khác rỗng trên `BOUND_PATHS`, hoặc có thay đổi chưa commit ở đó. Dừng nếu K3 sai
-   (`git diff --quiet 5a91cac REG_RUN -- CODE_PATHS`) hoặc K0 sai (`git merge-base --is-ancestor S_ADD REG` đúng, hoặc
-   `git merge-base --is-ancestor REG REG_RUN` sai; `REG` đọc từ `PLAN.json`). Bundle ghim nạp được; `flwr`, `ray`, `torch`, `numpy`,
-   `pandas`, `wandb` nhập được và W&B đã đăng nhập. Chạy bốn cổng (mục 14.3) nếu chưa có cổng hợp lệ cho máy và mã này; một cổng
-   hỏng → dừng. Ghi `QUEUE.json` (máy, phiên bản, số lõi, bộ nhớ, dung lượng trống, `REG`, `REG_RUN`, kết quả K0/K3/K4, tổng
-   `expected_minutes` của các mục chưa xong); commit `QUEUE.json` và tệp cổng. Khóa `flock` trên `$F/runs/.lock`.
-1. Với mỗi mục theo thứ tự của `PLAN.json`: bỏ qua **chỉ** khi `RUN.json` đã commit có phân loại (a), (b) hoặc thay bằng lean; một
-   mục dừng ở (d)/(e)/(f) được làm lại sau khi nguyên nhân được ghi ở mục 15 (mục 7.7).
-2. Ghi dung lượng trống của hệ tệp chứa trạng thái riêng; dừng nếu dưới ngưỡng (K13).
-3. Khởi động lần chạy lean ở nền (bỏ qua nếu `$R/lean/results.json` đã có), đầu ra vào `$R/lean.log`.
-4. Chạy Flower dưới `timeout <T>` trong một nhóm tiến trình riêng, đầu ra vào `$R/flower.log`; hết thời gian → giết cả nhóm và chờ;
-   tìm thư mục `run_id` mới duy nhất dưới `$R/flower/<m>/`; thành công **chỉ** khi `results.json` có `status == "ok"`.
-5. Chờ lean; phân loại (a)–(f) (mục 3); chạy lại theo quy tắc (tối đa 3 lần thử mỗi đường); sau 3 lần Flower bị hủy với lean `ok`:
-   thay bằng lean có nhãn; (d) hoặc (e)/(f) sau 3 lần → in `[CHECK]`, ghi `RUN.json`, commit, dừng hàng đợi. Terminal chỉ in mục,
-   lần thử, trạng thái và phân loại.
-6. `v2_final.py crosscheck` → `$R/CROSSCHECK.json`.
-7. Ghi `$R/RUN.json` (kèm `REG_RUN` của lần khởi động); commit **chỉ** `RUN.json` và `CROSSCHECK.json` với thông điệp
-   `chore(results): protocol v2 final run <c> seed <S> classified`; đẩy lên nhánh.
-8. Lưu trữ (mặc định; câu hỏi mở 1): chép thư mục trạng thái riêng và các `global_state_round_*.pt` / `server_state_round_*.npz` sang
-   `$ARCHIVE_ROOT/federated_v2/final_runs/<c>/seed<S>/<run_id>/` (`ARCHIVE_ROOT` mặc định `/mnt/nfs-data/vinh_dataset/movie-rec`,
-   như `finish_run.sh`), kiểm manifest sha256, rồi thay bản gốc bằng liên kết; ghi vào `RUN.json` (commit nhỏ thứ hai). Không bao
-   giờ chép trạng thái của một lần chạy **đang** chạy sang HDD.
-9. Sang mục tiếp theo. Một liên kết Flower tại một thời điểm.
-10. **Sau khi cả 15 mục được phân loại:** commit trong **một** commit mọi `results.json`, `per_user.csv`, `per_user.csv.meta.json`
-    của cả hai đường và `runs/RUNS_SHA256.txt`, thông điệp `chore(results): protocol v2 final runs — per-user tables (all fifteen
-    items classified)`; đẩy; in `[DONE] 15/15 classified` (không số nào).
+| Mã | Nghĩa |
+|---|---|
+| 0 | hàng đợi xong (hoặc không còn gì để làm) |
+| 1 | hàng đợi dừng ở một mục (`[CHECK]`): (d), (e)/(f) sau ba lần, hay một lần dừng khác của mục 7.7; cũng là mã của wrapper khi tiền kiểm môi trường của chính nó hỏng (dòng `[final] ABORT`, chưa chạy gì) |
+| 2 | hàng đợi hỏng (lỗi không lường trước; vết lỗi chỉ trong `runs/queue_crash.log`, terminal chỉ in tên lỗi); không mục nào được phân loại do lỗi đó; tìm nguyên nhân trước khi khởi động lại |
+| 3 | bị từ chối ở bước 0: không chạy gì, không commit gì |
+| 130 | bị ngắt (SIGINT, SIGTERM, SIGHUP): mọi tiến trình của lần thử đang chạy bị giết, lần thử được ghi là bị ngắt (tính vào ba lần thử); chạy lại cùng lệnh để tiếp tục |
+
+`v2_final.py`: 0 xong; 1 `crosscheck` thấy hai lần chạy không trùng; 3 một kiểm tra đăng ký từ chối (không ghi gì, không in số nào).
+
+### 14.5. Các bước của wrapper và hàng đợi (như đã xây, P3, P6; `F=results/federated_v2/final_runs`)
+
+0. **Tiền kiểm (mỗi lần khởi động).** *Wrapper:* về gốc repo; trình thông dịch `PY` ghi trong wrapper (nếu không chạy được thì
+   `python3`) và `flwr` nằm cạnh nó trên `PATH`; có `v2_final_queue.py`, `README.md`, `PLAN.json`; có `git` và `flock`; nhập được
+   `flwr`, `ray`, `torch`, `numpy`, `pandas`, `scipy`, `wandb`; W&B đã đăng nhập; bundle đã ghim nạp được; khóa `flock -n` trên
+   `$F/runs/.lock` (một wrapper khác đang chạy → dừng); in máy và phiên bản. Hỏng → `[final] ABORT`, mã 1, chưa chạy gì. *Hàng đợi*
+   (`v2_final_queue.py run`): có `PLAN.json` và `README.md`; `PLAN.json` đúng cấu trúc (15 mục theo thứ tự, `readme_rules_sha256`,
+   `tuning_hparams`; K2); chỉ mục git không bị khóa (`index.lock`); `PLAN.json` đã commit như trên đĩa; thư mục, `--out` của lean,
+   `timeout_seconds` và lệnh của mọi mục là của `v2_final.py` (K2); không `RAY_ADDRESS`, không tệp cụm Ray; mọi đường dẫn ràng buộc
+   có trong HEAD, `REG_RUN` = `git log -1 --format=%H -- BOUND_PATHS`, `git diff REG_RUN HEAD` rỗng trên `BOUND_PATHS` (giữ dù định
+   nghĩa làm nó rỗng; B2), không có thay đổi chưa commit ở đó (K11); K3 (`git diff --quiet 5a91cac REG_RUN -- CODE_PATHS`); K0 (`REG`
+   của `PLAN.json` có trong kho; `S_ADD` có — nếu không, bảng tinh chỉnh chưa được commit (K1) — và bằng `selected_added_commit`;
+   `S_ADD` không là tổ tiên của `REG`; `REG` là tổ tiên của `REG_RUN`); hash mục 5–9 tại HEAD và `REG_RUN` (mục 7.12); các mục đã
+   chạy: mục dừng cần một commit README sau lần dừng (mục 7.7), mục khác cùng máy, cùng phiên bản thư viện (K10) và cùng mã (K11);
+   không tiến trình nào của lần trước còn sống (K13); bốn cổng (mục 14.3, K4). Rồi `QUEUE.json`, commit cùng tệp cổng (thông điệp
+   `chore(results): protocol v2 final runs — queue start on <máy> (K0/K3/K4)`), đẩy. Mọi từ chối → `[CHECK] REFUSED at step 0`,
+   mã 3, không chạy gì, không commit gì.
+1. Mỗi mục theo thứ tự của `PLAN.json`: mục đã phân loại (a), (b) hay thay bằng lean được bỏ qua (chỉ làm nốt commit bị cắt của bước
+   7 hay lưu trữ chưa xong của bước 8); mục dừng ở (d)/(e)/(f) được chuyển sang `superseded/runs/<c>/seed<S>.<n>` (commit riêng)
+   rồi làm lại (mục 7.7).
+2. Dung lượng trống của hệ tệp chứa trạng thái riêng ≥ 10 GB (Adaptive) / 3 GB (khác), GB = 10⁹ byte; dưới ngưỡng → dừng (K13).
+   Kiểm lại trước mỗi lần thử.
+3. Bước tiếp theo theo bảng và các điểm 1–8 của mục 3 (chạy cả hai / chỉ Flower / chỉ lean). Trước lần thử Flower thứ 2 và 3: chờ
+   30 phút. Trước mỗi lần thử: dung lượng, mã không đổi (K11), môi trường Flower (mục 3, điểm 3). Các lần thử được ghi vào
+   `RUN.json` **trước** khi chạy. Lean: ở nền, nhóm tiến trình riêng, trong `scripts/foundation`, `OMP_NUM_THREADS=1`, đầu ra vào
+   `$R/lean.log`; một thư mục `lean/` dở dang được đổi tên `lean.aborted.<n>` trước.
+4. Flower: nhóm tiến trình riêng, ở gốc repo, đầu ra vào `$R/flower.log`; thời gian chờ T như mục 3; đúng một thư mục `run_id` mới
+   dưới `$R/flower/<m>/` (hai thư mục → dừng, K15); thành công **chỉ** khi `results.json` có `status == "ok"`. Khi mỗi lần chạy
+   kết thúc: trạng thái, thư mục, vòng lưu cao nhất, khóa nguồn gốc vào `RUN.json`. Sau lần thử: commit `RUN.json` (`chore(results):
+   protocol v2 final run <c> seed <S> attempt recorded`), đẩy; tiến trình sống sót → dừng (K13).
+5. Lặp 3–4 cho đến một phân loại (mục 3); K10 / K11 trên mỗi `results.json` mới.
+6. `v2_final.crosscheck` → `$R/CROSSCHECK.json` (mọi mục đã phân loại hoặc đã dừng; một lỗi → không trùng).
+7. `RUN.json` (`classification`, `lean_substituted`, `crosscheck_identical`, `stopped`, `stop_reason`, `reg_run`, `host`,
+   `classified_at`); commit **chỉ** `RUN.json` và `CROSSCHECK.json` (`chore(results): protocol v2 final run <c> seed <S>
+   classified`); đẩy. (d), hoặc (e)/(f) sau ba lần → `[CHECK]`, dừng (mã 1).
+8. Lưu trữ (mặc định; câu hỏi mở 1), sau khi mục được phân loại: trạng thái chung (`global_state_round_*.pt`,
+   `server_state_round_*.npz`) và thư mục trạng thái riêng của **mọi** lần thử Flower của mục (kể cả lần bị hủy) chép sang
+   `$ARCHIVE_ROOT/federated_v2/final_runs/<c>/seed<S>/<run_id>/{global,private}/`: kiểm trước có đủ chỗ cho mọi bản sao; ghi một
+   `MANIFEST.sha256` cho mục (định dạng `sha256sum -c`); đọc lại mọi bản sao và so với manifest; chỉ sau đó thay từng bản gốc bằng
+   liên kết. Gốc lưu trữ không có (HDD chưa gắn) → không tạo, giữ trạng thái; bản sao sai, lỗi I/O, thiếu chỗ → `[CHECK]`, giữ bản
+   gốc, hàng đợi đi tiếp; không lưu trữ khi một tiến trình của hàng đợi còn chạy. Kết quả vào `RUN.json` → `private_state`; commit
+   (`… states archived`), đẩy. Mục (a) có số trạng thái riêng khác số người dùng → dừng sau commit này (K13). Trạng thái của mục đã
+   dừng ở lại NVMe.
+9. Sang mục tiếp theo. Một lần chạy Flower tại một thời điểm.
+10. **Sau khi cả 15 mục được phân loại:** viết `runs/RUNS_SHA256.txt` (K15) và commit trong **một** commit nó cùng mọi
+    `results.json`, `per_user.csv`, `per_user.csv.meta.json` của mọi thư mục Flower, của `lean/`, `lean.aborted.*` và của
+    `superseded/runs/`, thông điệp `chore(results): protocol v2 final runs — per-user tables (all fifteen items classified)`; đẩy;
+    in `[DONE] 15/15 classified` (không số nào).
+
+Một lần đẩy hỏng chỉ in `[CHECK]` và không dừng hàng đợi (commit đi theo lần đẩy sau); lịch sử được tích hợp bằng merge, không bao
+giờ rebase. Một lỗi không lường trước của hàng đợi → mã 2 (một lần dừng theo quy tắc là mã 1).
 
 ### 14.6. Sau khi chạy
 
 1. Laptop: `git pull` (merge, không rebase).
 2. Kiểm K0–K17 (mục 8) từ các tệp đã commit; chạy lại `compare` cho 15 mục từ các tệp đã commit (K12).
-3. `python scripts/thesis/v2_final.py analyse --plan $F/PLAN.json --runs $F/runs --out $F/analysis` tại công cụ của `REG_RUN` của
-   mục 1 (K16).
+3. `python scripts/thesis/v2_final.py analyse --plan $F/PLAN.json --runs $F/runs --out $F/analysis` với công cụ của `REG_RUN` của
+   mục 1, ở một commit có mục 5–9 đúng `readme_rules_sha256` của `PLAN.json` (K0, K16, K17; `analyse` từ chối nếu không, mã 3).
 4. Điền `RESULT.md` (mọi bảng, phán định, F1–F10, câu báo cáo, dòng "ai đã thấy số test nào"); README: dòng trạng thái thành
    `ĐÃ CHẠY` và một dòng ở mục 15. Rồi chuyển sang phản biện kết quả (methodology-critic + numbers-auditor) trước khi bất kỳ số nào
    vào báo cáo cho GVHD hay luận văn; báo cáo cho GVHD theo quyết định 8 (mục 13.3).
 
 ### 14.7. Gián đoạn và chạy lại
 
-- Hàng đợi khởi động lại được: mục đã phân loại (a), (b) hoặc thay bằng lean được bỏ qua; lần chạy Flower dở dang giữ thư mục của nó
-  (nhãn `aborted` trong `RUN.json`) và trạng thái riêng dở dang được lưu trữ hoặc xóa theo câu hỏi mở 1 sau khi ghi; lần chạy lại có
-  `run_id` mới. Lần chạy lean dở dang (không có `results.json`) được đổi tên `lean.aborted.<n>`.
+- Hàng đợi khởi động lại được: mục đã phân loại (a), (b) hoặc thay bằng lean được bỏ qua; một lần thử dở dang (không có
+  `results.json`) được ghi là bị ngắt (`interrupted: true`, `results_status: null`) và **tính** vào ba lần thử (mục 3, điểm 2); thư
+  mục Flower của nó được giữ, lần chạy lại có `run_id` mới; lần chạy lean dở dang được đổi tên `lean.aborted.<n>`. Trạng thái riêng
+  của các lần thử bị hủy được lưu trữ (không xóa) sau khi mục được phân loại (mục 14.5, bước 8). Mục dừng ở (d)/(e)/(f) được làm lại
+  theo mục 7.7 (commit README sau lần dừng; chuyển sang `superseded/`).
 - Mỗi lần khởi động lại được ghi một dòng trong `RESULT.md` (ngày, mục, dòng báo lỗi, lần thử) và một bản `QUEUE.json` mới. Nhật ký
   ghi nối tiếp; nhật ký chung của `start_run.sh` bị ghi đè khi khởi động lại, nên dòng báo lỗi được chép trước.
-- Không có kết quả nào bị ghi đè: runner từ chối thư mục đã có `results.json`; wrapper từ chối làm lại mục đã phân loại.
+- Không có kết quả nào bị ghi đè: runner từ chối thư mục đã có `results.json`; hàng đợi không làm lại mục đã phân loại, và chuyển
+  (không xóa) một mục đã dừng trước khi làm lại nó.
 - Cho đến bước 10, các tệp chứa số test chỉ có trên máy trạm; nếu chúng mất, các mục liên quan được chạy lại (tất định).
 
 ## 15. Nhật ký thay đổi
@@ -910,3 +1082,4 @@ không đẩy lên nhánh này trong suốt hàng đợi.
 | 2026-12-15 | 1.0 | Đăng ký trước, viết khi tinh chỉnh đang chạy và **trước khi bảng tinh chỉnh được thấy**: câu hỏi, đầu vào (số tính lại từ tệp, chỉ đọc; không số test nào của mô hình đã huấn luyện), giao thức và phân loại kết quả, 15 ô, chấm điểm, thống kê, quy tắc H1/H2/sàn, kiểm tra tin cậy K0–K16, dự đoán F1–F10, chẩn đoán, đầu ra, chi phí, quyết định Q1–Q19, câu hỏi mở 1–12, kế hoạch chạy P0–P8; mẫu `RESULT.md`. Commit `69e2e87` (15/12/2026 20:15 +07); đẩy lên `origin/registration/v2-final-runs` ngày 15/12/2026, khi `origin/feat/clean-retraining-campaign` còn ở `87c84af` (không có kết quả tinh chỉnh) | — |
 | 2026-12-15 | 1.1 | Sau phản biện (`_workspace/A-v2-final-runs/02_review_findings_statistics.md` F-01…F-18, `02_review_findings_protocol.md` P-F01…P-F16, `02_numbers_audit.md`, `03_fix_list.md`), vẫn **trước khi bất kỳ kết quả tinh chỉnh nào được thấy**: `results/federated_v2/tuning_seed7/runs/` chỉ có `.gitignore` và một `.lock` rỗng (0 byte, 15/12 19:48); `origin/feat/clean-retraining-campaign` ở `87c84af`; `origin/registration/v2-final-runs` ở `69e2e87`; HEAD `acb2ca5` (thay đổi "chỉ validation" của `federated-v2`) trên `b9af239` (phần ghi W&B). **Quyết định của tác giả, 15/12/2026, trước khi có bất kỳ kết quả tinh chỉnh nào (E11), ghi là quyết định của tác giả, không phải mặc định của người điều phối:** (1) điều kiện (ii) dùng khoảng gồm phương sai giữa seed và điều kiện (iii) được giữ — **xác nhận**; (2) không ngưỡng hiệu tối thiểu cho phán định, biên diễn đạt m = 0.01 NDCG — **xác nhận**; (3) GVHD **không** được báo trước các lần chạy; thay vào đó cam kết: mọi phán định, kể cả âm, được báo cho cô dù kết quả thế nào, dừng sau mục 1 kèm báo cáo đủ mọi mục đã chạy — **chọn**; không có điều kiện tiên quyết "báo GVHD trước mục 1", câu hỏi đó đóng; (4) đẩy bản đăng ký lên nhánh riêng `registration/v2-final-runs` — **chọn**, đã làm cho v1.0, v1.1 sẽ được đẩy ngay khi commit; K0 kiểm tổ tiên và nhánh remote, merge không bao giờ rebase; câu hỏi đó đóng. Các quyết định 3, 4, 5, 6, 7 và phần "tổ tiên, merge" của 9 (mục 13.3) là của người điều phối, ràng buộc từ v1.1. **Hai điểm chặn:** câu "không phân định" nay nêu điều kiện không thỏa, kèm câu độ nhạy (F-02); mọi câu hỏi mở từng đổi quy tắc có một mặc định ràng buộc (mục 13.3), thay đổi sau bảng tinh chỉnh là sai lệch với phán định theo mặc định báo cáo trước (P-F01, mục 7.12). **Thống kê:** điều kiện (ii) dùng khoảng gồm biến thiên giữa seed, khoảng bootstrap chỉ mô tả (F-01); mức theo người dùng và đặc tính vận hành (F-01, F-11); biên diễn đạt 0.01 (F-12); "cỡ độ lớn" (F-16). **Họ mới:** "Nơi đặt" (F-09), sàn sparse (F-05); sàn có điều kiện dấu theo seed (F-13). **Câu báo cáo:** viết lại theo F-02, F-03, F-04, F-06, F-10, F-12, F-13, F-18; "không kết luận" cho một so sánh, "không phân định" chỉ cho H1. **Vai trò:** H1 cho C2, H2 và "Nơi đặt" cho C1, theo `thesis/chapters/01_introduction.tex` (F-08); sai lệch Q20, Q21. **Giao thức:** lean thay thế ở mọi seed sau ba lần hủy (P-F03); hai nhánh khi lệch, chạy lại cả 15 mục (P-F04, F-17, Q22); tinh chỉnh không đạt (P-F06); dừng giữa chừng có báo cáo đủ (F-07); GVHD (P-F02); K0 bằng tổ tiên, merge không rebase (P-F07, quyết định 9, Q23); `per_user.csv` của lean luôn commit (P-F08); K15 chỉ cho tệp kết quả (P-F09); `REG_RUN` theo `BOUND_PATHS`, ghi theo mục (P-F10); hai danh sách số cũ / số mới và câu cố định (P-F11); không số test nào trước khi phân loại xong, K17 (P-F12); cổng thứ tư và tùy chọn `--flower-config`, cổng chạy ở bước 0 (P-F13); E9, E10, ItemPop "trên danh sách v2" (P-F14); giết nhóm tiến trình, loại (f) (P-F15); W&B đã commit `b9af239`, `wandb-entity` ghim, K10 so với tinh chỉnh, E4 dẫn khóa tệp, `QUEUE.json` (P-F16). **Dự đoán:** F1 sửa câu về B2 (kiểm toán, ghi chú 4), F6 nêu rủi ro nhiễu, F8 bỏ lập luận (4) sai (F-15), F10 quy tắc ±2 SE và bằng chứng ngược chiều của E9 (F-14). **Số:** E6 không ghi số tệp cố định; hai cách đo trạng thái riêng của Adaptive; "Giai đoạn 1.5" → thiết kế mục 8, Giai đoạn 1, mục 5. **Câu hỏi mở:** còn 3, không câu nào đổi quy tắc (mục 13.2); không thêm điều kiện tiên quyết "báo GVHD trước mục 1" mà phản biện đề xuất (lựa chọn 3 của tác giả). **Sửa số:** mã đầy đủ của v1.0 là `69e2e87dd55f256f0b634a7775512024955c705f` (bản nháp ghi sai phần đuôi). Số tính lại khi viết v1.1: `git diff 5a91cac acb2ca5 -- CODE_PATHS` rỗng; E9 từ bốn `results.json`; E10 từ `itempop_per_user.csv`; xác suất của F6 (giải tích, χ² 2 bậc tự do); t₀.₉₇₅,₂ = 4.30 | mục 2.1–2.4 (trừ ghi chú), 2.2.1, 4, 5; lưới; siêu tham số (chỗ trống); hướng và ngưỡng của F1–F9; hướng của F10 |
 | 2026-12-15 | 1.1 | Đã commit: v1.1 = `43bbd8a` (`43bbd8a167c58c63b3a87dfa30f9f68ae8d13d55`), đẩy lên `origin/registration/v2-final-runs` cùng ngày, khi `origin/feat/clean-retraining-campaign` vẫn ở `87c84af` (chưa có kết quả tinh chỉnh nào). Dòng này và mã commit ở đầu tệp là thay đổi duy nhất của commit kế tiếp | mục 1–14 |
+| 2026-12-16 | 1.2 | **Công cụ đã xây; mọi cách đọc v1.1 của các công cụ được ghi trước bảng tinh chỉnh.** **Không có kết quả tinh chỉnh nào khi viết** — kiểm ngày 15/12/2026 lúc 23:49 và lại ngày 16/12/2026 lúc 00:02 +07 (đồng hồ laptop), mỗi lần sau `git fetch origin`: `git log origin/feat/clean-retraining-campaign -1` = `87c84af` (commit cuối của bản đăng ký tinh chỉnh, 15/12 19:48); `ls -A results/federated_v2/tuning_seed7/runs/` = `.gitignore`, `.lock` (rỗng, 0 byte, 15/12 19:48); không nhánh nào trên remote có tệp nào dưới `results/federated_v2/tuning_seed7/` ngoài `GRID.json`, `README.md`, `RESULT.md`, `runs/.gitignore`; `origin/registration/v2-final-runs` = `659b46e`. **Công cụ** (commit và đẩy lên nhánh riêng trước bản này): `scripts/thesis/v2_final.py` (`46f0f09`, `abd8888`), `scripts/thesis/v2_final_queue.py` và `.bug-investigation/run_v2_final_runs.sh` (`abd8888`, `659b46e`), `--flower-config` của `v2_equivalence_gate.py` (`abd8888`), `runs/.gitignore` và `GATE_WORKSTATION/.gitignore` (`659b46e`); phản biện `_workspace/A-v2-final-runs/04_tool_review_v2_final.md` (4 lớn, 5 nhỏ) và `06_tool_review_queue.md` (3 lớn, 8 nhỏ), không phát hiện chặn; danh sách sửa `05_fix_list_v1.2.md`. Số dòng README trong docstring của hai công cụ là số dòng của v1.1 (`43bbd8a`). ★ = cách đọc đọc mục 5–9 hoặc thêm một quy tắc: **ràng buộc từ v1.2**, ghi ở mục nó đọc; không ★ = ghi chú thực hiện (lược đồ, định dạng). **Cách đọc của `v2_final.py`** (docstring, 1–14): A1 `PLAN.json` thêm `tuning_hparams`, `tuning_point`, `difference_to_itempop`, `table_file`, `table_sha256`, `selected_added_commit`, `readme_rules_sha256` (K5 cần cột `hp_*`); A2 `selected_commit` = commit cuối đổi `SELECTED.json`, `S_ADD` = `selected_added_commit`; A3 lệnh lean từ `python -m`, giữ chữ `<repo>`, `flower_run_config` không dấu nháy ngoài, wrapper thêm môi trường, thời gian chờ và trình thông dịch; A4 T = max(86 400, ⌈3 × wall × 883/505⌉) giây, `expected_minutes` làm tròn 0.1; ★A5 K0 trong `plan`: `S_ADD` không là tổ tiên của `REG`, `REG` là tổ tiên của HEAD, mục 5–9 (từ `## 5.` đến trước `## 10.`) tại `REG` = tại HEAD, hash `readme_rules_sha256` được `analyse` kiểm lại tại `REG_RUN` của mục 1 và tại HEAD; `REG` trên nhánh đăng ký đã fetch (mục 7.12, K0); ★A6 `failed_conditions` khi d̄ = 0: chỉ điều kiện hỏng theo cả hai chiều (7.1); A7 `label` của `MAIN_TABLE` ghép "lean (hạ tầng): seed S", "phân kỳ ở seed S (vòng r)", "trên < 3 seed"; A8 hợp đồng `RUN.json` là đoạn trong docstring; ★A9 `analyse` thực thi K6 và K12 (mục 8); A10 mã phán định, `binding` ∈ {yes, reported, no}, dòng mô tả không có phán định (mục 11); ★A11 F2, F4, F7 với cấu hình thiếu seed: Không phân biệt thắng "Sai nếu ≥ 1 ngược" (mục 9); A12 đường học chỉ cho mục hợp lệ, `n` / điểm / ItemPop chỉ ở vòng có chấm, dòng ItemPop của `MAIN_TABLE`; ★A13 `--bundle` / `--unpinned` chỉ cho kiểm thử, `--unpinned` bị từ chối trên bundle đã ghim (K14); ★A14 K16: `analyse` từ chối trừ khi `v2_final.py` và `gate_stats.py` tại `REG_RUN` của mục 1 trùng tệp đang chạy. Sửa sau phản biện, đã trong mã: ★s(m, u) = ba giá trị cộng theo thứ tự tăng dần rồi chia 3 (mục 6); ★(i) đọc là "p < 0.05 đúng", p không hữu hạn không thỏa và được Holm thay bằng 1.0 (mục 6); ★K17 được thực thi (một commit, không khóa "test", không nhật ký được theo dõi). **Cách đọc của `v2_final_queue.py`** (docstring, 1–18; thay mười hai mục trong báo cáo trước của người xây công cụ): ★B1 `BOUND_PATHS` thêm hàng đợi, `v2_tuning.py`, `scripts/thesis/__init__.py`, nên `REG_RUN` rộng hơn (2.5, mục 8); B2 "chưa commit" ở bước 0 = thiếu trong HEAD hay có thay đổi chưa commit, vẫn kiểm `git diff REG_RUN HEAD`; ★B3 chỉ dùng lại cổng đã commit hợp lệ cho máy và mã này (mọi điều kiện K4, thiết lập đăng ký, `save_states` từng phía, chỉ validation, cây sạch), cổng khác chuyển sang `GATE_WORKSTATION/superseded/<tên>.<n>`, cổng hỏng chỉ được commit sau, dưới `superseded/` (K4); ★B4 mục dừng ở (d)/(e)/(f) chỉ được làm lại sau một commit README đến sau commit của `RUN.json` đã dừng, trước đó chuyển sang `superseded/runs/<c>/seed<S>.<n>` trong commit riêng, K15 đọc là "thêm một lần ở đường dẫn cuối", lần dừng có commit bị cắt do hàng đợi commit (7.7, K15); ★B5 một mục đã chạy (ngoài mục dừng) với mã khác `REG_RUN` ở `BOUND_PATHS` → từ chối khởi động, cả 15 chạy lại (7.7, K11; chặt hơn K16); ★B6 hash mục 5–9 tại HEAD và `REG_RUN`: trước mục 1 từ chối (chặt hơn 7.12), sau mục 1 ghi sai lệch vào `QUEUE.json` và đi tiếp (7.11, 7.12, K0); ★B7 Flower chưa thử → chạy; (f) đã hết lượt Flower → chỉ lean → (c) với thay thế; trạng thái lạ → (d); `crosscheck` lỗi → (d); (e)/(f) sau ba lần lean giữ chữ với `stopped`; `classification` null cho đến khi xong hay dừng, chữ tạm trong `outcomes` (mục 3); ★B8 mọi lần thử kết thúc không có `results.json` tính vào ba lần, kể cả do người vận hành hay máy khởi động lại (`interrupted`) (mục 3, 14.7); ★B9 hết thời gian: SIGTERM nhóm, SIGKILL sau 60 giây, SIGKILL mọi tiến trình mang dấu của lần thử, tiến trình sống sót dừng hàng đợi (K13); lean cùng T, nhóm riêng; đo trong Python (mục 3); B10 khóa thêm của `RUN.json`, "aborted" = `results_status: null`, `RUN.json` commit sau mỗi lần thử (mục 11); ★B11 lưu trữ: liên kết chỉ sau khi cả manifest được kiểm bằng cách đọc lại bản sao, một `MANIFEST.sha256` mỗi mục, gốc lưu trữ không bao giờ được tạo, gốc thiếu / bản sao sai / lỗi I/O / thiếu chỗ → `[CHECK]`, giữ trạng thái, đi tiếp; trạng thái của lần thử bị hủy lưu trữ sau khi mục được phân loại, của mục dừng ở lại NVMe (14.5, K13); ★B12 bước 10: bảng của mọi thư mục Flower, `lean/`, `lean.aborted.*`, `superseded/runs/` trong một commit; `RUNS_SHA256.txt` chỉ phủ `runs/`, định dạng `sha256sum -c`; đẩy hỏng chỉ báo; GB = 10⁹ byte, kiểm trước mục và trước mỗi lần thử; `python` = trình thông dịch của wrapper (7.11, K15, 14.5); ★B13 **quy tắc mới**: ba lần Flower bị hủy, cả ba đã tạo thư mục và lưu cùng một vòng cao nhất (cũng khi cả ba chưa lưu vòng nào), với lean `ok` → (d), không thay bằng lean (mục 3, 7.7); ★B14 trước mỗi lần thử Flower kiểm khóa W&B (khi ghi W&B), `RAY_ADDRESS`, tệp cụm Ray — hỏng → dừng, không tính lần thử; chờ 30 phút trước lần thử Flower 2 và 3 (mục 3, 7.7); ★B15 ở mỗi lần thử: không đường dẫn ràng buộc nào được commit hay sửa kể từ bước 0, khóa nguồn gốc chép từ `results.json`, máy khác / cây bẩn / mã khác → dừng (K10, K11); ★B16 mục (a) có số trạng thái riêng khác số người dùng → dừng sau commit (K13); ★B17 bước 0 từ chối khi một mục đã chạy có máy hay phiên bản thư viện khác (K10); ★B18 lệnh Flower và lean của mọi mục phải là lệnh `v2_final.py` dựng (K2). **Văn bản đưa về khớp mã:** tiêu đề, thời điểm đăng ký, tóm tắt; mục 2 (kiểm lại `CODE_PATHS` ở `659b46e`), 2.2 (thư mục trạng thái riêng, nhật ký), 2.5 (`BOUND_PATHS`, sha256 và commit của công cụ, số kiểm thử), 2.6 (E1; thêm E12: các kiểm thử của công cụ không cho số test nào của mô hình đã huấn luyện); mục 3 (lệnh, T, bảng phân loại, điểm 1–8); mục 6, 7.1, 7.7 (thay thế trừ trường hợp cùng vòng, làm lại mục dừng, các lần dừng khác), 7.8 (câu "chỉ (i) không thỏa" theo cả hai chiều {cao hơn / thấp hơn}, m5 của phản biện `v2_final.py`), 7.11 (thông báo cuối có NDCG@10 / HR@10 validation vòng cuối của toàn bộ và sparse — một đại diện gần của số test, đã nằm trong quyết định 7; kênh và commit như đã xây), 7.12 (cách công cụ thực thi, ở một chỗ); mục 8 (định nghĩa `REG_RUN`; K0, K2, K3, K4, K5, K6, K10, K11, K12, K13, K14, K15, K16, K17 như đã thực thi và bởi ai); mục 9 (A11); mục 11 (`PLAN.json`, `QUEUE.json`, `RUN.json`, `CROSSCHECK.json`, `MANIFEST.sha256`, `superseded/`, tệp bỏ qua, đầu ra phân tích, mã phán định); 13.1 Q18; 14.1–14.7 (P1, P3–P7 xong kèm tệp kiểm thử; còn mở; tiền kiểm với đường dẫn thật; các bước như hàng đợi làm; mã thoát 0 / 1 / 2 / 3 / 130); `RESULT.md` (tiêu đề, bảng 0, 0.1, 0.4, câu "chỉ (i)"). **Số tính lại khi viết v1.2:** sha256 của bảy tệp ở `659b46e` (mục 2.5); số ca kiểm thử 98 / 121 / 20 (`pytest --collect-only`, chỉ thu thập) và số hàm 73 / 81 / 8 (`grep -c "def test_"`); số dòng 144 và 48 (từ `comparison_specs()` và các hằng số của `v2_final.py`); `REG_RUN` = `659b46e`; `git diff --quiet 5a91cac 659b46e -- CODE_PATHS` đúng. Mọi sửa đổi mục 5–9 của v1.2 chỉ ghi lại các cách đọc ★ (kể cả ai thực thi kiểm tra nào), quy tắc mới B13, câu "chỉ (i)" theo hai chiều, câu về thông báo validation (7.11) và câu áp mục 7.12 cho chính v1.2; v1.2 phải được đẩy lên nhánh riêng trước khi `SELECTED.json` có trên remote (mục 7.12) | giả thuyết H1, H2, "Nơi đặt", sàn; ba điều kiện, khoảng ràng buộc, mức, họ Holm và kích thước của chúng; F1–F10 (hướng, ngưỡng, biên); quyết định 1–9 của mục 13.3; câu hỏi mở 13.2; mục 1, 2.1, 2.2.1, 2.3, 2.4, 4, 5, 10, 12 |

@@ -1,12 +1,14 @@
 # Kết quả các lần chạy cuối — giao thức v2, 5 cấu hình × 3 seed, mục test
 
-**Trạng thái: MẪU, CHƯA CHẠY.** Điền theo `README.md` phiên bản — (`REG` —); mẫu tạo cùng README phiên bản 1.0 và sửa cùng phiên
-bản 1.1 (sau phản biện), 15/12/2026. Không thêm chỉ số, ô hay tiêu chí sau khi xem số liệu; ô nào không có trong mẫu thì không báo
-cáo. Không ô nào được điền trước khi cả 15 mục được phân loại và các tệp chứa số test được commit (README mục 7.11).
-Nguồn số: `PLAN.json`, `QUEUE.json`, `runs/<cấu hình>/seed<S>/{RUN.json, CROSSCHECK.json, flower/…/results.json,
-flower/…/per_user.csv, lean/results.json, lean/per_user.csv}`, `GATE_WORKSTATION/*/GATE.json`, `analysis/{MAIN_TABLE.csv,
-COMPARISONS.csv, PER_USER_MEAN.csv.gz, LEARNING_CURVES.csv, ANALYSIS.json}`, `runs/RUNS_SHA256.txt`, nhật ký của wrapper, lịch sử
-hoạt động (push) của kho trên GitHub. Các mục có ghi "(chỉ khi GVHD đồng ý)" là văn bản có thể vào luận văn: không thuật ngữ hạ tầng.
+**Trạng thái: MẪU, CHƯA CHẠY.** Điền theo `README.md` phiên bản — (`REG` —); mẫu tạo cùng README phiên bản 1.0, sửa cùng phiên
+bản 1.1 (sau phản biện, 15/12/2026) và 1.2 (công cụ đã xây, 16/12/2026). Không thêm chỉ số, ô hay tiêu chí sau khi xem số liệu; ô
+nào không có trong mẫu thì không báo cáo. Không ô nào được điền trước khi cả 15 mục được phân loại và các tệp chứa số test được
+commit (README mục 7.11).
+Nguồn số: `PLAN.json`, `QUEUE.json` (mỗi lần khởi động), `runs/<cấu hình>/seed<S>/{RUN.json, CROSSCHECK.json, flower/…/results.json,
+flower/…/per_user.csv, lean/results.json, lean/per_user.csv, lean.aborted.*/…}`, `superseded/runs/…`, `GATE_WORKSTATION/*/GATE.json`
+(và `GATE_WORKSTATION/superseded/…`), `analysis/{MAIN_TABLE.csv, COMPARISONS.csv, PER_USER_MEAN.csv.gz, LEARNING_CURVES.csv,
+ANALYSIS.json}`, `runs/RUNS_SHA256.txt`, `MANIFEST.sha256` của từng mục trên ổ lưu trữ, nhật ký của wrapper và hàng đợi
+(`wrapper.log`, `runs/queue_crash.log`), lịch sử hoạt động (push) của kho trên GitHub. Các mục có ghi "(chỉ khi GVHD đồng ý)" là văn bản có thể vào luận văn: không thuật ngữ hạ tầng.
 Một so sánh đơn lẻ dùng "không kết luận"; chỉ H1 toàn thể dùng "không phân định".
 
 ## 0. Thông tin chạy
@@ -16,6 +18,7 @@ Một so sánh đơn lẻ dùng "không kết luận"; chỉ H1 toàn thể dùn
 | Ngày giờ bắt đầu mục 1 / phân loại xong mục 15 / commit các tệp chứa số test (nhật ký wrapper, `git log`) | — / — / — |
 | Máy (`environment.hostname`, một giá trị cho 30 lần chạy và bốn cổng); số lõi; bộ nhớ (`QUEUE.json`) | — ; — ; — |
 | `REG` (phiên bản có hiệu lực khi mục 1 bắt đầu) / phiên bản README | — / — |
+| `readme_rules_sha256` (`PLAN.json`) / mục 5–9 tại `REG_RUN` của mục 1 và tại HEAD khi chạy `analyse` có cùng hash? (phải: có) / sai lệch mục 5–9 ghi trong `QUEUE.json` (`checks.K0`; phải: không có) | — / — / — |
 | `S_ADD` (commit đầu tiên thêm `tuning_seed7/runs/SELECTED.json`) | — |
 | K0 (a): `S_ADD` là tổ tiên của `REG`? (phải: không) / `REG` là tổ tiên của `REG_RUN` của mục 1? (phải: có) | — / — |
 | K0 (a): mọi commit đã đổi mục 5–9 của README trước mục 1 (mã; `S_ADD` là tổ tiên?) | — |
@@ -26,7 +29,7 @@ Một so sánh đơn lẻ dùng "không kết luận"; chỉ H1 toàn thể dùn
 | `bundle_contract` (phải = `84c2ce45c7ddd6ce81af1e30cf9324650ae8a38ec421a6c0e3954fc8658c64dd`) | — |
 | `source_sha256` của lần chạy lean theo phương pháp / `SELECTED.json` → `provenance.source_sha256` | baseline — / —; personalized — / —; pfedrec — / —; adaptive — / — |
 | `source_sha256` của lần chạy Flower theo phương pháp | baseline —; personalized —; pfedrec —; adaptive — |
-| `torch_version` / `numpy_version` / `python_version`; `flwr_version` / `ray_version`; phiên bản wandb (`QUEUE.json`) | — / — / —; — / —; — |
+| `torch_version` / `numpy_version` / `python_version`; `flwr_version` / `ray_version` (`results.json`); pandas / wandb / scipy (`versions` của `QUEUE.json` và `RUN.json`) | — / — / —; — / —; — / — / — |
 | So với `provenance` của tinh chỉnh (máy, torch, numpy, python): giống / khác (khai báo, không dừng; K10) | — |
 | `torch_threads`; luồng client và `message-timeout` trong `transport`; W&B project / entity | —; — / —; — / — |
 | `tool_sha256` / `gate_stats_sha256` (`ANALYSIS.json`); thời điểm chạy `analyse`; scipy / numpy khi phân tích | — / —; —; — / — |
@@ -34,32 +37,34 @@ Một so sánh đơn lẻ dùng "không kết luận"; chỉ H1 toàn thể dùn
 | ItemPop validation tái lập: NDCG@10 / HR@10 (phải = 0.24960448 / 0.461093) | — / — |
 | Tổng thời gian tường: Flower (Σ `wall_clock_seconds`) / lean / cả hàng đợi | — / — / — |
 | Số mục: (a) hợp lệ / (b) phân kỳ / (c) hủy do hạ tầng — tổng số lần thử / thay bằng lean / (d) lệch / (e) lean bị hủy / (f) cả hai bị hủy | — / — / — (—) / — / — / — / — |
-| Số kiểm thử qua ở tiền kiểm trên laptop (README 14.2): bốn module / runner / `federated-v2` / `v2_final.py` / cổng | — / — / — / — / — |
-| Trạng thái riêng và trạng thái chung: hành động (lưu trữ / xóa), nơi lưu trữ, tổng dung lượng | — ; — ; — |
-| **Ai đã thấy số test nào trước khi việc phân loại hoàn tất** (người, số, kênh, thời điểm; "không ai" nếu không) | — |
+| Số kiểm thử qua ở tiền kiểm trên laptop (README 14.2): bốn module / runner / `federated-v2` / `test_v2_final.py` (98) / `test_v2_final_queue.py` (121) / `test_v2_equivalence_gate.py` (20); ba ca chậm có chạy không; `bash -n` của wrapper | — / — / — / — / — / —; —; — |
+| Trạng thái riêng và trạng thái chung: hành động theo mục (`private_state.action`: lưu trữ / giữ / lưu trữ hỏng), nơi lưu trữ, tổng dung lượng; `MANIFEST.sha256` của 15 mục khớp (`sha256sum -c`) | — ; — ; — ; — |
+| Mục đã dừng rồi làm lại (`superseded/runs/…`: mục, chữ, dòng mục 15 ghi nguyên nhân) / cổng bị thay (`GATE_WORKSTATION/superseded/…`: cổng, lý do) | — / — |
+| Lần dừng của hàng đợi không phải phân loại (README 7.7: môi trường, K10, K11, K13, K17; mã 1 / 2 / 3 / 130, ngày, lý do) | — |
+| **Ai đã thấy số test nào trước khi việc phân loại hoàn tất** (người, số, kênh, thời điểm; "không ai" nếu không). Ghi cả: thông báo cuối W&B của **mọi** lần chạy (kể cả bốn lần chạy Flower của cổng thứ tư) hiển thị NDCG@10 và HR@10 **validation** ở vòng cuối của toàn bộ người dùng và của người dùng sparse — một đại diện gần của kết quả test; đã đăng ký (quyết định 7, README 7.11); ai đã đọc các thông báo đó, khi nào | — ; thông báo W&B đã được đọc bởi: — |
 
 ### 0.1. Kiểm tra tin cậy (README mục 8)
 
 | # | Điều kiện | Quan sát | ĐẠT / HỎNG |
 |---|---|---|---|
-| K0 | (a) `S_ADD` không là tổ tiên của `REG` và của mọi commit đổi mục 5–9 trước mục 1; `REG` là tổ tiên của `REG_RUN`; (b) các commit đó có trên `origin/registration/v2-final-runs`, được đẩy trước `S_ADD`; (c) không rebase | — | — |
+| K0 | (a) `S_ADD` không là tổ tiên của `REG` và của mọi commit đổi mục 5–9 trước mục 1; `REG` là tổ tiên của `REG_RUN`; (b) các commit đó có trên `origin/registration/v2-final-runs`, được đẩy trước `S_ADD`; (c) không rebase; (d) mục 5–9 tại `REG`, tại `REG_RUN` của mục 1 và tại HEAD khi chạy `analyse` có hash = `readme_rules_sha256` của `PLAN.json` (`plan`, hàng đợi, `analyse` đã từ chối nếu không) | — | — |
 | K1 | README tinh chỉnh `ĐÃ CHẠY`; T0–T10 của `tuning_seed7/RESULT.md` đều ĐẠT; `SELECTED.json` đã commit; mọi cấu hình có điểm hợp lệ | — | — |
-| K2 | `PLAN.json` dựng lại trùng từng byte; 15 mục đúng thứ tự; `hparams` / `item_aggregation` = `SELECTED.json`; `selected_sha256` đúng; `wandb-entity` đúng | — | — |
+| K2 | `PLAN.json` dựng lại trùng từng byte; 15 mục đúng thứ tự; `hparams` / `item_aggregation` = `SELECTED.json`; `selected_sha256` đúng; `wandb-entity` đúng; lệnh Flower và lean của mọi mục = lệnh `v2_final.py` dựng (hàng đợi đã từ chối nếu không) | — | — |
 | K3 | `git diff 5a91cac REG_RUN -- CODE_PATHS` rỗng; `source_sha256` của lean = `provenance.source_sha256` của tinh chỉnh | — | — |
-| K4 | bốn cổng trên máy trạm `passed = true`, ≥ 5 người dùng tham gia hơn một lần, cùng máy, commit không khác `REG_RUN` ở `BOUND_PATHS` (bảng 0.2) | — | — |
-| K5 | cấu hình của 30 lần chạy đúng PLAN và giao thức; `hparams` Flower = lean = dòng điểm chọn của `TUNING_TABLE.csv` | — | — |
-| K6 | phân loại (a)–(f) khớp các `results.json`; ≤ 3 lần thử mỗi đường; không mục (d) nào còn mở; mỗi thay thế bằng lean có ba lần Flower bị hủy | — | — |
+| K4 | bốn cổng trên máy trạm `passed = true`, ≥ 5 người dùng tham gia hơn một lần, cùng máy, commit không khác `REG_RUN` ở `BOUND_PATHS`, đúng thiết lập đăng ký, `save_states` đúng từng phía (cổng thứ tư: Flower `all`), chỉ validation, cây sạch (bảng 0.2) | — | — |
+| K5 | cấu hình của 30 lần chạy đúng PLAN và giao thức; `hparams` Flower = lean = dòng điểm chọn của `TUNING_TABLE.csv` (`tuning_hparams` của `PLAN.json`) | — | — |
+| K6 | phân loại (a)–(f) khớp các `results.json`; ≤ 3 lần thử mỗi đường; không mục (d) nào còn mở; mỗi thay thế bằng lean có đúng ba lần Flower bị hủy, không mang dấu hiệu tất định của README mục 3 điểm 4 (cả ba đã tạo thư mục và cùng một vòng lưu cao nhất) | — | — |
 | K7 | `per_user.csv` (cả hai đường): 6040 dòng, 8 cột, `user_idx` 0…6039, không thiếu, nhóm 809 / 2322 / 2909; `summary` = tính lại | — | — |
 | K8 | `bundle_contract` của mọi `results.json` và `.meta.json` đúng | — | — |
 | K9 | 604 client × 100 vòng; sha256 chọn client = giá trị đăng ký của seed; `never_sampled_users = []`; 100 loss hữu hạn; 20 dòng `in_loop` | — | — |
-| K10 | một máy; một bộ thư viện; một `flwr_version` / `ray_version`; một luồng; `message-timeout` = 1800; so với tinh chỉnh được ghi | — | — |
-| K11 | `git_dirty` = false mọi lần chạy; `git_commit` = `REG_RUN` của mục hoặc không khác ở `BOUND_PATHS`; một `source_sha256` mỗi phương pháp mỗi đường | — | — |
-| K12 | 15 `CROSSCHECK.json` có `identical = true` (trừ mục thay bằng lean); `compare` chạy lại trên laptop từ các tệp đã commit cho cùng kết quả | — | — |
-| K13 | dung lượng trống trước mỗi mục ≥ ngưỡng; 6040 tệp trạng thái riêng mỗi mục hợp lệ; manifest lưu trữ được kiểm; mọi lần hết thời gian được ghi, không tiến trình mồ côi | — | — |
+| K10 | một máy; một bộ thư viện (kể cả pandas, wandb, scipy của `versions`); một `flwr_version` / `ray_version`; một luồng; `message-timeout` = 1800; so với tinh chỉnh được ghi | — | — |
+| K11 | `git_dirty` = false mọi lần chạy; `git_commit` = `REG_RUN` của mục hoặc không khác ở `BOUND_PATHS` (danh sách v1.2); một `source_sha256` mỗi phương pháp mỗi đường (`run_environment` của từng lần thử) | — | — |
+| K12 | 15 `CROSSCHECK.json` có `identical = true` (trừ mục thay bằng lean); không `crosscheck_error`; `compare` chạy lại trên laptop từ các tệp đã commit cho cùng kết quả | — | — |
+| K13 | dung lượng trống (GB = 10⁹ byte) trước mỗi mục và mỗi lần thử ≥ ngưỡng; 6040 tệp trạng thái riêng mỗi mục hợp lệ (`private_state.complete`); `MANIFEST.sha256` được kiểm trước khi thay bản gốc bằng liên kết; mọi lần hết thời gian được ghi, không tiến trình mồ côi (`leftover_processes` rỗng) | — | — |
 | K14 | ItemPop test và validation tái lập đúng (bảng 0) | — | — |
-| K15 | 15 mục có phân loại, đúng thứ tự; một `results.json` mỗi thư mục lần chạy; `results.json`, `per_user.csv`, `.meta.json`, `CROSSCHECK.json` không bao giờ bị sửa sau khi thêm; `RUNS_SHA256.txt` khớp | — | — |
-| K16 | `v2_final.py` và `gate_stats.py` commit trước mục 1; `tool_sha256`, `gate_stats_sha256` khớp; mọi thay đổi mục 5–8 hoặc công cụ sau mục 1 được ghi, kết quả theo bản gốc báo cáo trước | — | — |
-| K17 | trước khi phân loại xong, các commit của wrapper chỉ chứa `RUN.json`, `CROSSCHECK.json`, `QUEUE.json`, tệp cổng; các tệp chứa số test trong một commit sau đó; `analyse` chạy sau commit đó; dòng "ai đã thấy số test nào" được điền | — | — |
+| K15 | 15 mục có phân loại, đúng thứ tự; một `results.json` mỗi thư mục lần chạy; `results.json`, `per_user.csv`, `.meta.json`, `CROSSCHECK.json` ở đường dẫn cuối không bao giờ bị sửa sau khi thêm (bản cũ của mục làm lại nằm dưới `superseded/`); `RUNS_SHA256.txt` khớp | — | — |
+| K16 | `v2_final.py` và `gate_stats.py` commit trước mục 1; `tool_sha256` = `tool_sha256_running`, `gate_stats_sha256` = `gate_stats_sha256_running`; mọi thay đổi mục 5–8 hoặc công cụ sau mục 1 được ghi, kết quả theo bản gốc báo cáo trước | — | — |
+| K17 | trước khi phân loại xong, các commit của hàng đợi chỉ chứa `RUN.json`, `CROSSCHECK.json`, `QUEUE.json`, tệp cổng (và các lần chuyển sang `superseded/`); các tệp chứa số test (kể cả `lean.aborted.*`, `superseded/runs/`) trong một commit sau đó (`test_files_added_in` của `ANALYSIS.json` có đúng một commit); không khóa "test" trong `RUN.json` / `CROSSCHECK.json`; không nhật ký nào được git theo dõi; `analyse` chạy sau commit đó; dòng "ai đã thấy số test nào" được điền | — | — |
 
 ### 0.2. Cổng tương đương trên máy trạm (K4)
 
@@ -103,9 +108,9 @@ Mục phân kỳ (b): cấu hình, seed, `failed_round`, `failure` — —.
 
 ### 0.4. Lần chạy bị hủy hoặc chạy lại (ghi cả khi không có ô nào được tạo ra)
 
-| Ngày giờ | Mục (#, cấu hình, seed) | Đường (Flower / lean) | Lần thử | Dòng báo lỗi / lý do | Nhóm tiến trình đã giết, không mồ côi | Xử lý (chạy lại / phân loại / thay bằng lean) | Có đổi gì ở mã, PLAN hay wrapper không |
-|---|---|---|---|---|---|---|---|
-| — | — | — | — | — | — | — | — |
+| Ngày giờ | Mục (#, cấu hình, seed) | Đường (Flower / lean) | Lần thử | Dòng báo lỗi / lý do | `interrupted` / `timed_out` | Flower: thư mục đã tạo / vòng lưu cao nhất | Nhóm tiến trình đã giết, không mồ côi | Xử lý (chạy lại sau 30 phút / phân loại / thay bằng lean / (d) vì cùng vòng) | Có đổi gì ở mã, PLAN hay wrapper không |
+|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — / — | — / — | — | — | — |
 
 ### 0.5. Chiến dịch bị dừng (chỉ điền nếu dừng sau khi mục 1 đã bắt đầu; README mục 7.7)
 
@@ -221,8 +226,8 @@ trên MovieLens 1M". Đánh dấu đúng một câu H1 chính; thêm các câu p
 - [ ] H1 không phân định: "H1 không được ủng hộ ở cấu hình đã chọn." — và cho mỗi so sánh "không kết luận", đúng một câu theo điều
   kiện không thỏa:
   - [ ] (ii) không thỏa: "Dữ liệu không phân biệt được Adaptive với {X} trên {nhóm} (hiệu {d̄} [{L}, {U}])." — —
-  - [ ] chỉ (i) không thỏa: "Adaptive cao hơn {X} trên {nhóm} theo khoảng ({d̄} [{L}, {U}]) và ở cả ba seed, nhưng p sau Holm là {p̃}
-    (≥ 0.05): không kết luận." — —
+  - [ ] chỉ (i) không thỏa: "Adaptive {cao hơn / thấp hơn} {X} trên {nhóm} theo khoảng ({d̄} [{L}, {U}]) và ở cả ba seed, nhưng p
+    sau Holm theo chiều đó là {p̃⁺ / p̃⁻} (≥ 0.05): không kết luận." (chiều = chiều của d̄) — —
   - [ ] chỉ (iii) không thỏa: "Khoảng của hiệu giữa Adaptive và {X} trên {nhóm} nằm {trên / dưới} 0 ({d̄} [{L}, {U}]), nhưng hiệu
     ngược dấu ở seed {S} (D = {D_S}): không kết luận." — —
   - [ ] (i) và (iii) cùng không thỏa: ghép hai câu trên. — —
