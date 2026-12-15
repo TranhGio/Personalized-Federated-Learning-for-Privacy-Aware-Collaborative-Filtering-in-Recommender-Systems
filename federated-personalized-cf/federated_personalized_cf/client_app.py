@@ -64,6 +64,7 @@ from fedrec_foundation.mode import (
     resolve_mode_defaults,
 )
 from fedrec_foundation.rng import np_rng
+from fedrec_foundation.sparse_decay import read_legacy_dense_weight_decay
 from fedrec_foundation.user_groups import classify_user_group
 
 from federated_personalized_cf.dataset import _load_foundation_bundle
@@ -536,6 +537,7 @@ def train(msg: Message, context: Context):
         device=device,
         model_type=model_type,
         weight_decay=float(context.run_config.get("weight-decay", 1e-5)),
+        legacy_dense_weight_decay=read_legacy_dense_weight_decay(context.run_config),
         num_negatives=num_train_negatives,
         # Split-learning FedProx: proximal term applied ONLY to GLOBAL params.
         proximal_mu=proximal_mu,
