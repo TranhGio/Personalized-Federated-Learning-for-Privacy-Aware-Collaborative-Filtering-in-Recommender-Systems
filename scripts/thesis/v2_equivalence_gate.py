@@ -2,11 +2,17 @@
 
     python scripts/thesis/v2_equivalence_gate.py --out DIR [--methods ...] [--rounds 3]
         [--fraction-train 0.02] [--seed 7] [--item-aggregation mean] [--set key=value ...]
+        [--flower-config 'key=value ...' ...]
 
 For each method the same short run is made twice: in one process
 (``fedrec_foundation.v2.lean_run``) and as a Flower simulation (``federated-v2``).
 Both use the pinned bundle, one torch thread, validation lists only and no state
-files. The gate passes for a method if ``per_user.csv`` is byte-identical, the hash
+files. ``--flower-config`` adds run-config keys of the Flower app to the Flower run
+only (the lean run never sees them), so that the gate can run the Flower side with
+the keys of the registered final runs (``save-states="all"``, W&B on; README of the
+final runs, section 14.3, fourth gate). A key the gate sets itself, an unknown key
+and any ``targets`` other than ``"valid"`` are refused before anything runs: the
+gate scores the validation lists only. The gate passes for a method if ``per_user.csv`` is byte-identical, the hash
 of the final global state and of the server state are equal, and the recorded client
 selections, training losses, in-loop scores and summary are equal. A run in which
 fewer than ``--min-repeats`` users trained more than once proves nothing about
@@ -23,11 +29,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import pandas as pd
 
@@ -39,6 +46,82 @@ COMPARED_KEYS = ("selected_clients_per_round", "train_loss_per_round", "in_loop"
                  "never_sampled_users", "nonfinite_users", "status", "bundle_contract",
                  "final_global_sha256", "final_server_state_sha256")
 RUN_TIMEOUT_SECONDS = 3600
+# Run-config keys the gate writes itself (run_flower): set twice, Flower would reject the run-config,
+# and a different value on the Flower side alone would compare two different runs.
+GATE_OWNED_KEYS = ("method", "run-seed", "num-server-rounds", "fraction-train", "eval-every",
+                   "item-aggregation", "hparams")
+_PAIR = re.compile(r'([A-Za-z0-9_.-]+)=("[^"]*"|[^\s"]+)')
+_UNQUOTED = re.compile(r"true|false|[-+]?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?")
+
+
+def app_config_keys() -> Set[str]:
+    """The run-config keys declared by the Flower app (``[tool.flwr.app.config]`` of its ``pyproject.toml``)."""
+    keys: Set[str] = set()
+    inside = False
+    for line in (FLOWER_APP / "pyproject.toml").read_text().splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            inside = stripped == "[tool.flwr.app.config]"
+            continue
+        match = re.match(r"([A-Za-z0-9_-]+)\s*=", stripped)
+        if inside and match:
+            keys.add(match.group(1))
+    return keys
+
+
+def parse_flower_config(values: Sequence[str]) -> List[Tuple[str, str]]:
+    """Parse and check the ``--flower-config`` values (each holds one or more ``key=value`` pairs).
+
+    Parameters
+    ----------
+    values : Sequence[str]
+        The option's values, in order; e.g. ``['save-states="all" wandb-enabled=true']``.
+
+    Returns
+    -------
+    List[Tuple[str, str]]
+        ``(key, value as written)`` in order; strings keep their double quotes (Flower's TOML syntax).
+
+    Raises
+    ------
+    ValueError
+        On a malformed pair, an unquoted string, a key given twice, a key the gate sets itself, a key the
+        app does not declare, or ``targets`` other than ``"valid"`` (the gate scores validation lists only).
+    """
+    allowed = app_config_keys()
+    pairs: List[Tuple[str, str]] = []
+    for text in values:
+        position, found = 0, 0
+        while position < len(text):
+            if text[position].isspace():
+                position += 1
+                continue
+            match = _PAIR.match(text, position)
+            if match is None or (match.end() < len(text) and not text[match.end()].isspace()):
+                raise ValueError(f"--flower-config: {text!r} is not a list of space-separated key=value pairs")
+            pairs.append((match.group(1), match.group(2)))
+            position, found = match.end(), found + 1
+        if found == 0:
+            raise ValueError(f"--flower-config: {text!r} is not a list of space-separated key=value pairs")
+    seen: Set[str] = set()
+    for key, value in pairs:
+        if key in seen:
+            raise ValueError(f"--flower-config sets {key} twice")
+        seen.add(key)
+        if key in GATE_OWNED_KEYS:
+            raise ValueError(f"--flower-config cannot set {key}: the gate sets it itself, for both runs")
+        if key not in allowed:
+            raise ValueError(f"--flower-config: {key} is not a run-config key of the app; known: {sorted(allowed)}")
+        if not value.startswith('"') and not _UNQUOTED.fullmatch(value):
+            raise ValueError(f"--flower-config: {key}={value}: a string value must be double-quoted")
+        if key == "targets" and value != '"valid"':
+            raise ValueError(f"--flower-config: targets={value} is refused: the gate scores the validation lists only")
+    return pairs
+
+
+def flower_config_text(values: Sequence[str]) -> str:
+    """The checked ``--flower-config`` pairs as one run-config fragment (empty without the option)."""
+    return " ".join(f"{key}={value}" for key, value in parse_flower_config(values))
 
 
 def _environment(out: Path) -> Dict[str, str]:
@@ -93,6 +176,9 @@ def run_flower(method: str, args: argparse.Namespace, out: Path, env: Dict[str, 
         f'fraction-train={args.fraction_train} eval-every=1 item-aggregation="{args.item_aggregation}" '
         f'hparams="{" ".join(args.set)}"'
     )
+    extra = flower_config_text(getattr(args, "flower_config", []))
+    if extra:                              # the Flower run only; run_lean never reads it
+        run_config += " " + extra
     _run([flwr, "run", str(FLOWER_APP), "local-simulation", "--run-config", run_config],
          FLOWER_APP, env, out / f"flower_{method}.log")
     log = out / f"flower_{method}.log"
@@ -155,7 +241,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--item-aggregation", default="mean", choices=("mean", "rowwise"))
     parser.add_argument("--set", action="append", default=[], metavar="KEY=VALUE",
                         help="hyper-parameter override applied to both runs (repeatable)")
+    parser.add_argument("--flower-config", action="append", default=[], metavar="'KEY=VALUE ...'",
+                        help="run-config keys of the Flower app added to the Flower run only, e.g. "
+                             "'save-states=\"all\" wandb-enabled=true' (repeatable; targets must stay \"valid\")")
     args = parser.parse_args(argv)
+    try:
+        parse_flower_config(args.flower_config)          # refuse before anything is created or run
+    except ValueError as error:
+        parser.error(str(error))
 
     out = args.out.resolve()
     if out.exists() and any(out.iterdir()):

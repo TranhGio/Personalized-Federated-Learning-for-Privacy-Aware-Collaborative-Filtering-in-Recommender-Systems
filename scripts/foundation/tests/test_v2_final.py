@@ -1329,6 +1329,17 @@ def test_analyse_refuses_rule_sections_that_differ_at_reg_run(tmp_path: Path, gr
     assert not paths["out"].exists()
 
 
+def test_analyse_refuses_rule_sections_edited_after_the_runs_without_touching_a_bound_path(
+        tmp_path: Path, grouped_bundle: Path, capsys) -> None:
+    """README 7.12: a rule edited in a later commit (REG_RUN unchanged) must not go unnoticed — the verdict
+    under the registered rules is reported first, so the analysis refuses at a HEAD whose rules differ."""
+    paths = _final_runs(tmp_path, grouped_bundle)
+    (paths["repo"] / README_REL).write_text(_readme(rule_note=", edited after every run"))
+    _commit_all(paths["repo"], "a rule edited after the runs; item 1's REG_RUN stays what it was")
+    _refused(_analyse(paths), capsys, "K0", "at HEAD")
+    assert not paths["out"].exists()
+
+
 def test_analyse_refuses_a_tool_other_than_the_one_committed_at_reg_run(tmp_path: Path, grouped_bundle: Path, capsys) -> None:
     """K16: the running v2_final.py and gate_stats.py are the blobs at item 1's REG_RUN."""
     paths = _final_runs(tmp_path, grouped_bundle)

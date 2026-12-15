@@ -65,7 +65,8 @@ README; each was reported to the coordinator):
    ``expected_minutes`` is rounded to 0.1.
 5. K0 (l.613) in ``plan``: (a) S_ADD is not an ancestor of REG, REG is an ancestor of HEAD, and README
    sections 5-9 (from the line starting ``## 5.`` up to the line starting ``## 10.``) are the same at REG
-   and HEAD - their sha256 is ``readme_rules_sha256``, which ``analyse`` re-checks at item 1's REG_RUN;
+   and HEAD - their sha256 is ``readme_rules_sha256``, which ``analyse`` re-checks at item 1's REG_RUN and
+   at the HEAD it runs at (a rule edited later in a commit that touches no bound path is refused too);
    the check of every commit that changed sections 5-9 follows by transitivity; (b) REG is an ancestor of
    the local ``origin/registration/v2-final-runs`` (fetch it first). Push times, "no rebase" and "REG is an
    ancestor of REG_RUN" (wrapper step 0, l.858-861) are not checked here.
@@ -1443,6 +1444,12 @@ def _commit_and_tool_checks(repo: Path, plan: Dict[str, Any], items: Sequence[It
     if rules != plan["readme_rules_sha256"]:
         raise Refused("K0", f"README sections 5-9 at item 1's REG_RUN ({reg_run}) differ from those PLAN.json was "
                             "built at (README 7.12)")
+    # A rule edited in a later commit that touches no bound path leaves every REG_RUN as it was: the analysis
+    # must not run silently under a README whose rules are no longer the registered ones (README 7.12: the
+    # verdict under the registered version is reported first, i.e. analysed at that version).
+    if _rules_sha256_at(repo, "HEAD", "K0") != plan["readme_rules_sha256"]:
+        raise Refused("K0", "README sections 5-9 at HEAD differ from those PLAN.json was built at: analyse at the "
+                            "registered version first (README 7.12)")
     hashes: Dict[str, Any] = {"readme_rules_sha256": rules, "added_in": added_in, "reg_run": reg_run}
     for key, rel, running in (("tool", TOOL_REL, Path(__file__)), ("gate_stats", GATE_STATS_REL, Path(gate_stats.__file__))):
         committed_sha = _blob_sha256(repo, reg_run, rel)
