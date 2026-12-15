@@ -327,7 +327,11 @@ the Flower transport and the equivalence gate are the next plan.
   training negative Baseline draws distinct negatives and the two others draw with replacement; all
   three rebuild Adam at every participation.
 
-**Open decision for the author (before the tuning registration is written).** The private fusion
+**Decided by the author on 2026-12-15: option (c)** — both variants are registered, the corrected
+initialisation as the primary Adaptive method and the as-cited one as a second row. In the code:
+`AdaptiveMethod(fusion_init="sum")` (primary) and `fusion_init="module"` (as cited; the code
+default, so that nothing changes unless the variant is named). Both get the same tuning budget.
+The question as it was put: the private fusion
 layer of the Adaptive model (`nn.Linear(2, 1)` on the CF score and the network's score) is
 Xavier-initialised in [-1.41, 1.41] by the module, so about half of the users start with a NEGATIVE
 weight on the CF score (50.7% at seed 7, measured by the reviewer; after 6 rounds at learning rate

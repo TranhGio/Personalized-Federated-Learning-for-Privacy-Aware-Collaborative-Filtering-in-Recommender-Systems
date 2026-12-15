@@ -242,3 +242,52 @@ def test_a_single_hidden_size_may_be_given_as_a_number() -> None:
     method = AdaptiveMethod(N_USERS, N_ITEMS, STATS, embedding_dim=DIM, mlp_hidden_dims=6)
     assert method.mlp_hidden_dims == (6,)
     assert method.initial_private(SEED, USER)["personal_mlp.0.weight"].shape == (6, DIM)
+
+
+def test_the_default_fusion_initialisation_is_the_modules_and_gives_many_users_a_negative_cf_weight() -> None:
+    """The cited method: nn.Linear(2, 1) Xavier-initialised in [-1.41, 1.41], so about half start negative."""
+    method = AdaptiveMethod(200, N_ITEMS, {}, embedding_dim=DIM, mlp_hidden_dims=(8, 4))
+    assert method.fusion_init == "module"
+    weights = torch.stack([method.initial_private(SEED, u)["fusion_layer.weight"][0] for u in range(200)])
+    assert float(weights.abs().max()) <= 2 ** 0.5 + 1e-6
+    negative_share = float((weights[:, 0] < 0).float().mean())
+    assert 0.35 < negative_share < 0.65
+
+
+def test_the_corrected_fusion_initialisation_starts_from_the_sum_of_the_two_scores() -> None:
+    cited, corrected = _distinct_method(), _distinct_method(fusion_init="sum")
+    a, b = cited.initial_private(SEED, USER), corrected.initial_private(SEED, USER)
+    assert torch.equal(b["fusion_layer.weight"], torch.ones(1, 2))
+    assert torch.equal(b["fusion_layer.bias"], torch.zeros(1))
+    assert set(a) == set(b)
+    for key in a:                                   # nothing but the fusion layer differs
+        if not key.startswith("fusion_layer."):
+            assert torch.equal(a[key], b[key]), key
+
+    global_state = corrected.initial_global(SEED)
+    server_state = {"global_prototype": np.full(DIM, 0.05, dtype=np.float32)}
+    candidates = BUNDLE.lists.test_candidates[USER]
+    scores = corrected.client_scores(global_state, b, server_state, USER, candidates)
+
+    plain_sum = DualPersonalizedBPRMF(num_users=1, num_items=N_ITEMS, embedding_dim=DIM, mlp_hidden_dims=[8, 4],
+                                      dropout=0.1, use_bias=True, fusion_type="add")
+    plain_sum.set_global_parameters(global_state)
+    plain_sum.set_local_parameters({k: v for k, v in b.items() if not k.startswith("fusion_layer.")}, strict=True)
+    plain_sum.set_alpha(corrected.alpha_of(USER))
+    plain_sum.set_global_prototype(torch.full((DIM,), 0.05))
+    items = torch.as_tensor(candidates, dtype=torch.long)
+    expected = plain_sum.predict(torch.zeros_like(items), items).numpy()
+    assert np.allclose(scores, expected, atol=1e-6)   # CF score + network score, nothing else
+
+
+def test_the_fusion_layer_stays_trainable_under_the_corrected_initialisation() -> None:
+    method = _distinct_method(fusion_init="sum", lr=0.05)
+    private = method.initial_private(SEED, USER)
+    result = method.client_fit(method.initial_global(SEED), private, {}, USER,
+                               BUNDLE.split.train_items_of(USER), SEED, ROUND, True)
+    assert not torch.equal(result.private_state["fusion_layer.weight"], private["fusion_layer.weight"])
+
+
+def test_an_unknown_fusion_initialisation_is_refused() -> None:
+    with pytest.raises(ValueError, match="fusion_init"):
+        _method(fusion_init="ones")

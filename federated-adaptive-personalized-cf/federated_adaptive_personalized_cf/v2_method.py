@@ -11,6 +11,14 @@ users. The cited configuration is fixed: dual model, concat fusion,
 hierarchical-conditional alpha with the module's default values, prototype
 momentum 0.9, learnable per-user alpha off, item perturbation off, contrastive
 term off.
+
+Two variants differ only in how a client's private fusion layer starts
+(``fusion_init``). ``"module"`` is the cited method: the module initialises
+``nn.Linear(2, 1)`` with Xavier-uniform weights in [-1.41, 1.41], so about half
+of the users start with a negative weight on the CF score and push the shared
+item table the other way. ``"sum"`` starts every client from weights (1, 1) and
+bias 0, i.e. the sum of the CF score and the private network's score; the layer
+stays trainable.
 """
 from __future__ import annotations
 
@@ -38,6 +46,7 @@ from federated_adaptive_personalized_cf.task import compute_client_alpha, train_
 GLOBAL_KEYS: Tuple[str, ...] = ("item_embeddings.weight", "item_bias.weight", "global_bias")
 PROTOTYPE_KEY = "global_prototype"
 UPLOAD_KEY = "user_prototype"
+FUSION_INITS: Tuple[str, ...] = ("module", "sum")
 
 # The module's configuration of the cited run, by run-config key (a test compares it with pyproject.toml).
 CITED_SETTINGS: Dict[str, object] = {
@@ -91,6 +100,10 @@ class AdaptiveMethod(Method):
     num_negatives : int
     prototype_momentum : float
         Momentum of the server-side exponential average of the user prototypes.
+    fusion_init : str
+        ``"module"`` (the cited method: Xavier-uniform fusion weights, negative
+        on the CF score for about half of the users) or ``"sum"`` (weights 1
+        and 1, bias 0).
     device : str
     """
 
@@ -111,12 +124,15 @@ class AdaptiveMethod(Method):
         batch_size: int = 256,
         num_negatives: int = 1,
         prototype_momentum: float = 0.9,
+        fusion_init: str = "module",
         device: str = "cpu",
     ) -> None:
         if local_epochs < 1 or batch_size < 1 or num_negatives < 1 or embedding_dim < 1:
             raise ValueError("local_epochs, batch_size, num_negatives and embedding_dim must be positive")
         if lr <= 0 or not 0.0 <= dropout < 1.0 or not 0.0 <= prototype_momentum < 1.0:
             raise ValueError("lr must be positive, dropout and prototype_momentum in [0, 1)")
+        if fusion_init not in FUSION_INITS:
+            raise ValueError(f"fusion_init must be one of {FUSION_INITS}, got {fusion_init!r}")
         if isinstance(mlp_hidden_dims, int):
             mlp_hidden_dims = (mlp_hidden_dims,)
         if len(mlp_hidden_dims) == 0 or any(int(h) < 1 for h in mlp_hidden_dims):
@@ -132,6 +148,7 @@ class AdaptiveMethod(Method):
         self.batch_size = int(batch_size)
         self.num_negatives = int(num_negatives)
         self.prototype_momentum = float(prototype_momentum)
+        self.fusion_init = str(fusion_init)
         self.device = device
         # The legacy client's own construction of the alpha rule, fed with the cited settings.
         _, self._alpha_config, self._hc_config = _build_alpha_configs(SimpleNamespace(run_config=dict(CITED_SETTINGS)))
@@ -179,6 +196,10 @@ class AdaptiveMethod(Method):
             run_seed, user, self.embedding_dim, self.num_users
         ).unsqueeze(0)
         private["user_bias.weight"] = initial_user_bias(run_seed, user).reshape(1, 1)
+        if self.fusion_init == "sum":
+            # Corrected variant: start from CF score + network score for every user.
+            private["fusion_layer.weight"] = torch.ones_like(private["fusion_layer.weight"])
+            private["fusion_layer.bias"] = torch.zeros_like(private["fusion_layer.bias"])
         return private
 
     def client_fit(
