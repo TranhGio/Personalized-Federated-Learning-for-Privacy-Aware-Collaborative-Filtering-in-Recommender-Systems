@@ -7,12 +7,16 @@ a W&B outage cannot cost a finished run its results.
 
 The alert title starts with ``[OK]`` or ``[CHECK]``: ``[CHECK]`` for a run that
 is invalid (non-finite values) or that crashed.
+
+No test-item score is ever sent: W&B and the alert carry validation scores only,
+also for a run that scores the test lists. A registered run's test numbers are
+read from its result files by the registered analysis, not from a dashboard.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, Optional, Tuple
 
-_SCORES = ("valid_ndcg10", "valid_hr10", "test_ndcg10", "test_hr10")
+_SCORES = ("valid_ndcg10", "valid_hr10")     # validation only: a test score never leaves the machine this way
 
 
 def _import_wandb() -> Any:
@@ -39,7 +43,7 @@ def alert_for(results: Dict[str, Any], results_dir: str) -> Tuple[str, str, str]
     -------
     Tuple[str, str, str]
         Title (``[OK] ...`` or ``[CHECK] ...``), text and level (``INFO`` or ``WARN``).
-        Test scores are named only if the run scored the test lists.
+        Validation scores only; a run that scored the test lists says so without the numbers.
     """
     config = results["config"]
     name = f"v2 {results['method']} seed {config['run_seed']}"
@@ -51,9 +55,9 @@ def alert_for(results: Dict[str, Any], results_dir: str) -> Tuple[str, str, str]
         for label, key in (("all users", "overall"), ("sparse users", "sparse")):
             row = summary.get(key, {})
             parts = [f"valid NDCG@10 {_fmt(row.get('valid_ndcg10'))}", f"valid HR@10 {_fmt(row.get('valid_hr10'))}"]
-            if "test_ndcg10" in row:
-                parts += [f"test NDCG@10 {_fmt(row.get('test_ndcg10'))}", f"test HR@10 {_fmt(row.get('test_hr10'))}"]
             lines.append(f"last round, {label}: " + ", ".join(parts))
+        if "test_ndcg10" in summary.get("overall", {}):
+            lines.append("test lists scored: not shown here (read by the registered analysis only)")
     if results.get("failed_round") is not None:
         lines.append(f"stopped in round {results['failed_round']}: {results.get('failure')}")
     lines.append(
@@ -118,6 +122,7 @@ class WandbLog:
             summary["status"] = results["status"]
             summary["never_sampled_users"] = len(results.get("never_sampled_users", []))
             summary["nonfinite_users"] = len(results.get("nonfinite_users", []))
+            summary["test_lists_scored"] = "test_ndcg10" in (results.get("summary") or {}).get("overall", {})
             for group, row in (results.get("summary") or {}).items():
                 prefix = "last/" if group == "overall" else f"last/{group}/"
                 for key in _SCORES:

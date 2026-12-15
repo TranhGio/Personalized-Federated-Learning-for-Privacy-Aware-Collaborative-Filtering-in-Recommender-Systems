@@ -193,7 +193,8 @@ def run_server(grid: Any, cfg: Mapping[str, Any]) -> Dict[str, Any]:
         overall = results["summary"]["overall"]
         line = f"[v2] all users, last round: valid NDCG@10 {overall['valid_ndcg10']:.4f} HR@10 {overall['valid_hr10']:.4f}"
         if "test_ndcg10" in overall:
-            line += f" | test NDCG@10 {overall['test_ndcg10']:.4f} HR@10 {overall['test_hr10']:.4f}"
+            # A registered run's test numbers are read from results.json by the registered analysis, never from a log.
+            line += " | test lists scored: not shown"
         print(line, flush=True)
     for warning in results["warnings"]:
         print(f"[v2] WARNING: {warning}", flush=True)

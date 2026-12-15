@@ -91,6 +91,12 @@ def test_rounds_are_logged_with_their_index_and_without_missing_scores(monkeypat
         ("log", {"train/loss": 0.61}, 4),
         ("log", {"train/loss": 0.6, "inloop/n": 604, "inloop/valid_ndcg10": 0.21}, 5),
     ]
+    # a run that scores the test lists has test scores in its in-loop rows: they are never sent
+    log.round({"round": 10, "num_rounds": 100, "train_loss": 0.5,
+               "in_loop": {"round": 10, "n": 604, "valid_ndcg10": 0.25, "valid_hr10": 0.4,
+                           "test_ndcg10": 0.24, "test_hr10": 0.39}})
+    assert fake.calls[-1] == ("log", {"train/loss": 0.5, "inloop/n": 604, "inloop/valid_ndcg10": 0.25,
+                                      "inloop/valid_hr10": 0.4}, 10)
 
 
 def test_a_finished_run_writes_its_summary_sends_an_ok_alert_and_closes(monkeypatch) -> None:
@@ -99,11 +105,13 @@ def test_a_finished_run_writes_its_summary_sends_an_ok_alert_and_closes(monkeypa
     log = WandbLog.start(True, "p", "", "n", {})
     log.finished(_results(with_test=True), "/results/personalized/run")
     assert fake.summary["status"] == "ok" and fake.summary["last/valid_ndcg10"] == 0.31
-    assert fake.summary["last/test_ndcg10"] == 0.29 and fake.summary["last/sparse/test_ndcg10"] == 0.3
-    assert fake.summary["never_sampled_users"] == 2
+    assert fake.summary["last/sparse/valid_ndcg10"] == 0.33 and fake.summary["never_sampled_users"] == 2
+    assert fake.summary["test_lists_scored"] is True
+    assert not any("test_ndcg" in key or "test_hr" in key for key in fake.summary)      # no test score leaves the machine
     kind, title, text, level = fake.calls[-2]
     assert kind == "alert" and title.startswith("[OK]") and "personalized" in title and "42" in title
-    assert level == "INFO" and "/results/personalized/run" in text and "0.2900" in text
+    assert level == "INFO" and "/results/personalized/run" in text and "0.3100" in text
+    assert "0.29" not in text and "0.52" not in text and "0.56" not in text
     assert fake.calls[-1] == ("finish", 0)
 
 
@@ -137,8 +145,10 @@ def test_a_failing_wandb_call_never_reaches_the_run(monkeypatch, broken: str, ca
     assert "wandb" in capsys.readouterr().out.lower()
 
 
-def test_the_alert_names_test_scores_only_when_the_run_scored_the_test_lists() -> None:
+def test_the_alert_never_names_a_test_score() -> None:
+    """Registered rule of the final runs: no automatic channel shows a test number of a single run."""
     title, text, level = alert_for(_results(with_test=False), "/r")
     assert "test" not in text.lower() and "0.3100" in text and level == "INFO"
     title, text, level = alert_for(_results(with_test=True), "/r")
-    assert "test NDCG@10 0.2900" in text and "sparse" in text
+    assert "0.3100" in text and "sparse" in text and "test lists scored: not shown" in text
+    assert not any(value in text for value in ("0.2900", "0.5200", "0.3000", "0.5600"))

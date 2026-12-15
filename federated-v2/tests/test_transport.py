@@ -221,6 +221,18 @@ def test_run_config_values_of_the_wrong_type_are_refused(world, tmp_path: Path, 
         run_server(FakeGrid(N), dict(RUN_CONFIG, **{key: value}))
 
 
+def test_the_console_never_prints_a_test_score(world, tmp_path: Path, monkeypatch, capsys) -> None:
+    from federated_v2.server_app import run_server
+
+    monkeypatch.setenv("FEDREC_V2_RESULTS_DIR", str(tmp_path / "results"))
+    monkeypatch.setenv("FEDREC_V2_PRIVATE_DIR", str(tmp_path / "private"))
+    results = run_server(FakeGrid(N), dict(RUN_CONFIG, targets="both"))
+    assert "test_ndcg10" in results["summary"]["overall"]                # scored and written to the results file
+    printed = capsys.readouterr().out
+    assert "valid NDCG@10" in printed and "test NDCG" not in printed and "test HR" not in printed
+    assert "test lists scored: not shown" in printed
+
+
 def test_the_round_logger_survives_a_round_without_finite_scores(capsys) -> None:
     from federated_v2.server_app import _log_round
 

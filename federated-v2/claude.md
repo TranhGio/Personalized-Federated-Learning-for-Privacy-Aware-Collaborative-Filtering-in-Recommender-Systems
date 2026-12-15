@@ -36,3 +36,5 @@ flwr run . --run-config 'method="adaptive" run-seed=42 targets="both" save-state
 - W&B: off by default (tests, gates, tuning). `wandb-enabled=true` logs the training loss and the in-loop scores per
   round to the project `federated-cf-protocol-v2` and ends with an `[OK]` / `[CHECK]` alert; a W&B failure after the
   start is printed and ignored, and logging never changes a result (tested: identical per-user table on and off).
+- No test-item score is shown by W&B, the alert or the console, also when `targets="both"`: the numbers are in
+  `results.json` / `per_user.csv` only and are read by the registered analysis once every final run is classified.
