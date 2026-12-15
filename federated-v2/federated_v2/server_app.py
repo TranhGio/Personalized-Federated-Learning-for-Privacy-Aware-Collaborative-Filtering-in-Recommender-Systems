@@ -7,6 +7,10 @@ of the lean runner.
 
 ``flwr run`` exits with status 0 even when this app raises: a launcher must
 decide success by ``results.json`` existing with ``status == "ok"``.
+
+With ``wandb-enabled = true`` every round is logged to W&B and the run ends with
+an ``[OK]`` or ``[CHECK]`` alert (``federated_v2.wandb_logging``); logging takes
+no part in any result.
 """
 from __future__ import annotations
 
@@ -26,6 +30,7 @@ from fedrec_foundation.v2.lean_run import build_method, effective_hparams, parse
 from fedrec_foundation.v2.server import RunConfig, run_protocol_v2
 from federated_v2.client_logic import private_state_dir
 from federated_v2.transport import FlowerTransport, discover
+from federated_v2.wandb_logging import WandbLog
 
 app = ServerApp()
 _ENV_RESULTS = "FEDREC_V2_RESULTS_DIR"
@@ -124,6 +129,10 @@ def run_server(grid: Any, cfg: Mapping[str, Any]) -> Dict[str, Any]:
     run_label = _text(cfg, "run-label")
     unpinned = _flag(cfg, "unpinned")
     timeout = _number(cfg, "message-timeout")
+    wandb_enabled = _flag(cfg, "wandb-enabled")
+    wandb_project = _text(cfg, "wandb-project")
+    wandb_entity = _text(cfg, "wandb-entity")
+    wandb_run_name = _text(cfg, "wandb-run-name")
     torch.set_num_threads(max(1, threads))
 
     bundle = load_bundle_v2(expected_contract=None if unpinned else EXPECTED_CONTRACT_SHA256)
@@ -152,17 +161,32 @@ def run_server(grid: Any, cfg: Mapping[str, Any]) -> Dict[str, Any]:
     print(f"[v2] config {json.dumps({k: v for k, v in vars(config).items() if k != 'hparams'})}", flush=True)
     print(f"[v2] hyper-parameters {json.dumps(config.hparams)}", flush=True)
 
-    node_of_user = discover(grid, bundle.split.num_users, timeout=timeout)
-    transport = FlowerTransport(
-        grid, node_of_user, run_id=run_id, run_seed=run_seed, method=method_name,
-        hparams_json=json.dumps(overrides, sort_keys=True), threads=threads, unpinned=unpinned,
-        timeout=timeout,
+    # Opened before any client works: a run that cannot log as asked stops at its start.
+    log = WandbLog.start(
+        wandb_enabled, wandb_project, wandb_entity, wandb_run_name or f"{method_name}-seed{run_seed}-{run_id}",
+        {**vars(config), "bundle_contract": str(bundle.index["contract_sha256"])},
     )
-    results = run_protocol_v2(
-        method, transport, bundle, config, out_dir, on_round=_log_round,
-        extra_source_dirs=[Path(__file__).resolve().parent],
-        environment_extra=_library_versions(),
-    )
+
+    def on_round(info: Dict[str, Any]) -> None:
+        _log_round(info)
+        log.round(info)
+
+    try:
+        node_of_user = discover(grid, bundle.split.num_users, timeout=timeout)
+        transport = FlowerTransport(
+            grid, node_of_user, run_id=run_id, run_seed=run_seed, method=method_name,
+            hparams_json=json.dumps(overrides, sort_keys=True), threads=threads, unpinned=unpinned,
+            timeout=timeout,
+        )
+        results = run_protocol_v2(
+            method, transport, bundle, config, out_dir, on_round=on_round,
+            extra_source_dirs=[Path(__file__).resolve().parent],
+            environment_extra=_library_versions(),
+        )
+    except BaseException as error:
+        log.failed(error)   # a [CHECK] alert, then the error goes on
+        raise
+    log.finished(results, str(out_dir))
 
     print(f"[v2] status {results['status']}, {results['wall_clock_seconds']} s, results in {out_dir}", flush=True)
     if results["summary"] is not None:

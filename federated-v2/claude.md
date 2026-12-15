@@ -33,3 +33,6 @@ flwr run . --run-config 'method="adaptive" run-seed=42 targets="both" save-state
 - A method may signal a diverged local training (`fedrec_foundation.v2.method.NonFiniteTraining`). The lean runner
   ends such a run as `invalid_nonfinite`; over Flower the client's error aborts the run (a selected configuration
   never diverges, so the final runs are not affected).
+- W&B: off by default (tests, gates, tuning). `wandb-enabled=true` logs the training loss and the in-loop scores per
+  round to the project `federated-cf-protocol-v2` and ends with an `[OK]` / `[CHECK]` alert; a W&B failure after the
+  start is printed and ignored, and logging never changes a result (tested: identical per-user table on and off).

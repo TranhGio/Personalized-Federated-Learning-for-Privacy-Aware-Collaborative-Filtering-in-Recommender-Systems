@@ -18,6 +18,7 @@ dependencies = [
     "torch>=2.7.1",
     "pandas>=2.0.0",
     "numpy>=1.24.0",
+    "wandb>=0.16.0",
 ]
 
 [project.optional-dependencies]
@@ -48,6 +49,10 @@ torch-threads = 1              # results are reproducible only at a fixed thread
 run-label = ""                 # free label recorded in results.json
 unpinned = false               # true only in tests: accept a bundle other than the pinned one
 message-timeout = 1800         # seconds to wait for the replies of one exchange; a late client aborts the run
+wandb-enabled = false          # true for registered runs on the workstation: live metrics + [OK]/[CHECK] alert
+wandb-project = "federated-cf-protocol-v2"   # its own project: protocol v2 numbers never share a plot with the old ones
+wandb-entity = ""              # "" = the default entity of the logged-in account
+wandb-run-name = ""            # "" = <method>-seed<seed>-<run id>
 
 [tool.flwr.federations]
 default = "local-simulation"

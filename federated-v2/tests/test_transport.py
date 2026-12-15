@@ -184,6 +184,7 @@ RUN_CONFIG = {
     "weight-policy": "", "item-aggregation": "rowwise", "targets": "valid", "save-states": "none",
     "hparams": "embedding_dim=8 lr=0.05 local_epochs=2", "torch-threads": 1, "run-label": "test",
     "unpinned": True, "message-timeout": 60,
+    "wandb-enabled": False, "wandb-project": "federated-cf-protocol-v2", "wandb-entity": "", "wandb-run-name": "",
 }
 
 
@@ -252,3 +253,78 @@ def test_every_run_config_key_the_server_reads_is_declared() -> None:
     assert simulation["num-supernodes"] == 6040
     assert simulation["backend"]["client-resources"] == {"num-cpus": 1, "num-gpus": 0.0}
     assert simulation["backend"]["init-args"]["num-cpus"] == 8   # the driver is the bottleneck: no pool over every core
+
+
+class _FakeWandb:
+    class AlertLevel:
+        INFO, WARN = "INFO", "WARN"
+
+    def __init__(self) -> None:
+        self.calls, self.summary = [], {}
+
+    def init(self, **kwargs):
+        self.calls.append(("init", kwargs))
+        return self
+
+    def log(self, payload, step=None):
+        self.calls.append(("log", dict(payload), step))
+
+    def alert(self, title, text, level=None):
+        self.calls.append(("alert", title, text, level))
+
+    def finish(self, exit_code=0):
+        self.calls.append(("finish", exit_code))
+
+
+def test_the_server_logs_every_round_to_wandb_without_changing_the_result(world, tmp_path: Path, monkeypatch) -> None:
+    import federated_v2.wandb_logging as wandb_logging
+    from federated_v2.server_app import run_server
+
+    fake = _FakeWandb()
+    monkeypatch.setattr(wandb_logging, "_import_wandb", lambda: fake)
+    tables = {}
+    for enabled in (False, True):
+        monkeypatch.setenv("FEDREC_V2_RESULTS_DIR", str(tmp_path / f"results_{enabled}"))
+        monkeypatch.setenv("FEDREC_V2_PRIVATE_DIR", str(tmp_path / f"private_{enabled}"))
+        results = run_server(FakeGrid(N), dict(RUN_CONFIG, **{"wandb-enabled": enabled}))
+        run_dir = tmp_path / f"results_{enabled}" / "personalized" / results["config"]["run_id"]
+        tables[enabled] = ((run_dir / "per_user.csv").read_bytes(), results["final_global_sha256"])
+    assert tables[False] == tables[True]                       # logging takes no part in the result
+    kinds = [call[0] for call in fake.calls]
+    assert kinds == ["init", "log", "log", "log", "alert", "finish"]     # three rounds
+    opened = fake.calls[0][1]
+    assert opened["project"] == "federated-cf-protocol-v2" and opened["entity"] is None
+    assert opened["name"].startswith("personalized-seed") and str(SEED) in opened["name"]
+    assert opened["config"]["method"] == "personalized" and opened["config"]["hparams"]["lr"] == 0.05
+    assert opened["config"]["transport"] == "flower" and "bundle_contract" in opened["config"]
+    assert [call[2] for call in fake.calls[1:4]] == [1, 2, 3]
+    assert fake.calls[4][1].startswith("[OK]") and fake.summary["status"] == "ok"
+
+
+def test_a_crashed_run_tells_wandb_before_the_error_goes_on(world, tmp_path: Path, monkeypatch) -> None:
+    import federated_v2.server_app as server_app
+    import federated_v2.wandb_logging as wandb_logging
+
+    fake = _FakeWandb()
+    monkeypatch.setattr(wandb_logging, "_import_wandb", lambda: fake)
+    monkeypatch.setenv("FEDREC_V2_RESULTS_DIR", str(tmp_path / "results"))
+    monkeypatch.setenv("FEDREC_V2_PRIVATE_DIR", str(tmp_path / "private"))
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("user 5 answered with an error")
+
+    monkeypatch.setattr(server_app, "run_protocol_v2", broken)
+    with pytest.raises(RuntimeError, match="user 5"):
+        server_app.run_server(FakeGrid(N), dict(RUN_CONFIG, **{"wandb-enabled": True, "wandb-run-name": "my-run"}))
+    assert fake.calls[0][1]["name"] == "my-run"
+    assert fake.calls[-2][0] == "alert" and fake.calls[-2][1].startswith("[CHECK]") and "user 5" in fake.calls[-2][2]
+    assert fake.calls[-1] == ("finish", 1)
+
+
+def test_the_wandb_switch_is_read_strictly(world, tmp_path: Path, monkeypatch) -> None:
+    from federated_v2.server_app import run_server
+
+    monkeypatch.setenv("FEDREC_V2_RESULTS_DIR", str(tmp_path / "results"))
+    monkeypatch.setenv("FEDREC_V2_PRIVATE_DIR", str(tmp_path / "private"))
+    with pytest.raises(TypeError, match="wandb-enabled"):
+        run_server(FakeGrid(N), dict(RUN_CONFIG, **{"wandb-enabled": "true"}))
