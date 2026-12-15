@@ -1,0 +1,20 @@
+{
+  "arrays": {
+    "test_candidates": "123e93f90d7978b291ec79acd30c33c327726ea2a1637778d95f42d15ec26934",
+    "test_item": "d5d160abb85ebac744575cf3cc59a1977068c62b75dd44651c4ab43503afac33",
+    "test_pos_index": "56c596c3ef8076d66da86e7610951fe1c0fb60012a71f4d0dc757d2583c494b1",
+    "train_indptr": "536150987f92ee99f6afb4053e23ab40e6f21e3417a4c08a3cfdb00634873e69",
+    "train_items": "31827069d8c0d5fd1a7466e3879223de1c1b821b6480f6bae46ec08c4e5c4ba2",
+    "valid_candidates": "c3b62c1fe8453f0d8afd36337aabaa4096966149fc244cba304d6393b4b706d9",
+    "valid_item": "de9b8030c75f6756532ece462d6a8d11b4d3fa87a06a784c3437c585c4f8fdc2",
+    "valid_pos_index": "e6c01de9a64f3174e9c117bcaa87a0ba881bdeb70077a9cc576240d8a38fce78"
+  },
+  "contract_sha256": "84c2ce45c7ddd6ce81af1e30cf9324650ae8a38ec421a6c0e3954fc8658c64dd",
+  "eval_list_seed": 20261215,
+  "mapping_sha256": "0cffcdde64c654736bb2585a3653515866c92522bf97fefdacd1a02fd021bb48",
+  "num_eval_negatives": 99,
+  "raw_data_hash": "12e070145249ff1634eb2d58a888ea480be1d419a784e3b264bba5421bdaa636",
+  "schema_version": 1,
+  "split_hash": "f1c32be320e5606ed963978719042492ba74d076edd7d6cdea41123bd2a7f689",
+  "split_meta_sha256": "fc2c5c10b5a27ab5471f1ede6571fd61e35b4cb0c5278b652674daad9f5ce304"
+}
