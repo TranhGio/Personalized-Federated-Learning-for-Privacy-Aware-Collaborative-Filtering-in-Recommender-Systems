@@ -1,0 +1,30 @@
+{
+  "configuration": "adaptive_sum",
+  "point": "k1_lr0.005_mean",
+  "second_run": "ok",
+  "per_user_csv_identical": true,
+  "final_global_sha256_equal": true,
+  "final_server_state_sha256_equal": true,
+  "environment": [
+    {
+      "hostname": "bes-aimachine-02",
+      "git_commit": "87c84afacfd871928549fb4b8e734f233ca2d47b",
+      "torch_threads": 1,
+      "torch_version": "2.9.1+cu128",
+      "numpy_version": "2.2.6",
+      "python_version": "3.13.5"
+    },
+    {
+      "hostname": "bes-aimachine-02",
+      "git_commit": "87c84afacfd871928549fb4b8e734f233ca2d47b",
+      "torch_threads": 1,
+      "torch_version": "2.9.1+cu128",
+      "numpy_version": "2.2.6",
+      "python_version": "3.13.5"
+    }
+  ],
+  "wall_clock_seconds": [
+    1164.1,
+    796.1
+  ]
+}
