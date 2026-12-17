@@ -1,0 +1,27 @@
+{
+  "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/runs/adaptive_sum/seed42/lean",
+  "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/runs/adaptive_sum/seed42/flower/adaptive/20261217-093949-f986cf",
+  "different_result_keys": [],
+  "hparams_equal": true,
+  "weight_policy": [
+    "num_positives",
+    "num_positives"
+  ],
+  "torch_threads": [
+    1,
+    1
+  ],
+  "users_trained_more_than_once": 6038,
+  "enough_repeat_participations": true,
+  "final_global_sha256": [
+    "5fc7760696ee1c4039bf396a1f8bbd630860d1ec5cf3b546cde4dd598fb5fc0e",
+    "5fc7760696ee1c4039bf396a1f8bbd630860d1ec5cf3b546cde4dd598fb5fc0e"
+  ],
+  "per_user_csv_identical": true,
+  "identical": true,
+  "missing_results": [],
+  "per_user_csv_sha256": {
+    "flower": "04b30c019ebc5ea089ded99e4d11cfe87de7ce4d3290a17b16ef92fda313655b",
+    "lean": "04b30c019ebc5ea089ded99e4d11cfe87de7ce4d3290a17b16ef92fda313655b"
+  }
+}
