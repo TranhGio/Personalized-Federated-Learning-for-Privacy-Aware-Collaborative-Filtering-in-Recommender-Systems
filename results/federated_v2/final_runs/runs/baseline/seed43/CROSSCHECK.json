@@ -1,0 +1,27 @@
+{
+  "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/runs/baseline/seed43/lean",
+  "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/runs/baseline/seed43/flower/baseline/20261217-140832-d54083",
+  "different_result_keys": [],
+  "hparams_equal": true,
+  "weight_policy": [
+    "num_positives",
+    "num_positives"
+  ],
+  "torch_threads": [
+    1,
+    1
+  ],
+  "users_trained_more_than_once": 6038,
+  "enough_repeat_participations": true,
+  "final_global_sha256": [
+    "f53bb1e7d51f39a1de08bd9a1ab3872216256382629130c0b0c6445a8d708829",
+    "f53bb1e7d51f39a1de08bd9a1ab3872216256382629130c0b0c6445a8d708829"
+  ],
+  "per_user_csv_identical": true,
+  "identical": true,
+  "missing_results": [],
+  "per_user_csv_sha256": {
+    "flower": "ebd2229c0395eff1d31b5873d96ede23147a550f57355535db7acb1aeef4b6ab",
+    "lean": "ebd2229c0395eff1d31b5873d96ede23147a550f57355535db7acb1aeef4b6ab"
+  }
+}
