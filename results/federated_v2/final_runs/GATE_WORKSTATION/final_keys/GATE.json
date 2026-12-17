@@ -1,0 +1,111 @@
+{
+  "settings": {
+    "methods": [
+      "baseline",
+      "personalized",
+      "pfedrec",
+      "adaptive"
+    ],
+    "rounds": 3,
+    "fraction_train": 0.02,
+    "seed": 38,
+    "min_repeats": 5,
+    "item_aggregation": "mean",
+    "set": [],
+    "flower_config": [
+      "save-states=\"all\" wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\""
+    ],
+    "out": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys"
+  },
+  "methods": {
+    "baseline": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/lean/baseline",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/flower/baseline/20261217-084244-02f48e",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "d41369dd6e3d244accbfad34a0bc08f7bdc001eaf24d49c58d59bc5fbbd0b93c",
+        "d41369dd6e3d244accbfad34a0bc08f7bdc001eaf24d49c58d59bc5fbbd0b93c"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "personalized": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/lean/personalized",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/flower/personalized/20261217-084337-2d8659",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "e4037d60adb1bc0c7db48fe87d64e42395c13c202236208770efd4072f3a0315",
+        "e4037d60adb1bc0c7db48fe87d64e42395c13c202236208770efd4072f3a0315"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "pfedrec": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/lean/pfedrec",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/flower/pfedrec/20261217-084435-db0a78",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "uniform",
+        "uniform"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "273fb91ac0be6756236067b4175f57ffac943f663f8dfa8aff051535341feb7c",
+        "273fb91ac0be6756236067b4175f57ffac943f663f8dfa8aff051535341feb7c"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "adaptive": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/lean/adaptive",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/final_keys/flower/adaptive/20261217-084548-b27332",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "cc7396071cf6633f62e316346110d588490bd655e10aaaf328588dcc093d5848",
+        "cc7396071cf6633f62e316346110d588490bd655e10aaaf328588dcc093d5848"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    }
+  },
+  "passed": true
+}
