@@ -83,7 +83,19 @@
   "lean_substituted": false,
   "crosscheck_identical": true,
   "stopped": false,
-  "private_state": null,
+  "private_state": {
+    "runs": [
+      "20261217-171905-391926"
+    ],
+    "private_files_expected": 6040,
+    "private_files_found": 6040,
+    "complete": true,
+    "action": "archived",
+    "archive_path": "/mnt/nfs-data/vinh_dataset/movie-rec/federated_v2/final_runs/adaptive_module/seed43",
+    "manifest_sha256": "a152f205924515abae35f1b1013017eaef25990511c05d3e186ee5e8ddcdc6f7",
+    "files": 6240,
+    "bytes": 4901068000
+  },
   "versions": {
     "python": "3.13.5",
     "torch": "2.9.1",
