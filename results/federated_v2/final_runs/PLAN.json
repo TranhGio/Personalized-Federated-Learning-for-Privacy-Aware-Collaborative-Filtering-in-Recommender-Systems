@@ -1,0 +1,804 @@
+{
+  "registration_commit": "0eca65346b41db56e720dbc00dc56f21286ef679",
+  "readme_rules_sha256": "0fb8d6fee17fb9113862061157e110f092326094f42c1dba55d881f3f28b3041",
+  "selected_file": "results/federated_v2/tuning_seed7/runs/SELECTED.json",
+  "selected_sha256": "dbb52e602fc33f759b6b6f8daecab2ca542455e501a1e92a9dfa56a11edb6dff",
+  "selected_commit": "8796f520e2bb26ba620212ca1bb8d5e34dfa005d",
+  "selected_added_commit": "8796f520e2bb26ba620212ca1bb8d5e34dfa005d",
+  "table_file": "results/federated_v2/tuning_seed7/runs/TUNING_TABLE.csv",
+  "table_sha256": "d137b9ce3bc84bdc6757ce7310a07b63771adda896ae2f63c55489fd09a85f6f",
+  "tuning_registered_commit": "5a91cac64f4bc2a3af7cdf4bfba4ca2801709d1f",
+  "itempop_valid": {
+    "overall": {
+      "n": 6040,
+      "valid_hr10": 0.4610927152317881,
+      "valid_ndcg10": 0.24960448372167904
+    },
+    "sparse": {
+      "n": 809,
+      "valid_hr10": 0.5302843016069221,
+      "valid_ndcg10": 0.3009316543172506
+    },
+    "medium": {
+      "n": 2322,
+      "valid_hr10": 0.5,
+      "valid_ndcg10": 0.27218778951776046
+    },
+    "dense": {
+      "n": 2909,
+      "valid_hr10": 0.4107940873152286,
+      "valid_ndcg10": 0.21730399658853414
+    }
+  },
+  "runs": [
+    {
+      "index": 1,
+      "configuration": "baseline",
+      "method": "baseline",
+      "seed": 42,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 1.28
+      },
+      "hparams": "local_epochs=1 lr=1.28",
+      "flags": {
+        "edge": "high",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 1.28,
+            "lowest": false,
+            "highest": true
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"baseline\" run-seed=42 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=1.28\" torch-threads=1 run-label=\"final_runs/baseline/seed42\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method baseline --seed 42 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/baseline/seed42/lean --set local_epochs=1 --set lr=1.28",
+      "results_dir": "results/federated_v2/final_runs/runs/baseline/seed42",
+      "tuning_wall_clock_seconds": 766.3,
+      "expected_minutes": 22.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr1.28_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0008356020965853993,
+        "se": 0.0018657611885627215,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "1.28",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 2,
+      "configuration": "personalized",
+      "method": "personalized",
+      "seed": 42,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 16,
+        "lr": 0.08
+      },
+      "hparams": "local_epochs=16 lr=0.08",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.08,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"personalized\" run-seed=42 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=16 lr=0.08\" torch-threads=1 run-label=\"final_runs/personalized/seed42\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method personalized --seed 42 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/personalized/seed42/lean --set local_epochs=16 --set lr=0.08",
+      "results_dir": "results/federated_v2/final_runs/runs/personalized/seed42",
+      "tuning_wall_clock_seconds": 2126.9,
+      "expected_minutes": 62.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.08_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.11049858028827486,
+        "se": 0.004204299501196348,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.08",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 3,
+      "configuration": "pfedrec",
+      "method": "pfedrec",
+      "seed": 42,
+      "item_aggregation": "mean",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 0.4,
+        "lr_eta": 20
+      },
+      "hparams": "local_epochs=1 lr=0.4 lr_eta=20",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 0.4,
+            "lowest": false,
+            "highest": false
+          },
+          "lr_eta": {
+            "value": 20,
+            "lowest": true,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"pfedrec\" run-seed=42 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"mean\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=0.4 lr_eta=20\" torch-threads=1 run-label=\"final_runs/pfedrec/seed42\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method pfedrec --seed 42 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation mean --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/pfedrec/seed42/lean --set local_epochs=1 --set lr=0.4 --set lr_eta=20",
+      "results_dir": "results/federated_v2/final_runs/runs/pfedrec/seed42",
+      "tuning_wall_clock_seconds": 1353.1,
+      "expected_minutes": 39.4,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr0.4_eta20",
+      "difference_to_itempop": {
+        "mean": 0.15413325787388812,
+        "se": 0.004814132984904396,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "0.4",
+        "batch_size": "256",
+        "num_negatives": "4",
+        "lr_eta": "20.0",
+        "latent_dim": "32"
+      }
+    },
+    {
+      "index": 4,
+      "configuration": "adaptive_sum",
+      "method": "adaptive",
+      "seed": 42,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "sum",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=sum local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=42 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=sum local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_sum/seed42\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 42 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_sum/seed42/lean --set fusion_init=sum --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_sum/seed42",
+      "tuning_wall_clock_seconds": 10923.1,
+      "expected_minutes": 318.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0827781701568218,
+        "se": 0.004409580073629976,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "sum",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    },
+    {
+      "index": 5,
+      "configuration": "adaptive_module",
+      "method": "adaptive",
+      "seed": 42,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "module",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=module local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=42 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=module local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_module/seed42\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 42 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_module/seed42/lean --set fusion_init=module --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_module/seed42",
+      "tuning_wall_clock_seconds": 11976.5,
+      "expected_minutes": 349.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.07071921561862898,
+        "se": 0.00419553206948115,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "module",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    },
+    {
+      "index": 6,
+      "configuration": "baseline",
+      "method": "baseline",
+      "seed": 43,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 1.28
+      },
+      "hparams": "local_epochs=1 lr=1.28",
+      "flags": {
+        "edge": "high",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 1.28,
+            "lowest": false,
+            "highest": true
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"baseline\" run-seed=43 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=1.28\" torch-threads=1 run-label=\"final_runs/baseline/seed43\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method baseline --seed 43 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/baseline/seed43/lean --set local_epochs=1 --set lr=1.28",
+      "results_dir": "results/federated_v2/final_runs/runs/baseline/seed43",
+      "tuning_wall_clock_seconds": 766.3,
+      "expected_minutes": 22.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr1.28_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0008356020965853993,
+        "se": 0.0018657611885627215,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "1.28",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 7,
+      "configuration": "personalized",
+      "method": "personalized",
+      "seed": 43,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 16,
+        "lr": 0.08
+      },
+      "hparams": "local_epochs=16 lr=0.08",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.08,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"personalized\" run-seed=43 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=16 lr=0.08\" torch-threads=1 run-label=\"final_runs/personalized/seed43\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method personalized --seed 43 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/personalized/seed43/lean --set local_epochs=16 --set lr=0.08",
+      "results_dir": "results/federated_v2/final_runs/runs/personalized/seed43",
+      "tuning_wall_clock_seconds": 2126.9,
+      "expected_minutes": 62.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.08_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.11049858028827486,
+        "se": 0.004204299501196348,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.08",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 8,
+      "configuration": "pfedrec",
+      "method": "pfedrec",
+      "seed": 43,
+      "item_aggregation": "mean",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 0.4,
+        "lr_eta": 20
+      },
+      "hparams": "local_epochs=1 lr=0.4 lr_eta=20",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 0.4,
+            "lowest": false,
+            "highest": false
+          },
+          "lr_eta": {
+            "value": 20,
+            "lowest": true,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"pfedrec\" run-seed=43 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"mean\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=0.4 lr_eta=20\" torch-threads=1 run-label=\"final_runs/pfedrec/seed43\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method pfedrec --seed 43 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation mean --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/pfedrec/seed43/lean --set local_epochs=1 --set lr=0.4 --set lr_eta=20",
+      "results_dir": "results/federated_v2/final_runs/runs/pfedrec/seed43",
+      "tuning_wall_clock_seconds": 1353.1,
+      "expected_minutes": 39.4,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr0.4_eta20",
+      "difference_to_itempop": {
+        "mean": 0.15413325787388812,
+        "se": 0.004814132984904396,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "0.4",
+        "batch_size": "256",
+        "num_negatives": "4",
+        "lr_eta": "20.0",
+        "latent_dim": "32"
+      }
+    },
+    {
+      "index": 9,
+      "configuration": "adaptive_sum",
+      "method": "adaptive",
+      "seed": 43,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "sum",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=sum local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=43 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=sum local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_sum/seed43\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 43 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_sum/seed43/lean --set fusion_init=sum --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_sum/seed43",
+      "tuning_wall_clock_seconds": 10923.1,
+      "expected_minutes": 318.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0827781701568218,
+        "se": 0.004409580073629976,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "sum",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    },
+    {
+      "index": 10,
+      "configuration": "adaptive_module",
+      "method": "adaptive",
+      "seed": 43,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "module",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=module local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=43 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=module local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_module/seed43\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 43 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_module/seed43/lean --set fusion_init=module --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_module/seed43",
+      "tuning_wall_clock_seconds": 11976.5,
+      "expected_minutes": 349.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.07071921561862898,
+        "se": 0.00419553206948115,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "module",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    },
+    {
+      "index": 11,
+      "configuration": "baseline",
+      "method": "baseline",
+      "seed": 44,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 1.28
+      },
+      "hparams": "local_epochs=1 lr=1.28",
+      "flags": {
+        "edge": "high",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 1.28,
+            "lowest": false,
+            "highest": true
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"baseline\" run-seed=44 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=1.28\" torch-threads=1 run-label=\"final_runs/baseline/seed44\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method baseline --seed 44 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/baseline/seed44/lean --set local_epochs=1 --set lr=1.28",
+      "results_dir": "results/federated_v2/final_runs/runs/baseline/seed44",
+      "tuning_wall_clock_seconds": 766.3,
+      "expected_minutes": 22.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr1.28_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0008356020965853993,
+        "se": 0.0018657611885627215,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "1.28",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 12,
+      "configuration": "personalized",
+      "method": "personalized",
+      "seed": 44,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "local_epochs": 16,
+        "lr": 0.08
+      },
+      "hparams": "local_epochs=16 lr=0.08",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.08,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"personalized\" run-seed=44 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=16 lr=0.08\" torch-threads=1 run-label=\"final_runs/personalized/seed44\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method personalized --seed 44 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/personalized/seed44/lean --set local_epochs=16 --set lr=0.08",
+      "results_dir": "results/federated_v2/final_runs/runs/personalized/seed44",
+      "tuning_wall_clock_seconds": 2126.9,
+      "expected_minutes": 62.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.08_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.11049858028827486,
+        "se": 0.004204299501196348,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.08",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1"
+      }
+    },
+    {
+      "index": 13,
+      "configuration": "pfedrec",
+      "method": "pfedrec",
+      "seed": 44,
+      "item_aggregation": "mean",
+      "settings": {
+        "local_epochs": 1,
+        "lr": 0.4,
+        "lr_eta": 20
+      },
+      "hparams": "local_epochs=1 lr=0.4 lr_eta=20",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 1,
+            "lowest": true,
+            "highest": false
+          },
+          "lr": {
+            "value": 0.4,
+            "lowest": false,
+            "highest": false
+          },
+          "lr_eta": {
+            "value": 20,
+            "lowest": true,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"pfedrec\" run-seed=44 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"mean\" targets=\"both\" save-states=\"all\" hparams=\"local_epochs=1 lr=0.4 lr_eta=20\" torch-threads=1 run-label=\"final_runs/pfedrec/seed44\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method pfedrec --seed 44 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation mean --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/pfedrec/seed44/lean --set local_epochs=1 --set lr=0.4 --set lr_eta=20",
+      "results_dir": "results/federated_v2/final_runs/runs/pfedrec/seed44",
+      "tuning_wall_clock_seconds": 1353.1,
+      "expected_minutes": 39.4,
+      "timeout_seconds": 86400,
+      "tuning_point": "k1_lr0.4_eta20",
+      "difference_to_itempop": {
+        "mean": 0.15413325787388812,
+        "se": 0.004814132984904396,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "1",
+        "lr": "0.4",
+        "batch_size": "256",
+        "num_negatives": "4",
+        "lr_eta": "20.0",
+        "latent_dim": "32"
+      }
+    },
+    {
+      "index": 14,
+      "configuration": "adaptive_sum",
+      "method": "adaptive",
+      "seed": 44,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "sum",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=sum local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=44 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=sum local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_sum/seed44\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 44 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_sum/seed44/lean --set fusion_init=sum --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_sum/seed44",
+      "tuning_wall_clock_seconds": 10923.1,
+      "expected_minutes": 318.3,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.0827781701568218,
+        "se": 0.004409580073629976,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "sum",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    },
+    {
+      "index": 15,
+      "configuration": "adaptive_module",
+      "method": "adaptive",
+      "seed": 44,
+      "item_aggregation": "rowwise",
+      "settings": {
+        "fusion_init": "module",
+        "local_epochs": 16,
+        "lr": 0.02
+      },
+      "hparams": "fusion_init=module local_epochs=16 lr=0.02",
+      "flags": {
+        "edge": "interior",
+        "axes": {
+          "local_epochs": {
+            "value": 16,
+            "lowest": false,
+            "highest": true
+          },
+          "lr": {
+            "value": 0.02,
+            "lowest": false,
+            "highest": false
+          }
+        },
+        "above_itempop": true
+      },
+      "flower_run_config": "method=\"adaptive\" run-seed=44 num-server-rounds=100 fraction-train=0.1 eval-every=5 weight-policy=\"\" item-aggregation=\"rowwise\" targets=\"both\" save-states=\"all\" hparams=\"fusion_init=module local_epochs=16 lr=0.02\" torch-threads=1 run-label=\"final_runs/adaptive_module/seed44\" unpinned=false message-timeout=1800 wandb-enabled=true wandb-project=\"federated-cf-protocol-v2\" wandb-entity=\"vinh-federated-learning\"",
+      "lean_command": "python -m fedrec_foundation.v2.lean_run --method adaptive --seed 44 --rounds 100 --fraction-train 0.1 --eval-every 5 --item-aggregation rowwise --targets both --save-states none --threads 1 --out <repo>/results/federated_v2/final_runs/runs/adaptive_module/seed44/lean --set fusion_init=module --set local_epochs=16 --set lr=0.02",
+      "results_dir": "results/federated_v2/final_runs/runs/adaptive_module/seed44",
+      "tuning_wall_clock_seconds": 11976.5,
+      "expected_minutes": 349.0,
+      "timeout_seconds": 86400,
+      "tuning_point": "k16_lr0.02_rowwise",
+      "difference_to_itempop": {
+        "mean": 0.07071921561862898,
+        "se": 0.00419553206948115,
+        "n": 6040
+      },
+      "tuning_hparams": {
+        "local_epochs": "16",
+        "lr": "0.02",
+        "embedding_dim": "64",
+        "dropout": "0.1",
+        "batch_size": "256",
+        "num_negatives": "1",
+        "fusion_init": "module",
+        "mlp_hidden_dims": "512,256,128",
+        "prototype_momentum": "0.9"
+      }
+    }
+  ],
+  "extension_sides": [
+    "high"
+  ],
+  "selection_on_edge": {
+    "low": false,
+    "high": true
+  }
+}
