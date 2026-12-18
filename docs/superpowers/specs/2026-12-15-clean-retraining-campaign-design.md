@@ -405,12 +405,47 @@ registration). These are my calls unless marked otherwise.
 - The final runs become fifteen (five configurations x three seeds); H1 is judged on the primary
   Adaptive variant only.
 
+**As run** (workstation, finished 2026-12-17): 150 points, all valid. The edge rule fired once on
+the high side (Baseline selected the highest learning rate), so every configuration got six more
+points (30 in all). The table, the selection and the verdicts on the registered predictions are in
+`results/federated_v2/tuning_seed7/RESULT.md`; the numbers serve the selection only.
+
 ### Phase 4 — final runs (Flower, workstation)
 
 Twelve runs: Baseline, Personalized, PFedRec, Adaptive at their chosen configurations, seeds 42,
 43, 44. Order: all four methods at seed 42 first, so that a complete one-seed table exists early;
 then seed 43, then 44. Registered before launch with the hypotheses of Section 10. The lean
 runner repeats the same twelve runs as a cross-check.
+
+**As registered on 2026-12-15 / 16** (`results/federated_v2/final_runs/README.md`, version 1.2 =
+commit `0eca653`, pushed to `origin/registration/v2-final-runs` before any tuning result existed;
+plan `PLAN.json`, tools `scripts/thesis/v2_final.py` and `scripts/thesis/v2_final_queue.py`, wrapper
+`.bug-investigation/run_v2_final_runs.sh`; reviewed by two methodology critics and the numbers
+auditor before the registration, and the two tools once each after they were built). These are my
+calls unless marked otherwise.
+
+- Fifteen runs, not twelve: the five configurations of the tuning at seeds 42, 43, 44, in the
+  order above. The plan builder copies the hyper-parameters from the tuning's `SELECTED.json`;
+  the commit that adds the plan (`3af9eef`) is the one the code of every run is checked against.
+- Unit of analysis: each user's test NDCG@10 averaged over the three seeds. A comparison is
+  decided only if three conditions agree: the Holm-adjusted one-sided Wilcoxon p is below 0.05,
+  the 95% interval of the mean difference excludes zero, and the difference has the same sign in
+  all three seeds.
+- H1 is six comparisons: the primary Adaptive variant against Baseline, Personalized and PFedRec,
+  on all users and on the 809 sparse users. It is supported only if all six are, and refuted if
+  any one is. H2, the two placement comparisons and the popularity floor are families of their own.
+- Chosen by the author on 2026-12-15, before any tuning result: the interval includes the variance
+  between seeds; no minimum effect size (a margin of 0.01 only governs the wording); the advisor
+  is not told before the runs, and every verdict is reported to her whatever the outcome; the
+  registration is pushed to a remote branch of its own as evidence of the order.
+- A Flower run counts only if the lean runner, on the same machine, gives a byte-identical
+  per-user table. Four equivalence gates run on the workstation before the first item. No
+  automatic channel shows a test number before all fifteen items are classified.
+
+**As run** (workstation, 2026-12-17 15:32 to 2026-12-18 07:57, one start): the four gates passed
+and all fifteen items were valid at their first attempt. The registered analysis is in
+`results/federated_v2/final_runs/analysis/` and the verdicts are in
+`results/federated_v2/final_runs/RESULT.md`.
 
 ### Phase 5 — results package
 
