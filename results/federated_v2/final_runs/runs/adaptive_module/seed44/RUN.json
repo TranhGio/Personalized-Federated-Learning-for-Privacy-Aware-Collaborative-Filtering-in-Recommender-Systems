@@ -76,10 +76,12 @@
       }
     }
   ],
-  "outcomes": [],
-  "classification": null,
+  "outcomes": [
+    "a"
+  ],
+  "classification": "a",
   "lean_substituted": false,
-  "crosscheck_identical": null,
+  "crosscheck_identical": true,
   "stopped": false,
   "private_state": null,
   "versions": {
@@ -91,5 +93,7 @@
     "ray": "2.51.1",
     "wandb": "0.23.1",
     "scipy": "1.16.2"
-  }
+  },
+  "classified_at": "2026-12-18T07:56:43+0700",
+  "stop_reason": null
 }
