@@ -72,8 +72,13 @@ $\wu$ of a linear head on the shared table therefore plays the role of a user ve
 the PFedRec ranking function is a special case of the Personalized one (no item bias,
 $d=\RevDimPfedrec$ instead of \RevDimBpr). What separates the two configurations is how they
 are trained: the loss and the number of negatives per positive, the optimiser and its learning
-rates, dropout, the client weights and the aggregation rule of the item table, and the update
-schedule (Table~\ref{tab:asymmetries}). The distinction between them is therefore operational:
+rates, dropout, the initialisation of the item table (PFedRec: the default normal initialisation
+of an embedding layer; the BPR family: Xavier-uniform), the client weights and the aggregation
+rule of the item table, and the update schedule: PFedRec alternates a step on the head and a
+step on the item rows in every mini-batch and draws its training negatives once per
+participation, whereas the BPR-family methods take one step on all parameters and redraw their
+negatives at every batch of every local epoch (Table~\ref{tab:asymmetries}). The distinction between them is
+therefore operational:
 a difference between their scores cannot come from a richer class of ranking functions, and
 Section~\ref{sec:disc-fairness} reads the comparison accordingly.
 
@@ -88,8 +93,8 @@ sampled clients train on their own data, the server aggregates the shared parame
 the last round every user is scored with the private state it holds then, without a restore and
 without an extra local epoch. Training negatives are drawn uniformly from the items outside the
 user's training set, so the validation and test items can be drawn. No method uses a proximal
-term or weight decay. The methods differ in the model, the loss, the fixed hyper-parameters, the
-client weights and the placement. Three hyper-parameters of each method were selected on the
+term or weight decay. The methods differ in the model and its initialisation, the loss, the
+fixed hyper-parameters, the client weights and the placement. Three hyper-parameters of each method were selected on the
 validation item (Section~\ref{sec:setup-tuning}); Appendix~\ref{app:config} lists the
 configurations and Table~\ref{tab:asymmetries} what still differs between the methods. The
 PFedRec model of Sections~\ref{sec:res-placement}, \ref{sec:res-pfedrec}
@@ -110,13 +115,14 @@ with $d=\RevDimBpr$, trained with the BPR loss \cite{rendle2009bpr}
     \log \sigma\big(\hat{s}_{ui} - \hat{s}_{uj}\big),
   \label{eq:bpr}
 \end{equation}
-where $\mathcal{N}_u(i)$ holds \RevNegativesBpr{} negative per positive, drawn afresh in every
-local epoch. The client trains with Adam, built anew at every participation, and with dropout
+where $\mathcal{N}_u(i)$ holds \RevNegativesBpr{} negative per positive, drawn afresh at every
+batch of every local epoch. The client trains with Adam, built anew at every participation, and with dropout
 \RevDropout{} on the user and item vectors. The loss has no L2 term in the revised protocol. In
 the earlier runs of the three BPR-family methods the term was implemented as the weight decay of
 this optimiser; since Adam normalises the size of each step and the optimiser was rebuilt at
 every participation, the decay moved every item row a client had not used toward zero by about
-one learning rate from the first step of each participation. After averaging, the shared item
+one learning rate per coordinate at every step, from the first step of each participation. After
+averaging, the shared item
 table shrank toward zero: in the best-round states saved by the earlier Baseline and Adaptive
 runs its mean absolute value was \CollRatioBaselineBest{} and \CollRatioAdaptiveBest{} of its
 initial scale (Section~\ref{sec:disc-threats}\supersededref{ and
@@ -130,9 +136,10 @@ proximal term and weights each sampled client by its number of positives; the it
 are aggregated by one of the two rules of Section~\ref{sec:method-personalized}. The user table
 is always averaged over all clients of the round, as the all-global placement prescribes. Since
 only the owner changes its row, the row moves by the owner's aggregation weight times its local
-change, a small fraction of that change when \RevClientsPerRound{} clients share a round. This
-placement is the reference without personalisation: its user vectors are averaged with copies
-that other clients never trained.
+change, a small fraction of that change when \RevClientsPerRound{} clients share a round; how
+much user-specific signal the rows accumulate at the selected learning rate was not measured.
+This placement is the reference without a private part: its user vectors are averaged with
+copies that other clients never trained.
 
 \subsection{Personalized: a private user vector}
 \label{sec:method-personalized}
@@ -188,7 +195,7 @@ round's clients, so its bias stays per user (deviation K6 in
 Table~\ref{tab:posttune-deviations}; a per-user constant does not change that user's ranking at
 scoring time). The upload is \RevParamsUploadPfedrec{} parameters, the smallest of the four.
 In the revised protocol each user's head starts from its own seeded random draw (the cited run
-of the original protocol also drew one head per user), whereas the released code starts every
+of the original protocol also drew one head per user, unseeded), whereas the released code starts every
 user that has not yet trained from one shared copy of the initial head; this is a deviation from
 the released code, whose effect was not measured.
 
@@ -240,7 +247,8 @@ element-wise product of the blended user vector and the item vector,
 \end{equation}
 where $\hat{s}^{\text{CF}}_{ui} = b + b_u + b_i + \tilde{\vect{p}}_u^\top\qi$ and the fusion
 $(\vect{v}_u, c_u)$ is a private linear layer. With hidden sizes \RevMlpHidden{} the PersonalMLP
-has \RevParamsPersonalMlp{} private parameters, more than any user has training interactions.
+has \RevParamsPersonalMlp{} private parameters, more than any user has training interactions
+(the median is \RevMedianTrainItems{}).
 Training uses the BPR loss~\eqref{eq:bpr} with Adam, as in the other two BPR-family methods; the
 module's optional item perturbation is disabled. The design also has a contrastive term between
 $\pu$ and $\tilde{\vect{p}}_u$. It compares a user with the other users of the batch; a client
@@ -252,8 +260,10 @@ of that round train with their own initial vector.
 
 \paragraph{Two initialisations of the fusion layer.} The module initialises $\vect{v}_u$
 Xavier-uniformly and $c_u$ at zero, so the weight on $\hat{s}^{\text{CF}}_{ui}$ starts negative
-for about half of the users. Through the collaborative-filtering term such a client trains the
-item vectors of its positives away from its blended user vector instead of toward it. The revised
+for part of the users: \RevFusionNegativeShare\% of them at the tuning seed (the share was not
+measured at the seeds of the final runs). The weight is trainable and can change sign; while it
+is negative, such a client trains, through the collaborative-filtering term, the item vectors of
+its positives away from its blended user vector instead of toward it. The revised
 protocol therefore runs two variants that differ only in this initialisation. \emph{Adaptive}
 starts every client from $\vect{v}_u = (1, 1)$ and $c_u = 0$, the sum of the two scores, with
 the layer still trainable; it is the primary variant, fixed before the tuning, and the only one

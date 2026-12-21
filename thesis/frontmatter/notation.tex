@@ -30,6 +30,7 @@ $d$ & Embedding dimension (\RevDimBpr{} for the BPR-based methods, \RevDimPfedre
 $\alpha_u$ & Personalisation level of user $u$ ($\alpha=1$ fully local, $\alpha=0$ fully global) \\
 $\bar{\vect{p}}$ & Global prototype (server-side exponential moving average of uploaded user vectors) \\
 $\mu$ & FedProx proximal strength (not used in the revised protocol) \\
+$\eta_w$ & Learning rate of the PFedRec head \\
 $\eta$ & Item-rate factor of PFedRec: the item table's learning rate is $\eta_w\,|\mathcal{I}|\,\eta$ \\
 $E$ & Post-tuning epochs in the re-scoring experiment \\
 $\hat{s}_{ui}$ & Predicted score of item $i$ for user $u$ \\
