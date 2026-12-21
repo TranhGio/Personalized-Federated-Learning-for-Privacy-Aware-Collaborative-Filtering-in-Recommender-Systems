@@ -81,7 +81,8 @@ def _binding_rows() -> List[Dict[str, str]]:
 
 
 def make_tree(tmp_path: Path, tamper: Optional[str] = None, verdict: Optional[str] = None,
-              drop_family: Optional[str] = None, classification: Optional[str] = None) -> Path:
+              drop_family: Optional[str] = None, classification: Optional[str] = None,
+              method_symbols: Optional[Dict[str, Dict[str, Any]]] = None) -> Path:
     """Write a minimal, internally consistent result tree that ``load_v2`` accepts.
 
     Parameters
@@ -96,6 +97,8 @@ def make_tree(tmp_path: Path, tamper: Optional[str] = None, verdict: Optional[st
         Family whose rows are removed from ``COMPARISONS.csv``.
     classification : str, optional
         Classification letter of the first item of ``ANALYSIS.json``.
+    method_symbols : Dict[str, Dict[str, Any]], optional
+        Replacement module constants of a v2 method file, by configuration.
 
     Returns
     -------
@@ -103,8 +106,16 @@ def make_tree(tmp_path: Path, tamper: Optional[str] = None, verdict: Optional[st
         ``tmp_path``.
     """
     root = tmp_path
-    # tuning
-    selected = {"seed": 7, "selected": {}}
+    # tuning: registered grid and its extension (one added point per configuration)
+    grid = {"configurations": {c: {"points": [{"id": "k1_lr0.1", "set": {"local_epochs": 1, "lr": 0.1},
+                                               "item_aggregation": "mean"}]} for c in CONFIGS}}
+    _write_json(root / "results/federated_v2/tuning_seed7/GRID.json", grid)
+    for c in CONFIGS:
+        grid["configurations"][c]["points"].append({"id": "k1_lr0.4", "set": {"local_epochs": 1, "lr": 0.4},
+                                                    "item_aggregation": "mean", "extension": "high"})
+    _write_json(root / TUNING / "GRID_EXT.json", grid)
+    selected = {"seed": 7, "selected": {}, "grid_file": f"{TUNING}/GRID_EXT.json",
+                "grid_sha256": _sha(root / TUNING / "GRID_EXT.json")}
     _write_json(root / TUNING / "SELECTED.json", selected)
     _write_csv(root / TUNING / "TUNING_TABLE.csv", ["configuration", "point", "extension"],
                [{"configuration": "baseline", "point": "k1_lr0.005_mean", "extension": ""}])
@@ -157,7 +168,19 @@ def make_tree(tmp_path: Path, tamper: Optional[str] = None, verdict: Optional[st
              for i, (s, c) in enumerate((s, c) for s in SEEDS for c in CONFIGS)]
     if classification is not None:
         items[0]["classification"] = classification
-    analysis = {"readme_rules_sha256": "r" * 64,
+    # data bundle: mapping and index (contract = canonical hash of the index without it)
+    _write_json(root / "data/derived_v2/mapping.json", {"num_items": 2, "num_users": 1})
+    index = {"mapping_sha256": _sha(root / "data/derived_v2/mapping.json"), "schema_version": 1}
+    index["contract_sha256"] = hashlib.sha256(
+        json.dumps(index, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    _write_json(root / "data/derived_v2/index_v2.json", index)
+    # the four v2 method files: only their module constants are read
+    for c, symbols in v2_assets.V2_METHOD_SYMBOLS.items():
+        symbols = dict(symbols, **(method_symbols or {}).get(c, {}))
+        path = root / v2_assets.V2_METHOD_FILES[c]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(f"{k} = {v!r}\n" for k, v in symbols.items()), encoding="utf-8")
+    analysis = {"readme_rules_sha256": "r" * 64, "bundle_contract": index["contract_sha256"],
                 "inputs_sha256": {f"{FINAL}/PLAN.json": _sha(root / FINAL / "PLAN.json")},
                 "items": items, "verdicts": analysis_verdicts, "itempop": itempop}
     _write_json(root / FINAL / "analysis" / "ANALYSIS.json", analysis)
@@ -273,6 +296,7 @@ TABLE_NAMES = {
     "tab_rev_protocols.tex", "tab_rev_asymmetries.tex", "tab_rev_runs.tex", "tab_collapse.tex",
     "tab_rev_per_seed.tex", "tab_rev_validation.tex", "tab_rev_bootstrap.tex", "tab_rev_groups.tex",
     "tab_rev_variants.tex", "tab_rev_t_seeds.tex", "tab_rev_predictions.tex", "tab_rev_tuning_grid.tex",
+    "tab_rev_params_comm.tex",
 }
 
 
@@ -331,8 +355,9 @@ def test_no_banned_terms_in_tables(committed):
 
 
 def test_superseded_lists_old_bpr_macros():
+    # extra=() : the plan's two-macro example; the explicit list is tested on numbers.tex below
     got = v2_assets.superseded([("NdcgBaseline", "0.1882", "e81518 final_metrics.best"),
-                                ("NdcgPfedrec", "0.3447", "cf72e0 final_metrics.best")])
+                                ("NdcgPfedrec", "0.3447", "cf72e0 final_metrics.best")], extra=())
     assert got["macros"] == ["NdcgBaseline"]
     assert "tab_runs_superseded.tex" in got["tables"] and "tab_main.tex" in got["tables"]
     assert got["figures"] == ["fig_training_curves.pdf", "fig_group_bars.pdf"]
@@ -343,7 +368,7 @@ def test_superseded_lists_old_bpr_macros():
          "results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json"),
         ("CentralBprDim", "128", "centralized params"),
         ("PublishedCentralMfNdcg", "0.4137", "PFedRec paper Table 2, centralized MF on ML-1M"),  # literature
-        ("RevNdcgBaseline", "0.2354", "MAIN_TABLE.csv")])
+        ("RevNdcgBaseline", "0.2354", "MAIN_TABLE.csv")], extra=())
     assert more["macros"] == ["RunBaselineId", "NdcgCentralBpr", "CentralBprDim"]
 
 
@@ -354,3 +379,70 @@ def test_generation_is_deterministic(committed, tmp_path):
     v2_assets.v2_figure(committed, tmp_path / "a.pdf", meta)
     v2_assets.v2_figure(committed, tmp_path / "b.pdf", meta)
     assert (tmp_path / "a.pdf").read_bytes() == (tmp_path / "b.pdf").read_bytes()
+
+
+
+# ----------------------------------------------------------------------------------------
+# Additions A-B: revised-protocol configuration and upload-size macros; explicit superseded list
+# ----------------------------------------------------------------------------------------
+def _numbers_tex() -> List[tuple]:
+    text = (ROOT / "thesis" / "tables" / "numbers.tex").read_text(encoding="utf-8")
+    return [(n, v, c) for n, v, c in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}  % (.*)", text)]
+
+
+def test_superseded_extra_names_exist_and_are_listed():
+    numbers = _numbers_tex()
+    got = v2_assets.superseded(numbers)
+    names = {n for n, _, _ in numbers}
+    assert set(v2_assets.SUPERSEDED_EXTRA) <= names
+    assert set(v2_assets.SUPERSEDED_EXTRA) <= set(got["macros"])
+    assert len(got["macros"]) == len(set(got["macros"]))
+    for kept in ("PeakToTailPfedrec", "CacheMissesPfedrec", "StaleAfterBestPct", "BytesUploadPfedrec",
+                 "ParamsPfedrecGlobal", "ParamsPfedrecLocal", "DimPfedrec", "NdcgPfedrec"):
+        assert kept not in got["macros"], kept
+
+
+def test_superseded_refuses_a_stale_extra_name():
+    with pytest.raises(v2_assets.V2IntegrityError, match="SUPERSEDED_EXTRA"):
+        v2_assets.superseded([("NdcgBaseline", "0.1882", "e81518")], extra=("NoSuchMacro",))
+
+
+def test_revised_configuration_macros(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    expected = {"RevDimBpr": "64", "RevDimPfedrec": "32", "RevMlpHidden": "512--256--128", "RevDropout": "0.1",
+                "RevBatchSize": "256", "RevNegativesBpr": "1", "RevNegativesPfedrec": "4",
+                "RevClientsPerRound": "604", "RevRounds": "100", "RevPrototypeMomentum": "0.9",
+                "RevAlphaMin": "0.1", "RevAlphaMax": "0.95", "RevGridK": "1, 4, 16",
+                "RevGridLrBpr": "0.005, 0.02, 0.08, 0.32", "RevGridLrPfedrec": "0.025, 0.1, 0.4, 1.6",
+                "RevGridLrEta": "20, 80", "RevGridPointsPerConfig": "24", "RevExtensionPointsPerConfig": "6",
+                "RevExtensionLrBpr": "1.28", "RevExtensionLrPfedrec": "6.4"}
+    for name, value in expected.items():
+        assert values[name] == value, name
+
+
+def test_upload_sizes_pinned_by_hand(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    # PFedRec sends its item table (3706 x 32) and the shared head bias (1)
+    assert values["RevParamsUploadPfedrec"] == f"{3706 * 32 + 1:,}"
+    # Baseline sends the shared item side (3706 x 64 + 3706 + 1) and its own user row and bias (64 + 1)
+    assert values["RevParamsUploadBaseline"] == f"{3706 * 64 + 3706 + 1 + 64 + 1:,}"
+    # Adaptive adds its 64-dimensional user prototype to the shared item side
+    assert values["RevParamsUploadAdaptive"] == f"{3706 * 64 + 3706 + 1 + 64:,}"
+    assert values["RevParamsPrivateAdaptive"] == "197,701" and values["RevParamsPrivateBaseline"] == "0"
+    assert values["RevBytesUploadPfedrec"] == f"{4 * (3706 * 32 + 1) / 1024:,.0f}"
+
+
+def test_refuses_changed_method_keys(tmp_path):
+    root = make_tree(tmp_path, method_symbols={"pfedrec": {"GLOBAL_KEYS": ("embedding_item.weight",)}})
+    with pytest.raises(v2_assets.V2IntegrityError, match="keys|GLOBAL_KEYS"):
+        v2_assets.load_v2(root)
+
+
+def test_refuses_grid_that_is_not_the_extension_base(tmp_path):
+    root = make_tree(tmp_path)
+    grid_path = root / "results/federated_v2/tuning_seed7/GRID.json"
+    grid = json.loads(grid_path.read_text())
+    grid["configurations"]["baseline"]["points"][0]["set"]["lr"] = 0.2
+    grid_path.write_text(json.dumps(grid))
+    with pytest.raises(v2_assets.V2IntegrityError, match="GRID"):
+        v2_assets.load_v2(root)

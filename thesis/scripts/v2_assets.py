@@ -21,13 +21,14 @@ Python 3.9 compatible (typing module, no ``X | Y``).
 """
 from __future__ import annotations
 
+import ast
 import csv
 import hashlib
 import json
 import math
 import statistics
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -87,6 +88,54 @@ SUPERSEDED_FIGURES = ("fig_training_curves.pdf", "fig_group_bars.pdf")
 # item table's mean absolute value to its initial scale of at most 0.25 reads "collapsed".
 COLLAPSE_RULE = 0.25
 
+# Superseded macros whose comment does not name their run (checked against numbers.tex by superseded()):
+# run metadata of the three BPR-family runs, results and configuration of those runs, and the
+# parameter counts derived from their dimensions. Macros derived only from the PFedRec runs or from
+# PFedRec's architecture are not in the list (PeakToTailPfedrec, CacheMissesPfedrec, StaleAfterBestPct,
+# BytesUploadPfedrec, ParamsPfedrecGlobal, ParamsPfedrecLocal, DimPfedrec).
+SUPERSEDED_EXTRA: Tuple[str, ...] = (
+    "RunBaselineCommit", "RunBaselineBestRound", "RunBaselineHours",
+    "RunPersonalizedCommit", "RunPersonalizedBestRound", "RunPersonalizedHours",
+    "RunAdaptiveCommit", "RunAdaptiveBestRound", "RunAdaptiveHours",
+    "GainPersonalizedVsBaselinePct", "GainPersonalizedVsBaselineSparsePct",
+    "PeakToTailBaseline", "PeakToTailPersonalized", "PeakToTailAdaptive",
+    "AfterBestUsersPersonalized", "AfterBestPctPersonalized", "BeforeBestUsersPersonalized",
+    "AfterBestUsersAdaptive", "AfterBestPctAdaptive", "BeforeBestUsersAdaptive",
+    "CacheMissesAdaptive", "ProximalMu", "PrototypeMomentum", "ContrastiveLambda",
+    "RunManifestTrainNegatives", "RunFinalEvalRound", "DimMf", "MlpHidden",
+    "BytesUploadBaseline", "BytesUploadPersonalized", "BytesUploadAdaptive", "BytesUploadRatioBaselinePfedrec",
+    "ParamsBaselineGlobal", "ParamsSplitGlobal", "ParamsAdaptiveLocal", "ParamsPersonalMlp",
+    "ParamsAdaptiveUploadExtra", "ParamsPerInteractionSparse", "ParamsPerInteractionMedium",
+    "ParamsPerInteractionDense",
+)
+
+# The registered grid (GRID.json) and the bundle files of protocol v2.
+GRID_FILE = "results/federated_v2/tuning_seed7/GRID.json"
+GRID_EXT_FILE = TUNING_DIR + "/GRID_EXT.json"
+BUNDLE_INDEX = "data/derived_v2/index_v2.json"
+BUNDLE_MAPPING = "data/derived_v2/mapping.json"
+BPR_CONFIGS = ("baseline", "personalized", "adaptive_sum", "adaptive_module")
+
+# The four v2 methods: file, and the module constants this generator relies on, as they were at the
+# registered final runs (no change since 3af9eef). load_v2 parses the files and refuses a difference,
+# so that the upload counts of tab_rev_params_comm.tex cannot silently describe other code.
+V2_METHOD_FILES: Dict[str, str] = {
+    "baseline": "federated-baseline-cf/federated_baseline_cf/v2_method.py",
+    "personalized": "federated-personalized-cf/federated_personalized_cf/v2_method.py",
+    "pfedrec": "federated-pfedrec/federated_pfedrec/v2_method.py",
+    "adaptive_sum": "federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py",
+}
+V2_METHOD_SYMBOLS: Dict[str, Dict[str, Any]] = {
+    "baseline": {"USER_KEYS": ("user_embeddings.weight", "user_bias.weight"),
+                 "SHARED_KEYS": ("item_embeddings.weight", "item_bias.weight", "global_bias")},
+    "personalized": {"GLOBAL_KEYS": ("item_embeddings.weight", "item_bias.weight", "global_bias"),
+                     "PRIVATE_KEYS": ("local_user_row", "local_user_bias")},
+    "pfedrec": {"GLOBAL_KEYS": ("embedding_item.weight", "affine_output.bias"),
+                "PRIVATE_KEYS": ("affine_output.weight",)},
+    "adaptive_sum": {"GLOBAL_KEYS": ("item_embeddings.weight", "item_bias.weight", "global_bias"),
+                     "UPLOAD_KEY": "user_prototype"},
+}
+
 
 class V2IntegrityError(RuntimeError):
     """A result file of the revised protocol failed an integrity check; nothing may be generated."""
@@ -115,6 +164,14 @@ class V2Data:
     phase0 : Dict[str, Dict[str, Any]]
         The four Phase 0 files, keys ``baseline_best``, ``baseline_last``, ``adaptive_best``,
         ``adaptive_last``.
+    grid, grid_ext : Dict[str, Any]
+        ``GRID.json`` (registered grid) and ``GRID_EXT.json`` (after the edge rule) of the tuning.
+    bundle : Dict[str, Any]
+        ``index_v2.json`` of the protocol v2 data bundle with ``num_items`` and ``num_users`` of its
+        ``mapping.json``.
+    methods : Dict[str, Dict[str, Any]]
+        Module constants of the four ``v2_method.py`` files (``V2_METHOD_SYMBOLS`` keys, plus
+        ``CITED_SETTINGS`` for Adaptive).
     """
 
     main: List[Dict[str, str]]
@@ -125,6 +182,10 @@ class V2Data:
     selected: Dict[str, Any]
     tuning: List[Dict[str, str]]
     phase0: Dict[str, Dict[str, Any]]
+    grid: Dict[str, Any] = field(default_factory=dict)
+    grid_ext: Dict[str, Any] = field(default_factory=dict)
+    bundle: Dict[str, Any] = field(default_factory=dict)
+    methods: Dict[str, Dict[str, Any]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if set(self.phase0) != set(PHASE0_FILES):
@@ -194,6 +255,41 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def _module_constants(path: Path, names: Sequence[str]) -> Dict[str, Any]:
+    """Literal values of module-level assignments in a Python file (read with ``ast``, not imported)."""
+    tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    found: Dict[str, Any] = {}
+    for node in tree.body:
+        targets: List[ast.expr] = []
+        if isinstance(node, ast.Assign):
+            targets = list(node.targets)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            targets = [node.target]
+        for target in targets:
+            if isinstance(target, ast.Name) and target.id in names:
+                try:
+                    found[target.id] = ast.literal_eval(node.value)
+                except ValueError as exc:
+                    raise V2IntegrityError(f"{path}: {target.id} is not a literal") from exc
+    return found
+
+
+def _load_methods(root: Path) -> Dict[str, Dict[str, Any]]:
+    out = {}
+    for c, rel in V2_METHOD_FILES.items():
+        names = list(V2_METHOD_SYMBOLS[c]) + (["CITED_SETTINGS"] if c == "adaptive_sum" else [])
+        out[c] = _module_constants(root / rel, names)
+    return out
+
+
+def _load_bundle(root: Path) -> Dict[str, Any]:
+    bundle = dict(_read_json(root / BUNDLE_INDEX))
+    mapping = _read_json(root / BUNDLE_MAPPING)
+    bundle["num_items"] = int(mapping["num_items"])
+    bundle["num_users"] = int(mapping["num_users"])
+    return bundle
+
+
 def _phase0_path(key: str) -> str:
     module, run, state = PHASE0_FILES[key]
     return f"results/federated/{module}/{run}/phase0/global_state_scale_{state}.json"
@@ -228,6 +324,10 @@ def load_v2(root: Path) -> V2Data:
             selected=_read_json(root / TUNING_DIR / "SELECTED.json"),
             tuning=_read_csv(root / TUNING_DIR / "TUNING_TABLE.csv"),
             phase0={key: _read_json(root / _phase0_path(key)) for key in PHASE0_FILES},
+            grid=_read_json(root / GRID_FILE),
+            grid_ext=_read_json(root / GRID_EXT_FILE),
+            bundle=_load_bundle(root),
+            methods=_load_methods(root),
         )
     except FileNotFoundError as exc:
         raise V2IntegrityError(f"result file missing: {exc.filename}") from exc
@@ -250,7 +350,11 @@ def check_integrity(root: Path, data: V2Data) -> None:
     of ``ANALYSIS.json`` equal those of ``COMPARISONS.csv`` and the overall H1 verdict follows the
     registered rule; means and standard deviations of ``MAIN_TABLE.csv`` and the mean differences
     of ``COMPARISONS.csv`` agree with their per-seed values; the ItemPop rows equal
-    ``ANALYSIS.json`` ``itempop``; each Phase 0 file describes the checkpoint of its directory.
+    ``ANALYSIS.json`` ``itempop``; each Phase 0 file describes the checkpoint of its directory;
+    ``GRID_EXT.json`` hashes to the ``grid_sha256`` of ``SELECTED.json`` and ``GRID.json`` is its
+    registered part (every point without ``extension``); the bundle index carries the contract of
+    the analysis, its own canonical hash, and the hash of ``mapping.json``; the module constants of
+    the four ``v2_method.py`` files are ``V2_METHOD_SYMBOLS``.
 
     Parameters
     ----------
@@ -381,6 +485,30 @@ def check_integrity(root: Path, data: V2Data) -> None:
         scales.add(round(float(tensor["xavier_mean_abs"]), 12))
     if len(scales) != 1:
         raise V2IntegrityError(f"the Phase 0 files disagree on the initial scale of the item table: {sorted(scales)}")
+    # 11. the tuning grid: extended grid as selected, registered grid = its points without extension
+    if data.selected.get("grid_file") != GRID_EXT_FILE \
+            or _sha256(root / GRID_EXT_FILE) != data.selected.get("grid_sha256"):
+        raise V2IntegrityError(f"{GRID_EXT_FILE} is not the grid of SELECTED.json (grid_file / grid_sha256)")
+    for c in CONFIGS:
+        ext = data.grid_ext.get("configurations", {}).get(c, {}).get("points", [])
+        reg = data.grid.get("configurations", {}).get(c, {}).get("points", [])
+        if not ext or [pt for pt in ext if not pt.get("extension")] != reg:
+            raise V2IntegrityError(f"{GRID_FILE} of {c} is not the registered part of {GRID_EXT_FILE}")
+    # 12. the data bundle of the analysis
+    index = {k: v for k, v in data.bundle.items() if k not in ("num_items", "num_users", "contract_sha256")}
+    canonical = hashlib.sha256(json.dumps(index, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    contract = analysis.get("bundle_contract")
+    if data.bundle.get("contract_sha256") != contract or canonical != contract:
+        raise V2IntegrityError(f"{BUNDLE_INDEX} is not the bundle of the analysis (contract)")
+    if _sha256(root / BUNDLE_MAPPING) != data.bundle.get("mapping_sha256"):
+        raise V2IntegrityError(f"sha256 of {BUNDLE_MAPPING} differs from mapping_sha256 of {BUNDLE_INDEX}")
+    # 13. the v2 method code the parameter counts describe
+    for c, symbols in V2_METHOD_SYMBOLS.items():
+        got = data.methods.get(c, {})
+        for name, value in symbols.items():
+            if got.get(name) != value:
+                raise V2IntegrityError(f"{V2_METHOD_FILES[c]}: {name} is {got.get(name)!r}, the generator counts "
+                                       f"the keys {value!r}; update V2_METHOD_SYMBOLS and the upload table")
 
 
 def _tensor(p0: Dict[str, Any], name: str, key: str) -> Dict[str, Any]:
@@ -613,6 +741,21 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
     add("RevPenaltyUsersOriginal", str(PENALTY_USERS_ORIGINAL),
         "documented literal: same place (the same penalty with the original-protocol statistics)")
 
+    # configuration of the revised-protocol methods, the grid, and the upload sizes
+    out.extend(_revised_config_macros(data))
+    params = v2_params(data)
+    for c in ("baseline", "personalized", "pfedrec", "adaptive_sum"):
+        mc = MACRO_CONFIG[c]
+        src = f"derived (tab_rev_params_comm.tex): {params[c]['how']}"
+        add(f"RevParamsGlobal{mc}", f"{params[c]['global']:,}", f"{src}; aggregated parameters")
+        add(f"RevParamsPrivate{mc}", f"{params[c]['private']:,}", f"{src}; parameters kept on the device")
+        add(f"RevParamsUpload{mc}", f"{params[c]['upload']:,}", f"{src}; values sent per participation")
+        add(f"RevBytesUpload{mc}", f"{4 * params[c]['upload'] / 1024:,.0f}",
+            f"{src}; upload x 4 bytes (float32), KiB, not measured on the wire")
+    add("RevParamsPersonalMlp", f"{params['adaptive_sum']['mlp']:,}",
+        "derived: PersonalMLP RevDimBpr -> RevMlpHidden -> 1 (Linear layers with bias; "
+        "DualPersonalizedBPRMF.personal_mlp)")
+
     # Phase 0: scale of the shared item table in the two saved checkpoints
     for key in PHASE0_FILES:
         module, _run, state = PHASE0_FILES[key]
@@ -636,6 +779,154 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
 def _agg(value: str) -> str:
     return {"rowwise": "row-wise", "mean": "mean"}[value]
 
+
+
+def _plan_hp(data: V2Data, configs: Sequence[str], key: str) -> str:
+    """The one value of ``tuning_hparams[key]`` over every final run of ``configs``."""
+    values = {str(r["tuning_hparams"][key]) for r in data.plan["runs"] if r["configuration"] in configs}
+    if len(values) != 1:
+        raise V2IntegrityError(f"PLAN.json tuning_hparams.{key} differs between {list(configs)}: {sorted(values)}; "
+                               "one macro per configuration is needed")
+    return values.pop()
+
+
+def _grid_axis(grid: Dict[str, Any], configs: Sequence[str], key: str, extension: bool = False) -> List[float]:
+    """Sorted values of one axis of the grid, the same for every configuration of ``configs``."""
+    sets = set()
+    for c in configs:
+        pts = [pt for pt in grid["configurations"][c]["points"] if bool(pt.get("extension")) == extension]
+        sets.add(tuple(sorted({float(pt["set"][key]) for pt in pts if key in pt["set"]})))
+    if len(sets) != 1:
+        raise V2IntegrityError(f"grid axis {key} differs between {list(configs)}: {sorted(sets)}")
+    return list(sets.pop())
+
+
+def _join(values: Sequence[float]) -> str:
+    return ", ".join(gfmt(v) for v in values)
+
+
+def _revised_config_macros(data: V2Data) -> List[Tuple[str, str, str]]:
+    """Configuration facts of the revised-protocol methods (dimensions, grid, Adaptive settings)."""
+    pl = "PLAN.json runs[*].tuning_hparams"
+    adaptive = ("adaptive_sum", "adaptive_module")
+    cited = data.methods["adaptive_sum"].get("CITED_SETTINGS")
+    afile = V2_METHOD_FILES["adaptive_sum"]
+    if not isinstance(cited, dict):
+        raise V2IntegrityError(f"{afile}: CITED_SETTINGS not found")
+    mlp = _plan_hp(data, adaptive, "mlp_hidden_dims")
+    momentum = _plan_hp(data, adaptive, "prototype_momentum")
+    if cited.get("mlp-hidden-dims") != mlp or float(cited.get("prototype-momentum", -1)) != float(momentum) \
+            or cited.get("fusion-type") != "concat":
+        raise V2IntegrityError(f"{afile} CITED_SETTINGS disagree with PLAN.json (MLP, momentum or fusion type)")
+    rounds = {_run_config(r, "num-server-rounds") for r in data.plan["runs"]}
+    grid_rounds = int(data.grid["rounds"])
+    if len(rounds) != 1 or int(rounds.pop()) != grid_rounds or int(data.grid_ext["rounds"]) != grid_rounds:
+        raise V2IntegrityError("rounds differ between the final runs and the tuning grid")
+    clients = {r["clients_per_round"] for r in data.tuning}
+    if len(clients) != 1:
+        raise V2IntegrityError(f"TUNING_TABLE.csv clients_per_round not unique: {sorted(clients)}")
+    per_reg = {len(data.grid["configurations"][c]["points"]) for c in CONFIGS}
+    per_ext = {sum(1 for pt in data.grid_ext["configurations"][c]["points"] if pt.get("extension")) for c in CONFIGS}
+    if len(per_reg) != 1 or len(per_ext) != 1:
+        raise V2IntegrityError(f"grid points per configuration not equal: {sorted(per_reg)} / {sorted(per_ext)}")
+    if data.grid["edge_rule"] != data.grid_ext["edge_rule"]:
+        raise V2IntegrityError("GRID.json and GRID_EXT.json have different edge rules")
+    bpr = BPR_CONFIGS
+    gk = _grid_axis(data.grid, CONFIGS, "local_epochs")
+    return [
+        ("RevDimBpr", _plan_hp(data, bpr, "embedding_dim"),
+         f"{pl}.embedding_dim of the four BPR-family configurations"),
+        ("RevDimPfedrec", _plan_hp(data, ("pfedrec",), "latent_dim"), f"{pl}.latent_dim (pfedrec)"),
+        ("RevMlpHidden", mlp.replace(",", "--"), f"{pl}.mlp_hidden_dims (adaptive_sum, adaptive_module)"),
+        ("RevDropout", _plan_hp(data, bpr, "dropout"),
+         f"{pl}.dropout of the four BPR-family configurations (PFedRec has no dropout)"),
+        ("RevBatchSize", _plan_hp(data, CONFIGS, "batch_size"), f"{pl}.batch_size (all five configurations)"),
+        ("RevNegativesBpr", _plan_hp(data, bpr, "num_negatives"),
+         f"{pl}.num_negatives of the four BPR-family configurations"),
+        ("RevNegativesPfedrec", _plan_hp(data, ("pfedrec",), "num_negatives"), f"{pl}.num_negatives (pfedrec)"),
+        ("RevClientsPerRound", str(int(next(iter(clients)))), "TUNING_TABLE.csv clients_per_round (every point)"),
+        ("RevRounds", str(int(data.grid["rounds"])),
+         "PLAN.json runs[*].flower_run_config num-server-rounds (= GRID.json rounds)"),
+        ("RevPrototypeMomentum", momentum, f"{pl}.prototype_momentum (adaptive; = CITED_SETTINGS of {afile})"),
+        ("RevAlphaMin", gfmt(cited["alpha-min"]), f"{afile} CITED_SETTINGS['alpha-min']"),
+        ("RevAlphaMax", gfmt(cited["alpha-max"]), f"{afile} CITED_SETTINGS['alpha-max']"),
+        ("RevGridK", ", ".join(str(int(k)) for k in gk),
+         f"{GRID_FILE} points[*].set.local_epochs (every configuration)"),
+        ("RevGridLrBpr", _join(_grid_axis(data.grid, bpr, "lr")), f"{GRID_FILE} points[*].set.lr (BPR-family)"),
+        ("RevGridLrPfedrec", _join(_grid_axis(data.grid, ("pfedrec",), "lr")),
+         f"{GRID_FILE} points[*].set.lr (pfedrec)"),
+        ("RevGridLrEta", _join(_grid_axis(data.grid, ("pfedrec",), "lr_eta")),
+         f"{GRID_FILE} points[*].set.lr_eta (pfedrec)"),
+        ("RevGridPointsPerConfig", str(per_reg.pop()), f"{GRID_FILE}: points per configuration"),
+        ("RevExtensionPointsPerConfig", str(per_ext.pop()),
+         f"{GRID_EXT_FILE}: points with extension, per configuration"),
+        ("RevExtensionLrBpr", _join(_grid_axis(data.grid_ext, bpr, "lr", extension=True)),
+         f"{GRID_EXT_FILE} extension points, set.lr (BPR-family)"),
+        ("RevExtensionLrPfedrec", _join(_grid_axis(data.grid_ext, ("pfedrec",), "lr", extension=True)),
+         f"{GRID_EXT_FILE} extension points, set.lr (pfedrec)"),
+        ("RevEdgeRuleFactor", gfmt(data.grid["edge_rule"]["factor"]), f"{GRID_FILE} edge_rule.factor (axis lr)"),
+    ]
+
+
+def v2_params(data: V2Data) -> Dict[str, Dict[str, Any]]:
+    """Parameter counts of the four methods under the revised protocol.
+
+    Global = what the server aggregates (for the Baseline also its user table, which the server
+    holds and averages); private = what stays on the device; upload = what a client sends per
+    participation: the keys it returns (``SHARED_KEYS`` and its own ``USER_KEYS`` row for the
+    Baseline, ``GLOBAL_KEYS`` for the others) and, for Adaptive, its user prototype
+    (``UPLOAD_KEY``, dimension ``RevDimBpr``). Dimensions from ``PLAN.json``, catalogue and
+    population from the bundle's ``mapping.json``.
+
+    Parameters
+    ----------
+    data : V2Data
+        The checked files.
+
+    Returns
+    -------
+    Dict[str, Dict[str, Any]]
+        Per configuration ``global``, ``private``, ``upload`` (and ``mlp`` for Adaptive) and a
+        one-line ``how``.
+    """
+    n_items, n_users = int(data.bundle["num_items"]), int(data.bundle["num_users"])
+    d = int(_plan_hp(data, BPR_CONFIGS, "embedding_dim"))
+    dp = int(_plan_hp(data, ("pfedrec",), "latent_dim"))
+    hidden = [int(h) for h in _plan_hp(data, ("adaptive_sum", "adaptive_module"), "mlp_hidden_dims").split(",")]
+    size = {"item_embeddings.weight": n_items * d, "item_bias.weight": n_items, "global_bias": 1,
+            "user_embeddings.weight": d, "user_bias.weight": 1,            # one user's row
+            "local_user_row": d, "local_user_bias": 1,
+            "embedding_item.weight": n_items * dp, "affine_output.bias": 1, "affine_output.weight": dp}
+    m = data.methods
+
+    def total(keys: Sequence[str]) -> int:
+        return sum(size[k] for k in keys)
+
+    prev, mlp = d, 0
+    for h in hidden + [1]:
+        mlp += prev * h + h
+        prev = h
+    shared = total(m["baseline"]["SHARED_KEYS"])
+    files = V2_METHOD_FILES
+    return {
+        "baseline": {"global": shared + n_users * (d + 1), "private": 0,
+                     "upload": shared + total(m["baseline"]["USER_KEYS"]),
+                     "how": f"{files['baseline']} SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated"},
+        "personalized": {"global": total(m["personalized"]["GLOBAL_KEYS"]),
+                         "private": total(m["personalized"]["PRIVATE_KEYS"]),
+                         "upload": total(m["personalized"]["GLOBAL_KEYS"]),
+                         "how": f"{files['personalized']} GLOBAL_KEYS / PRIVATE_KEYS"},
+        "pfedrec": {"global": total(m["pfedrec"]["GLOBAL_KEYS"]), "private": total(m["pfedrec"]["PRIVATE_KEYS"]),
+                    "upload": total(m["pfedrec"]["GLOBAL_KEYS"]),
+                    "how": f"{files['pfedrec']} GLOBAL_KEYS / PRIVATE_KEYS"},
+        "adaptive_sum": {"global": total(m["adaptive_sum"]["GLOBAL_KEYS"]),
+                         # user row, bias, PersonalMLP, concat fusion Linear(2, 1)
+                         "private": d + 1 + mlp + 3,
+                         "upload": total(m["adaptive_sum"]["GLOBAL_KEYS"]) + d,
+                         "mlp": mlp,
+                         "how": f"{files['adaptive_sum']} GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, "
+                                "PersonalMLP, fusion layer"},
+    }
 
 
 # ----------------------------------------------------------------------------
@@ -1175,6 +1466,22 @@ def _table_predictions(data: V2Data) -> Tuple[str, str, str]:
             "Adaptive / Adaptive as cited")
 
 
+def _table_params_comm(data: V2Data) -> Tuple[str, str, str]:
+    params = v2_params(data)
+    rows = []
+    for c in ("baseline", "personalized", "pfedrec", "adaptive_sum"):
+        pc = params[c]
+        rows.append(_line([LABEL[c], f"{pc['global']:,}", f"{pc['private']:,}", f"{pc['upload']:,}",
+                           f"{4 * pc['upload'] / 1024:,.0f}"]))
+    body = _tabular("lrrrr", r"Method & Global (aggregated) & Local per client & "
+                             r"Uploaded per participation$^{\dagger}$ & Upload (KiB)", rows)
+    return ("tab_rev_params_comm.tex", body,
+            f"{GEN}: revised-protocol dimensions (PLAN.json tuning_hparams) and catalogue / population "
+            f"({BUNDLE_MAPPING}); what each method sends from its v2_method.py (Baseline: SHARED_KEYS and its own "
+            "USER_KEYS row; others: GLOBAL_KEYS; Adaptive also UPLOAD_KEY, a d-dimensional prototype); bytes = "
+            "parameters x 4 (float32), not measured on the wire")
+
+
 def _table_tuning_grid(data: V2Data) -> Tuple[str, str, str]:
     ncols = 12
     head = (r"$K$ & lr & Agg./$\eta$ & Ext. & NDCG@10 & SE & HR@10 & Sparse & Medium & Dense & "
@@ -1230,7 +1537,8 @@ def v2_tables(data: V2Data) -> List[Tuple[str, str, str]]:
     return [_table_main(data), _table_comparisons(data), _table_floor(data), _table_selected(data),
             _table_protocols(data), _table_asymmetries(data), _table_runs(data), _table_collapse(data),
             _table_per_seed(data), _table_validation(data), _table_bootstrap(data), _table_groups(data),
-            _table_variants(data), _table_t_seeds(data), _table_predictions(data), _table_tuning_grid(data)]
+            _table_variants(data), _table_t_seeds(data), _table_predictions(data), _table_tuning_grid(data),
+            _table_params_comm(data)]
 
 
 # ----------------------------------------------------------------------------
@@ -1295,7 +1603,8 @@ def v2_figure(data: V2Data, path: Path, metadata: Dict[str, None]) -> None:
 # ----------------------------------------------------------------------------
 # Superseded numbers
 # ----------------------------------------------------------------------------
-def superseded(numbers: Sequence[Tuple[str, str, str]]) -> Dict[str, List[str]]:
+def superseded(numbers: Sequence[Tuple[str, str, str]],
+               extra: Sequence[str] = SUPERSEDED_EXTRA) -> Dict[str, List[str]]:
     """The superseded macros, tables and figures (allowed in Appendix E only).
 
     A macro is superseded when its comment names one of the runs ``e81518``, ``f18e64``,
@@ -1307,21 +1616,37 @@ def superseded(numbers: Sequence[Tuple[str, str, str]]) -> Dict[str, List[str]]:
     directory of a superseded run, but they are the evidence of the defect and are cited outside
     Appendix E.
 
+    The union with ``extra`` (``SUPERSEDED_EXTRA``: macros of the three runs whose comment does not
+    name them) is returned in the order of ``numbers``; a name of ``extra`` that is not a macro of
+    ``numbers`` is an error, so that the list cannot rot.
+
     Parameters
     ----------
     numbers : Sequence[Tuple[str, str, str]]
         ``(name, value, comment)`` of every macro of ``tables/numbers.tex``.
+    extra : Sequence[str]
+        Names that are superseded whatever their comment says.
 
     Returns
     -------
     Dict[str, List[str]]
         ``{"macros": [...], "tables": [...], "figures": [...]}``.
+
+    Raises
+    ------
+    V2IntegrityError
+        If a name of ``extra`` is not in ``numbers`` or is a ``Rev`` / ``Coll`` macro.
     """
+    names = [n for n, _, _ in numbers]
+    stale = [e for e in extra if e not in names or e.startswith(V2_PREFIXES)]
+    if stale:
+        raise V2IntegrityError(f"SUPERSEDED_EXTRA names that are not superseded macros of numbers.tex: {stale}")
+    wanted = set(extra)
     macros = []
     for name, value, comment in numbers:
         if name.startswith(V2_PREFIXES):
             continue
         run = any(r in comment or r in value for r in SUPERSEDED_RUN_IDS)
-        if run or any(m in comment for m in CENTRALIZED_MARKERS):
+        if run or any(m in comment for m in CENTRALIZED_MARKERS) or name in wanted:
             macros.append(name)
     return {"macros": macros, "tables": list(SUPERSEDED_TABLES), "figures": list(SUPERSEDED_FIGURES)}

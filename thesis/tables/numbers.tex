@@ -623,6 +623,44 @@
 \newcommand{\RevBaselineLossLastMax}{3.9200}  % LEARNING_CURVES.csv configuration=baseline round=100 train_loss, max over seeds
 \newcommand{\RevPenaltyUsers}{177}  % documented literal: docs/superpowers/specs/2026-12-15-clean-retraining-campaign-design.md Section 6 (users under the n < 20 penalty of Adaptive, revised-protocol statistics)
 \newcommand{\RevPenaltyUsersOriginal}{86}  % documented literal: same place (the same penalty with the original-protocol statistics)
+\newcommand{\RevDimBpr}{64}  % PLAN.json runs[*].tuning_hparams.embedding_dim of the four BPR-family configurations
+\newcommand{\RevDimPfedrec}{32}  % PLAN.json runs[*].tuning_hparams.latent_dim (pfedrec)
+\newcommand{\RevMlpHidden}{512--256--128}  % PLAN.json runs[*].tuning_hparams.mlp_hidden_dims (adaptive_sum, adaptive_module)
+\newcommand{\RevDropout}{0.1}  % PLAN.json runs[*].tuning_hparams.dropout of the four BPR-family configurations (PFedRec has no dropout)
+\newcommand{\RevBatchSize}{256}  % PLAN.json runs[*].tuning_hparams.batch_size (all five configurations)
+\newcommand{\RevNegativesBpr}{1}  % PLAN.json runs[*].tuning_hparams.num_negatives of the four BPR-family configurations
+\newcommand{\RevNegativesPfedrec}{4}  % PLAN.json runs[*].tuning_hparams.num_negatives (pfedrec)
+\newcommand{\RevClientsPerRound}{604}  % TUNING_TABLE.csv clients_per_round (every point)
+\newcommand{\RevRounds}{100}  % PLAN.json runs[*].flower_run_config num-server-rounds (= GRID.json rounds)
+\newcommand{\RevPrototypeMomentum}{0.9}  % PLAN.json runs[*].tuning_hparams.prototype_momentum (adaptive; = CITED_SETTINGS of federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py)
+\newcommand{\RevAlphaMin}{0.1}  % federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py CITED_SETTINGS['alpha-min']
+\newcommand{\RevAlphaMax}{0.95}  % federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py CITED_SETTINGS['alpha-max']
+\newcommand{\RevGridK}{1, 4, 16}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.local_epochs (every configuration)
+\newcommand{\RevGridLrBpr}{0.005, 0.02, 0.08, 0.32}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (BPR-family)
+\newcommand{\RevGridLrPfedrec}{0.025, 0.1, 0.4, 1.6}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (pfedrec)
+\newcommand{\RevGridLrEta}{20, 80}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr_eta (pfedrec)
+\newcommand{\RevGridPointsPerConfig}{24}  % results/federated_v2/tuning_seed7/GRID.json: points per configuration
+\newcommand{\RevExtensionPointsPerConfig}{6}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json: points with extension, per configuration
+\newcommand{\RevExtensionLrBpr}{1.28}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json extension points, set.lr (BPR-family)
+\newcommand{\RevExtensionLrPfedrec}{6.4}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json extension points, set.lr (pfedrec)
+\newcommand{\RevEdgeRuleFactor}{4}  % results/federated_v2/tuning_seed7/GRID.json edge_rule.factor (axis lr)
+\newcommand{\RevParamsGlobalBaseline}{633,491}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; aggregated parameters
+\newcommand{\RevParamsPrivateBaseline}{0}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; parameters kept on the device
+\newcommand{\RevParamsUploadBaseline}{240,956}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; values sent per participation
+\newcommand{\RevBytesUploadBaseline}{941}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalPersonalized}{240,891}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; aggregated parameters
+\newcommand{\RevParamsPrivatePersonalized}{65}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; parameters kept on the device
+\newcommand{\RevParamsUploadPersonalized}{240,891}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; values sent per participation
+\newcommand{\RevBytesUploadPersonalized}{941}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalPfedrec}{118,593}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; aggregated parameters
+\newcommand{\RevParamsPrivatePfedrec}{32}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; parameters kept on the device
+\newcommand{\RevParamsUploadPfedrec}{118,593}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; values sent per participation
+\newcommand{\RevBytesUploadPfedrec}{463}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalAdaptive}{240,891}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; aggregated parameters
+\newcommand{\RevParamsPrivateAdaptive}{197,701}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; parameters kept on the device
+\newcommand{\RevParamsUploadAdaptive}{240,955}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; values sent per participation
+\newcommand{\RevBytesUploadAdaptive}{941}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsPersonalMlp}{197,633}  % derived: PersonalMLP RevDimBpr -> RevMlpHidden -> 1 (Linear layers with bias; DualPersonalizedBPRMF.personal_mlp)
 \newcommand{\CollRatioBaselineBest}{0.0216}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].ratio_to_xavier
 \newcommand{\CollMeanAbsBaselineBest}{0.000431}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].mean_abs
 \newcommand{\CollRatioBaselineLast}{0.0260}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_last.json tensors[item_embeddings.weight].ratio_to_xavier
