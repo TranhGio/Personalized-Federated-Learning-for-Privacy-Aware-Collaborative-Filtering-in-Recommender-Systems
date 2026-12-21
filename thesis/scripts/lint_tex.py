@@ -23,10 +23,10 @@ Environment switches:
 
 * ``THESIS_NO_SUPERSEDED=1``  lint the build without Appendix E (``\\NoSupersededAppendix``): the
   appendix is skipped and the text inside ``\\supersededref{}`` is ignored;
-* ``THESIS_SUPERSEDED_STRICT=1``  a superseded use outside Appendix E is an error (otherwise it is
-  listed and counted only, while the chapters are being rewritten);
-* ``THESIS_REG_STRICT=1``  a registered sentence that is tagged nowhere is an error (otherwise a
-  warning, until the thesis is finished).
+* ``THESIS_SUPERSEDED_STRICT``  a superseded use outside Appendix E is an error (the default since
+  the chapters were rewritten); set it to ``0`` to list and count such uses only;
+* ``THESIS_REG_STRICT``  a registered sentence that is tagged nowhere is an error (the default); set
+  it to ``0`` to get a warning instead.
 
 Exit status 1 if any check fails. Run from the repository root or from ``thesis/``.
 """
@@ -399,14 +399,14 @@ def main() -> int:
         check_superseded(files, superseded, errors, sup_uses)
     else:
         errors.append("tables/superseded.json missing: run thesis/scripts/build_assets.py")
-    sup_strict = os.environ.get("THESIS_SUPERSEDED_STRICT") == "1"
+    sup_strict = os.environ.get("THESIS_SUPERSEDED_STRICT", "1") == "1"
     if sup_strict:
         errors.extend(sup_uses)
     reg_warnings: List[str] = []
     n_tags = 0
     if NOTES.is_file():
         n_tags = check_registered_tags(files, NOTES, errors, reg_warnings,
-                                       strict=os.environ.get("THESIS_REG_STRICT") == "1")
+                                       strict=os.environ.get("THESIS_REG_STRICT", "1") == "1")
     else:
         errors.append(f"{NOTES} missing")
     check_banned_terms(files, errors)

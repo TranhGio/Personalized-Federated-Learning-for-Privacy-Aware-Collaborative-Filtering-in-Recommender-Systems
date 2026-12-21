@@ -41,15 +41,17 @@ Section~\ref{sec:intro-rq}.
         H2 is tested at hyper-parameters selected per configuration on the validation item, not,
         as in its earlier formulation, at hyper-parameters matched between the two methods. Read
         with the design of the Baseline, whose user table is averaged over all clients of a
-        round (Section~\ref{sec:method-baseline}), the verdict compares a private user vector
-        with a model that has almost no user-specific part. It does not show that a private
+        round (Section~\ref{sec:method-baseline}), the registered reading of the verdict is that
+        it compares a private user vector with a model that has almost no user-specific part;
+        this premise was argued for a small learning rate and was not measured at the Baseline's
+        selected learning rate (Section~\ref{sec:res-main}). The verdict does not show that a private
         vector beats a learned shared user representation, which the Baseline does not provide,
         and the difference is not attributable to the placement alone, since the two methods
         also differ in their separately selected hyper-parameters and in one implementation
         detail (Section~\ref{sec:disc-fairness}).
   \item[Placement: PFedRec higher (a registered comparison, not a hypothesis).]
 % reg:PLACE-short
-        Under the revised protocol PFedRec is higher than both BPR-family methods, each at its
+        Under the revised protocol PFedRec is higher than Personalized and the Baseline, each at its
         default design and at the configuration selected on the validation item; the difference
         cannot be attributed to the placement of the private part alone
         (Section~\ref{sec:res-main}).
