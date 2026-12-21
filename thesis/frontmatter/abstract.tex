@@ -1,20 +1,24 @@
 % Abstract page (page i): title block + abstract + keywords, as in the example theses.
 % Revised 2026-12-02 after the advisor's notes: setup, then the three results measured within
 % one trained model (head substitution with its leak caveat, post-tuning pool, cold-state
-% error), then the four-method comparison as a descriptive observation, one limitation
-% sentence and one closing message. Scoped wording kept from the earlier reviews (tested
-% blends only, explanations not causes). Keep to one page incl. keywords.
+% error), then the four-method comparison, one limitation sentence and one closing message.
+% Revised 2026-12-21: the comparison sentences rest on the fifteen runs of the revised protocol
+% (short forms of thesis/notes/registered_sentences.md, tagged % reg:<id>); the three results
+% within the PFedRec model are those of the original protocol and are unchanged. Scoped wording
+% kept from the earlier reviews (tested blends only, explanations not causes). Keep to one page
+% incl. keywords.
 \abstractheader
 \addcontentsline{toc}{chapter}{Abstract}
 \thispagestyle{plain}
 
-Federated recommendation trains a collaborative-filtering model across many devices without
-collecting the users' interaction histories. This thesis compares four placements of the personalised part (none, the user vector, a private
-scoring head, or a blend of a private part with population knowledge) on MovieLens 1M under one
-cross-device protocol: \DsUsers{} single-user clients, $C=\ParticipationC$, \NRounds{} rounds,
-leave-one-out scoring against 99 negatives.
+Federated recommendation trains a collaborative-filtering model across devices without
+collecting the users' interaction histories. This thesis compares four placements of
+personalisation, none (Baseline), the user vector (Personalized), a private head (PFedRec) and a
+blend with population knowledge (Adaptive, proposed here), on MovieLens 1M, cross-device:
+\DsUsers{} single-user clients, $C=\ParticipationC$, \NRounds{} rounds, leave-one-out scoring
+with 99 negatives.
 
-Three results are measured within one trained model, PFedRec (the private-head method), with
+Three results are measured within one trained PFedRec model under the original protocol, with
 paired per-user tests. First, replacing the private heads by their population mean at scoring
 time lowers \ndcg{} by \AbsDeltaHeadGlobalHead, and neither a common mixing weight below one
 (\HeadAlphaGridSize-point grid) nor the tested hierarchical-conditional rule improves overall
@@ -27,18 +31,22 @@ evaluation error was found and fixed (re-created on this run, fresh heads score
 \NdcgHeadRandom); cache-miss counters, validity records and an offline re-scoring tool detect
 it.
 
-The comparison between the four methods is descriptive (one seed, each method at its own
-configuration): PFedRec scored highest (\NdcgPfedrec), a private user vector
-\NdcgPersonalized{} against \NdcgBaseline{} for an averaged one, and the adaptive blend
-proposed here \NdcgAdaptive, a negative result. Plausible but untested explanations are the
-blend's pull toward the mean and a per-user network of \ParamsPersonalMlp{} parameters for a
-median of \DsMedianTrainInteractions{} training interactions; the method's user-vector upload
-adds a leakage channel. The study uses one dataset and one seed; its privacy analysis is a
-threat model with upload counts, without an attack; and its training runs contain the same
-exclusion, an implementation error whose effect on training was not measured. The main message:
-pulling private heads toward the population mean, by a common weight or the tested rule, did
-not help, and the scored client state and the negatives a client may draw change \ndcg{} enough
-that both must be reported before federated recommenders are compared.
+% reg:PLACE-short
+Under a revised protocol (three seeds, registered paired tests), at the configurations selected
+on a validation item, PFedRec is highest (\RevNdcgPfedrec{} \ndcg), higher than Personalized and
+the Baseline, a difference not attributable to the placement alone;
+% reg:H2-short
+H2 is supported: Personalized (\RevNdcgPersonalized) is higher than the Baseline
+(\RevNdcgBaseline), itself at about the level of the popularity reference (\RevNdcgItempop);
+% reg:H1-short
+and H1 is refuted: Adaptive (\RevNdcgAdaptive) is below Personalized and PFedRec, on all users
+and on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items;
+not cold-start users). Untested explanations: the blend's pull to the mean, a
+\RevParamsPersonalMlp-parameter per-user network; Adaptive's user-vector upload adds a leakage
+channel. The study has one dataset, two protocols (the original one with one seed and a declared
+leak) and selected configurations at grid ends. In short, the tested blends of private heads with
+their mean did not help, and the scored client state and the negative pool must be reported with
+federated results.
 
 \smallskip
 {\raggedright\noindent\textbf{Keywords:} federated learning; recommender systems; collaborative
