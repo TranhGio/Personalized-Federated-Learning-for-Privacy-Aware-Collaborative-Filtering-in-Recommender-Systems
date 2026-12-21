@@ -7,7 +7,7 @@ file \path{posttune/README.md} in the directory of the cited PFedRec run
 (Table~\ref{tab:repro-runs}) under \path{results/federated/pfedrec/} (version 1.1, 4 November 2026); the filled result file is
 \path{RESULT.md} in the same directory. Inputs: the restored
 best-round item table (SHA-256 \PtGlobalsSha), the \DsUsers{} calibrated heads, and the
-candidate lists of the run's own evaluation. The run took \PtElapsedSec{} s on a CPU for the
+candidate lists of the run's own evaluation. The run took \PtElapsedSec{} s without a GPU for the
 four conditions. Integrity checks: the replay of the reference matched the run within the
 tolerance of the re-scoring tool, $10^{-6}$; no
 non-finite value in any $\Qu$; untouched rows bit-identical to $\Qtab$ on a sample of users;

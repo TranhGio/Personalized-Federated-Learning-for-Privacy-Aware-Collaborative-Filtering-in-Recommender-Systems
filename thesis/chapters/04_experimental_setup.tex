@@ -262,7 +262,7 @@ that was refuted.
 
 Each federated run took between \RunPfedrecHours{} and \RunPersonalizedHours{} hours of
 wall-clock time on one GPU (Table~\ref{tab:runs}). The offline re-scoring of one variant over
-all \DsUsers{} users takes seconds on a CPU; the post-tuning experiment with its four conditions took
+all \DsUsers{} users takes seconds without a GPU; the post-tuning experiment with its four conditions took
 \PtElapsedSec{} s. Two levels of reproduction follow (Appendix~\ref{app:repro}): the tables,
 figures and paired statistics can be recomputed without a GPU from the committed result files
 and per-user scores, whereas re-scoring the models also needs the saved global parameters and
