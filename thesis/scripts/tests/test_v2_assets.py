@@ -446,3 +446,59 @@ def test_refuses_grid_that_is_not_the_extension_base(tmp_path):
     grid_path.write_text(json.dumps(grid))
     with pytest.raises(v2_assets.V2IntegrityError, match="GRID"):
         v2_assets.load_v2(root)
+
+
+# ----------------------------------------------------------------------------------------
+# Further revised-protocol macros and two table fixes
+# ----------------------------------------------------------------------------------------
+def test_further_revised_macros(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    expected = {"RevUsers": "6{,}040", "RevSparseMinTrain": "18", "RevSparseMaxTrain": "28",
+                "RevMedianTrainItems": "94", "RevParamsPerInteractionSparse": "8,983",
+                "RevParamsPerInteractionMedium": "3,729", "RevParamsPerInteractionDense": "937",
+                "RevFusionNegativeShare": "49.8", "RevTuningHours": "138.1", "RevFinalHoursRuns": "5.37",
+                "RevFinalHoursSecond": "15.85", "RevRegistrationCommit": "0eca653", "RevRunCommit": "3af9eef",
+                "RevBundleContract": "84c2ce45c7dd", "RevSoftPython": "3.13.5", "RevSoftTorch": "2.9.1",
+                "RevSoftNumpy": "2.2.6", "RevSoftFlwr": "1.24.0", "RevSoftScipyAnalysis": "1.18.1",
+                "RevSoftNumpyAnalysis": "2.4.1"}
+    for name, value in expected.items():
+        assert values[name] == value, name
+
+
+def test_sparse_bounds_are_the_registered_ones():
+    v2_assets.check_sparse_bounds(18, 28)
+    with pytest.raises(v2_assets.V2IntegrityError, match="18"):
+        v2_assets.check_sparse_bounds(17, 28)
+
+
+def test_fusion_share_needs_the_figure_of_the_tuning_readme():
+    text = (ROOT / "results/federated_v2/tuning_seed7/README.md").read_text(encoding="utf-8")
+    assert v2_assets.fusion_negative_share(text) == "49.8"
+    with pytest.raises(v2_assets.V2IntegrityError, match="3008"):
+        v2_assets.fusion_negative_share(text.replace("3008/6040", "3010/6040"))
+
+
+def test_selected_table_has_one_value_and_one_se_line_per_configuration(committed):
+    body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_selected.tex"]
+    lines = body.splitlines()
+    assert lines[0].startswith("\\begin{tabular}{@{}l"), "first column must not wrap (no p-column)"
+    for label in ("Baseline", "Personalized", "PFedRec", "Adaptive", "Adaptive (as cited)"):
+        idx = [i for i, ln in enumerate(lines) if ln.startswith(label + " &")]
+        assert len(idx) == 1, label
+        se = lines[idx[0] + 1]
+        assert se.startswith(" &") and se.count("(") == 5, label
+
+
+def test_protocols_seed_row_states_what_was_seeded(committed):
+    body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_protocols.tex"]
+    row = next(ln for ln in body.splitlines() if ln.startswith("Seeds"))
+    assert "client sampling, training negatives and candidate lists seeded" in row
+    assert "initialisation, dropout and data order not seeded" in row
+    assert "seeds 42, 43, 44" in row and "every random draw of training derived from the run seed" in row
+
+
+def test_nocal_run_hours_macro():
+    import build_assets
+    text = (ROOT / "thesis" / "tables" / "numbers.tex").read_text(encoding="utf-8")
+    hours = build_assets.load_run(build_assets.PFEDREC_NOCAL).wall_hours
+    assert f"\\newcommand{{\\RunPfedrecNocalHours}}{{{hours:.0f}}}" in text

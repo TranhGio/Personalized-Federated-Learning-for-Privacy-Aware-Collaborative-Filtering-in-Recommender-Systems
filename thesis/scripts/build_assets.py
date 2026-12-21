@@ -396,6 +396,8 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
     num.add("RunPfedrecNocalId", nocal.spec.run_id, "run id")
     num.add("RunPfedrecNocalCommit", nocal.git_commit, "_manifest.git_commit")
     num.add("RunPfedrecNocalBestRound", str(nocal.best_round), "final_metrics.best_round")
+    if hours:
+        num.add("RunPfedrecNocalHours", f"{hours:.0f}", "wall-clock hours from run-id timestamp to results timestamp")
     # The PFedRec runs (original protocol, cited by the PFedRec-model studies) stay in tab_runs.tex;
     # the three BPR-family runs whose item table collapsed go to tab_runs_superseded.tex (Appendix E).
     for name, keys, what in (("tab_runs.tex", ("pfedrec", "pfedrec_nocal"), "the cited PFedRec runs"),
@@ -1300,8 +1302,11 @@ def figures(runs: Dict[str, RunData], stale: List[int], per_user: List[Dict[str,
 def main() -> None:
     TABLES.mkdir(exist_ok=True)
     FIGURES.mkdir(exist_ok=True)
-    # Revised protocol: read and check before anything is written (V2IntegrityError aborts the build).
+    # Revised protocol: read, check and compute before anything is written (V2IntegrityError aborts
+    # the build).
     v2 = v2_assets.load_v2(ROOT)
+    v2_macros = v2_assets.v2_macros(v2)
+    v2_tables = v2_assets.v2_tables(v2)
     num = Numbers()
     runs = {spec.key: load_run(spec) for spec in RUNS}
     nocal = load_run(PFEDREC_NOCAL)
@@ -1431,9 +1436,9 @@ def main() -> None:
     figures(runs, stale, per_user, cached)
     # --- revised protocol (protocol v2): the fifteen registered final runs and the tuning ----------
     print("revised protocol:")
-    for name, value, comment in v2_assets.v2_macros(v2):
+    for name, value, comment in v2_macros:
         num.add(name, value, comment)
-    for name, body, header in v2_assets.v2_tables(v2):
+    for name, body, header in v2_tables:
         write_table(name, body, header)
     v2_assets.v2_figure(v2, FIGURES / "fig_rev_curves.pdf", PDF_META)
     print("  wrote figures/fig_rev_curves.pdf")

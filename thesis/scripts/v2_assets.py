@@ -26,6 +26,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import statistics
 from collections import Counter
 from dataclasses import dataclass, field
@@ -114,6 +115,17 @@ GRID_FILE = "results/federated_v2/tuning_seed7/GRID.json"
 GRID_EXT_FILE = TUNING_DIR + "/GRID_EXT.json"
 BUNDLE_INDEX = "data/derived_v2/index_v2.json"
 BUNDLE_MAPPING = "data/derived_v2/mapping.json"
+SPLIT_META = "data/derived_v2/split_v2.json"
+SPLIT_ARRAYS = "data/derived_v2/split_v2.npz"
+QUEUE_FILE = FINAL + "/QUEUE.json"
+TUNING_README = "results/federated_v2/tuning_seed7/README.md"
+# The registered sentences define "sparse" as "18-28 training items" (final-runs README 7.8); the
+# generator refuses a split whose sparse users have other bounds.
+REGISTERED_SPARSE_RANGE = (18, 28)
+# Users whose as-cited (module) fusion layer starts with a negative weight on the CF score at the
+# tuning seed: documented literal of the tuning registration (README section 2.3, "3008/6040 ...
+# (49.8%)"), checked against that file by fusion_negative_share().
+FUSION_NEGATIVE_USERS, FUSION_USERS = 3008, 6040
 BPR_CONFIGS = ("baseline", "personalized", "adaptive_sum", "adaptive_module")
 
 # The four v2 methods: file, and the module constants this generator relies on, as they were at the
@@ -172,6 +184,9 @@ class V2Data:
     methods : Dict[str, Dict[str, Any]]
         Module constants of the four ``v2_method.py`` files (``V2_METHOD_SYMBOLS`` keys, plus
         ``CITED_SETTINGS`` for Adaptive).
+    root : Path, optional
+        Repository root; run-level files (split arrays, the runs' ``results.json``, ``RUN.json``,
+        ``QUEUE.json``, the tuning README) are read from it, and checked, when macros are built.
     """
 
     main: List[Dict[str, str]]
@@ -186,6 +201,7 @@ class V2Data:
     grid_ext: Dict[str, Any] = field(default_factory=dict)
     bundle: Dict[str, Any] = field(default_factory=dict)
     methods: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    root: Optional[Path] = None
 
     def __post_init__(self) -> None:
         if set(self.phase0) != set(PHASE0_FILES):
@@ -328,6 +344,7 @@ def load_v2(root: Path) -> V2Data:
             grid_ext=_read_json(root / GRID_EXT_FILE),
             bundle=_load_bundle(root),
             methods=_load_methods(root),
+            root=root,
         )
     except FileNotFoundError as exc:
         raise V2IntegrityError(f"result file missing: {exc.filename}") from exc
@@ -755,6 +772,7 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
     add("RevParamsPersonalMlp", f"{params['adaptive_sum']['mlp']:,}",
         "derived: PersonalMLP RevDimBpr -> RevMlpHidden -> 1 (Linear layers with bias; "
         "DualPersonalizedBPRMF.personal_mlp)")
+    out.extend(_run_level_macros(data, int(params["adaptive_sum"]["mlp"])))
 
     # Phase 0: scale of the shared item table in the two saved checkpoints
     for key in PHASE0_FILES:
@@ -927,6 +945,154 @@ def v2_params(data: V2Data) -> Dict[str, Dict[str, Any]]:
                          "how": f"{files['adaptive_sum']} GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, "
                                 "PersonalMLP, fusion layer"},
     }
+
+
+def check_sparse_bounds(lo: int, hi: int) -> None:
+    """Refuse a split whose sparse users do not have the registered 18-28 training items."""
+    if (int(lo), int(hi)) != REGISTERED_SPARSE_RANGE:
+        raise V2IntegrityError(f"sparse users have {lo}-{hi} training items; the registered sentences say "
+                               f"{REGISTERED_SPARSE_RANGE[0]}-{REGISTERED_SPARSE_RANGE[1]}")
+
+
+def fusion_negative_share(readme: str) -> str:
+    """The documented share 3008/6040 of the tuning README section 2.3, checked against that text.
+
+    Parameters
+    ----------
+    readme : str
+        Text of ``results/federated_v2/tuning_seed7/README.md``.
+
+    Returns
+    -------
+    str
+        The share in percent, one decimal (``49.8``).
+
+    Raises
+    ------
+    V2IntegrityError
+        If section 2.3 no longer states ``3008/6040`` users and that percentage.
+    """
+    share = f"{100.0 * FUSION_NEGATIVE_USERS / FUSION_USERS:.1f}"
+    m = re.search(r"^### 2\.3\.(.*?)^### 2\.4\.", readme, flags=re.S | re.M)
+    pattern = rf"{FUSION_NEGATIVE_USERS}/{FUSION_USERS}\s+người\s+dùng\s+\({re.escape(share)}%\)"
+    if m is None or not re.search(pattern, m.group(1)):
+        raise V2IntegrityError(f"{TUNING_README} section 2.3 no longer states {FUSION_NEGATIVE_USERS}/{FUSION_USERS} "
+                               f"users ({share}%) with a negative CF weight")
+    return share
+
+
+def _array_sha256(array: Any) -> str:
+    """sha256 of dtype, shape and C-order bytes (fedrec_foundation.v2.bundle.array_sha256)."""
+    import numpy as np
+    contiguous = np.ascontiguousarray(array)
+    digest = hashlib.sha256()
+    digest.update(contiguous.dtype.str.encode("ascii") + b";")
+    digest.update(",".join(str(n) for n in contiguous.shape).encode("ascii") + b";")
+    digest.update(contiguous.tobytes())
+    return digest.hexdigest()
+
+
+def _canonical_sha256(payload: Dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def split_train_counts(data: V2Data) -> Tuple[List[int], List[str]]:
+    """Training items and user group of every user under the revised split, checked against the bundle index."""
+    import numpy as np
+    root = _root(data)
+    meta = _read_json(root / SPLIT_META)
+    if _canonical_sha256(meta) != data.bundle.get("split_meta_sha256"):
+        raise V2IntegrityError(f"{SPLIT_META} does not match split_meta_sha256 of {BUNDLE_INDEX}")
+    with np.load(root / SPLIT_ARRAYS, allow_pickle=False) as stored:
+        indptr = stored["train_indptr"]
+    if _array_sha256(indptr) != data.bundle.get("arrays", {}).get("train_indptr"):
+        raise V2IntegrityError(f"train_indptr of {SPLIT_ARRAYS} does not match {BUNDLE_INDEX}")
+    counts = [int(n) for n in np.diff(indptr)]
+    groups = [str(g) for g in meta["user_group"]]
+    if len(counts) != int(data.bundle["num_users"]) or len(groups) != len(counts):
+        raise V2IntegrityError("the split does not hold one row per user of the bundle")
+    return counts, groups
+
+
+def _root(data: V2Data) -> Path:
+    if data.root is None:
+        raise V2IntegrityError("V2Data has no repository root (load it with load_v2)")
+    return Path(data.root)
+
+
+def _hashed_input(data: V2Data, rel: str) -> Dict[str, Any]:
+    """A run-level JSON file that the analysis hashed (inputs_sha256, checked by load_v2)."""
+    if rel not in data.analysis["inputs_sha256"]:
+        raise V2IntegrityError(f"{rel} is not an input of the analysis (inputs_sha256)")
+    return _read_json(_root(data) / rel)
+
+
+def _run_level_macros(data: V2Data, mlp: int) -> List[Tuple[str, str, str]]:
+    """Facts of the users under the revised split, of the runs' compute and of the software."""
+    root = _root(data)
+    out: List[Tuple[str, str, str]] = []
+    users = int(data.bundle["num_users"])
+    out.append(("RevUsers", f"{users:,}".replace(",", "{,}"), f"{BUNDLE_MAPPING} num_users (bundle of the analysis)"))
+    counts, groups = split_train_counts(data)
+    sparse = [n for n, g in zip(counts, groups) if g == "sparse"]
+    check_sparse_bounds(min(sparse), max(sparse))
+    src = f"{SPLIT_ARRAYS} train_indptr and {SPLIT_META} user_group (hashes checked against {BUNDLE_INDEX})"
+    out.append(("RevSparseMinTrain", str(min(sparse)), f"min training items of a sparse user: {src}"))
+    out.append(("RevSparseMaxTrain", str(max(sparse)), f"max training items of a sparse user: {src}"))
+    out.append(("RevMedianTrainItems", f"{statistics.median(counts):.0f}", f"median training items per user: {src}"))
+    for g in ("sparse", "medium", "dense"):
+        med = statistics.median([n for n, gg in zip(counts, groups) if gg == g])
+        out.append((f"RevParamsPerInteraction{GROUP_SUFFIX[g]}", f"{mlp / med:,.0f}",
+                    f"RevParamsPersonalMlp / median training items of {g} users ({med:g}); {src}"))
+    readme = (root / TUNING_README).read_text(encoding="utf-8")
+    out.append(("RevFusionNegativeShare", fusion_negative_share(readme),
+                f"documented literal: {TUNING_README} section 2.3, {FUSION_NEGATIVE_USERS}/{FUSION_USERS} users with "
+                "a negative CF weight under the as-cited fusion initialisation at seed 7 (checked against the file)"))
+    out.append(("RevTuningHours", f"{sum(float(r['wall_clock_seconds']) for r in data.tuning) / 3600:.1f}",
+                "TUNING_TABLE.csv sum of wall_clock_seconds over all points, hours"))
+    flower = second = 0.0
+    envs, reg_runs = set(), set()
+    for item in data.analysis["items"]:
+        run = [r for r in data.plan["runs"] if (r["configuration"], int(r["seed"])) == (item["configuration"],
+                                                                                         int(item["seed"]))]
+        if len(run) != 1:
+            raise V2IntegrityError(f"item {item['index']} has no single run in PLAN.json")
+        res = _hashed_input(data, str(item["run_dir"]).rstrip("/") + "/results.json")
+        flower += float(res["wall_clock_seconds"])
+        second += float(_hashed_input(data, run[0]["results_dir"] + "/lean/results.json")["wall_clock_seconds"])
+        reg_runs.add(_hashed_input(data, run[0]["results_dir"] + "/RUN.json")["reg_run"])
+        env = res["environment"]
+        envs.add((env["python_version"], env["torch_version"], env["numpy_version"], env["flwr_version"]))
+    queue = _read_json(root / QUEUE_FILE)
+    if len(envs) != 1:
+        raise V2IntegrityError(f"the fifteen runs recorded different software versions: {sorted(envs)}")
+    python, torch_v, numpy_v, flwr = envs.pop()
+    versions = queue.get("versions", {})
+    if (versions.get("python"), versions.get("numpy"), versions.get("flwr")) != (python, numpy_v, flwr) \
+            or torch_v.split("+")[0] != versions.get("torch"):
+        raise V2IntegrityError(f"{QUEUE_FILE} versions differ from the runs' results.json environment")
+    if reg_runs != {queue.get("reg_run")}:
+        raise V2IntegrityError(f"RUN.json reg_run {sorted(reg_runs)} differs from {QUEUE_FILE} reg_run")
+    if queue.get("reg") != data.plan.get("registration_commit"):
+        raise V2IntegrityError(f"{QUEUE_FILE} reg differs from PLAN.json registration_commit")
+    runs_src = "ANALYSIS.json items[*].run_dir/results.json (the fifteen runs)"
+    out.append(("RevFinalHoursRuns", f"{flower / 3600:.2f}", f"sum of wall_clock_seconds of {runs_src}, hours"))
+    out.append(("RevFinalHoursSecond", f"{second / 3600:.2f}",
+                "sum of wall_clock_seconds of PLAN.json runs[*].results_dir/lean/results.json (the second, "
+                "in-process implementation run for each item), hours"))
+    out.append(("RevRegistrationCommit", str(data.plan["registration_commit"])[:7],
+                "PLAN.json registration_commit (= QUEUE.json reg)"))
+    out.append(("RevRunCommit", str(queue["reg_run"])[:7], f"{QUEUE_FILE} reg_run (= reg_run of the fifteen RUN.json)"))
+    out.append(("RevBundleContract", str(data.analysis["bundle_contract"])[:12],
+                "ANALYSIS.json bundle_contract (first 12 characters; = index_v2.json contract_sha256)"))
+    env_src = f"environment of {runs_src}, identical in all, = {QUEUE_FILE} versions"
+    out.append(("RevSoftPython", python, f"python_version, {env_src}"))
+    out.append(("RevSoftTorch", torch_v.split("+")[0], f"torch_version without its build tag ({torch_v}), {env_src}"))
+    out.append(("RevSoftNumpy", numpy_v, f"numpy_version, {env_src}"))
+    out.append(("RevSoftFlwr", flwr, f"flwr_version, {env_src}"))
+    out.append(("RevSoftScipyAnalysis", str(data.analysis["scipy_version"]), "ANALYSIS.json scipy_version"))
+    out.append(("RevSoftNumpyAnalysis", str(data.analysis["numpy_version"]), "ANALYSIS.json numpy_version"))
+    return out
 
 
 # ----------------------------------------------------------------------------
@@ -1102,7 +1268,8 @@ def _table_selected(data: V2Data) -> Tuple[str, str, str]:
             raise V2IntegrityError(f"SELECTED.json {c}: valid_ndcg10 differs from its TUNING_TABLE.csv row")
         st = sel["settings"]
         diff = sel["difference_to_itempop"]
-        rows.append(_line([LABEL[c], str(int(st["local_epochs"])), gfmt(st["lr"]), _agg(sel["item_aggregation"]),
+        label = "Adaptive (as cited)" if c == "adaptive_module" else LABEL[c]   # one line in an l column
+        rows.append(_line([label, str(int(st["local_epochs"])), gfmt(st["lr"]), _agg(sel["item_aggregation"]),
                            gfmt(st["lr_eta"]) if "lr_eta" in st else "--", f4(float(sel["valid_ndcg10"])),
                            f4(float(sel["valid_hr10"]))]
                           + [f4(float(tr[f"valid_ndcg10_{g}"])) for g in ("sparse", "medium", "dense")]
@@ -1115,7 +1282,7 @@ def _table_selected(data: V2Data) -> Tuple[str, str, str]:
     rows.append(_line(["ItemPop", "--", "--", "--", "--", f4(float(ip["overall"]["valid_ndcg10"])),
                        f4(float(ip["overall"]["valid_hr10"]))]
                       + [f4(float(ip[g]["valid_ndcg10"])) for g in ("sparse", "medium", "dense")] + ["--", "--"]))
-    body = _tabular(r"@{}>{\raggedright\arraybackslash}p{3.1cm}rrlrrrrrrrl@{}",
+    body = _tabular(r"@{}lrrlrrrrrrrl@{}",
                     r"Method & $K$ & lr & Agg. & $\eta$ & NDCG@10 & HR@10 & Sparse & Medium & Dense & "
                     r"vs.\ ItemPop & At a grid end", rows)
     return ("tab_rev_selected.tex", body,
@@ -1154,7 +1321,9 @@ def _table_protocols(data: V2Data) -> Tuple[str, str, str]:
         r"Client weights & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{Baseline: uniform "
         r"$\to$ by number of positives; Personalized, Adaptive: proportional to positives in both; PFedRec: "
         r"uniform in both} \\",
-        rf"Runs & one run without a fixed seed & three runs, seeds {seeds} (tuning seed {tseed}) \\",
+        rf"Seeds & one run; client sampling, training negatives and candidate lists seeded; initialisation, "
+        rf"dropout and data order not seeded & three runs, seeds {seeds} (tuning seed {tseed}); every random "
+        rf"draw of training derived from the run seed \\",
         r"\midrule",
         rf"Adaptive: users under the $n<20$ penalty & {PENALTY_USERS_ORIGINAL} & {PENALTY_USERS} \\",
     ]

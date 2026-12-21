@@ -60,6 +60,7 @@
 \newcommand{\RunPfedrecNocalId}{20260608-071106-ef41ab}  % run id
 \newcommand{\RunPfedrecNocalCommit}{01d8b72}  % _manifest.git_commit
 \newcommand{\RunPfedrecNocalBestRound}{100}  % final_metrics.best_round
+\newcommand{\RunPfedrecNocalHours}{41}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\NdcgBaseline}{0.1882}  % e81518 final_metrics.best sampled_ndcg@10
 \newcommand{\NdcgBaselineSparse}{0.2469}  % e81518 sampled_ndcg@10/sparse
 \newcommand{\NdcgBaselineMedium}{0.1994}  % e81518 sampled_ndcg@10/medium
@@ -661,6 +662,26 @@
 \newcommand{\RevParamsUploadAdaptive}{240,955}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; values sent per participation
 \newcommand{\RevBytesUploadAdaptive}{941}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; upload x 4 bytes (float32), KiB, not measured on the wire
 \newcommand{\RevParamsPersonalMlp}{197,633}  % derived: PersonalMLP RevDimBpr -> RevMlpHidden -> 1 (Linear layers with bias; DualPersonalizedBPRMF.personal_mlp)
+\newcommand{\RevUsers}{6{,}040}  % data/derived_v2/mapping.json num_users (bundle of the analysis)
+\newcommand{\RevSparseMinTrain}{18}  % min training items of a sparse user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevSparseMaxTrain}{28}  % max training items of a sparse user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevMedianTrainItems}{94}  % median training items per user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionSparse}{8,983}  % RevParamsPersonalMlp / median training items of sparse users (22); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionMedium}{3,729}  % RevParamsPersonalMlp / median training items of medium users (53); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionDense}{937}  % RevParamsPersonalMlp / median training items of dense users (211); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevFusionNegativeShare}{49.8}  % documented literal: results/federated_v2/tuning_seed7/README.md section 2.3, 3008/6040 users with a negative CF weight under the as-cited fusion initialisation at seed 7 (checked against the file)
+\newcommand{\RevTuningHours}{138.1}  % TUNING_TABLE.csv sum of wall_clock_seconds over all points, hours
+\newcommand{\RevFinalHoursRuns}{5.37}  % sum of wall_clock_seconds of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), hours
+\newcommand{\RevFinalHoursSecond}{15.85}  % sum of wall_clock_seconds of PLAN.json runs[*].results_dir/lean/results.json (the second, in-process implementation run for each item), hours
+\newcommand{\RevRegistrationCommit}{0eca653}  % PLAN.json registration_commit (= QUEUE.json reg)
+\newcommand{\RevRunCommit}{3af9eef}  % results/federated_v2/final_runs/QUEUE.json reg_run (= reg_run of the fifteen RUN.json)
+\newcommand{\RevBundleContract}{84c2ce45c7dd}  % ANALYSIS.json bundle_contract (first 12 characters; = index_v2.json contract_sha256)
+\newcommand{\RevSoftPython}{3.13.5}  % python_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftTorch}{2.9.1}  % torch_version without its build tag (2.9.1+cu128), environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftNumpy}{2.2.6}  % numpy_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftFlwr}{1.24.0}  % flwr_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftScipyAnalysis}{1.18.1}  % ANALYSIS.json scipy_version
+\newcommand{\RevSoftNumpyAnalysis}{2.4.1}  % ANALYSIS.json numpy_version
 \newcommand{\CollRatioBaselineBest}{0.0216}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].ratio_to_xavier
 \newcommand{\CollMeanAbsBaselineBest}{0.000431}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].mean_abs
 \newcommand{\CollRatioBaselineLast}{0.0260}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_last.json tensors[item_embeddings.weight].ratio_to_xavier
