@@ -110,6 +110,21 @@ SUPERSEDED_EXTRA: Tuple[str, ...] = (
     "ParamsPerInteractionDense",
 )
 
+# Facts of the v2 method code (verified in the code; sources in the header comment of
+# tab_rev_asymmetries.tex).
+ITEM_TABLE_INIT: Dict[str, str] = {
+    "baseline": "Xavier-uniform, one draw shared by the three",
+    "personalized": "Xavier-uniform, one draw shared by the three",
+    "pfedrec": "normal (default of an embedding layer)",
+    "adaptive_sum": "Xavier-uniform, one draw shared by the three",
+}
+NEGATIVES_REDRAWN: Dict[str, str] = {
+    "baseline": "at every batch of every local epoch",
+    "personalized": "at every batch of every local epoch",
+    "pfedrec": "once per participation",
+    "adaptive_sum": "at every batch of every local epoch",
+}
+
 # The registered grid (GRID.json) and the bundle files of protocol v2.
 GRID_FILE = "results/federated_v2/tuning_seed7/GRID.json"
 GRID_EXT_FILE = TUNING_DIR + "/GRID_EXT.json"
@@ -1312,7 +1327,7 @@ def _table_protocols(data: V2Data) -> Tuple[str, str, str]:
         r"Weight decay & $10^{-5}$ in the optimiser of the BPR-family methods, rebuilt at every participation "
         r"& none \\",
         r"Proximal coefficient $\mu$ & 0.01 (BPR-family methods) & 0 \\",
-        r"Final calibration epoch & PFedRec and Adaptive & none \\",
+        r"Final calibration epoch & the calibrated PFedRec run and Adaptive & none \\",
         r"Initial user vectors & Personalized about ten times larger than the other two BPR-family methods & "
         r"one shared initialisation for the three BPR-family methods \\",
         r"Hyper-parameters & as cited (module defaults; PFedRec: the configuration of its paper) & local epochs, "
@@ -1396,7 +1411,9 @@ def _table_asymmetries(data: V2Data) -> Tuple[str, str, str]:
         rf"private user vector, $\alpha$ blend with the prototype, PersonalMLP {mlp} \\",
         r"Loss & BPR & BPR & BCE & BPR \\",
         _line(["Training negatives per positive"] + [str(hp[c]["num_negatives"]) for c in order]),
+        _line(["Training negatives redrawn"] + [NEGATIVES_REDRAWN[c] for c in order]),
         _line(["Embedding dimension"] + [str(dims[c]) for c in order]),
+        _line(["Initial item table"] + [ITEM_TABLE_INIT[c] for c in order]),
         _line(["Dropout"] + [str(hp[c]["dropout"]) if "dropout" in hp[c] else "--" for c in order]),
         r"Optimiser & Adam & Adam & SGD, two passes per batch & Adam \\",
         _line(["Client weights"] + [WEIGHT_WORD[weight[c]] for c in order]),
@@ -1408,7 +1425,15 @@ def _table_asymmetries(data: V2Data) -> Tuple[str, str, str]:
             "seeds), TUNING_TABLE.csv (clients_per_round, bundle_contract, weight_policy, points per configuration, "
             "extension), SELECTED.json seed, MAIN_TABLE.csv n_users; not in these files: weight decay, proximal "
             "term, loss and optimiser (federated-*/*/v2_method.py), scored round and initial user vectors "
-            "(campaign design Section 6), architecture (method descriptions of build_assets.RUNS)")
+            "(campaign design Section 6), architecture (method descriptions of build_assets.RUNS); initial item "
+            "table: BPR-family initial_global -> scripts/foundation/fedrec_foundation/v2/seeding.py "
+            "initial_item_tables (uniform within sqrt(6/(I+d)), torch_gen(run_seed, -1, -1, 'model_init')), "
+            "PFedRec: federated-pfedrec/federated_pfedrec/v2_method.py PFedRecMethod.initial_global "
+            "(seed_torch(run_seed, -1, -1)) and models/pfedrec_mlp.py PFedRecMLP.embedding_item = nn.Embedding "
+            "(torch default N(0, 1)); negatives redrawn: train_bpr_mf of the three BPR-family task.py calls "
+            "_sample_negatives_seeded inside the batch loop of every epoch (Adaptive via train_dual_personalized), "
+            "PFedRecMethod.client_fit calls prepare_user_train_data once and train_pfedrec_single_user runs its "
+            "epochs over the same DataLoader")
 
 
 def _table_runs(data: V2Data) -> Tuple[str, str, str]:

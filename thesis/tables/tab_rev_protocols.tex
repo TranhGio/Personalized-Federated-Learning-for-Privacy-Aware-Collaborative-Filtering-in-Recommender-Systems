@@ -14,7 +14,7 @@ Training negatives & never the user's test item (a leak) & any item outside the 
 \multicolumn{3}{@{}l}{\textit{Training (seven differences)}} \\
 Weight decay & $10^{-5}$ in the optimiser of the BPR-family methods, rebuilt at every participation & none \\
 Proximal coefficient $\mu$ & 0.01 (BPR-family methods) & 0 \\
-Final calibration epoch & PFedRec and Adaptive & none \\
+Final calibration epoch & the calibrated PFedRec run and Adaptive & none \\
 Initial user vectors & Personalized about ten times larger than the other two BPR-family methods & one shared initialisation for the three BPR-family methods \\
 Hyper-parameters & as cited (module defaults; PFedRec: the configuration of its paper) & local epochs, learning rate and item aggregation selected on the validation item (PFedRec: local epochs, learning rate, $\eta$) \\
 Client weights & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{Baseline: uniform $\to$ by number of positives; Personalized, Adaptive: proportional to positives in both; PFedRec: uniform in both} \\

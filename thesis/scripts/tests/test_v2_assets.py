@@ -502,3 +502,29 @@ def test_nocal_run_hours_macro():
     text = (ROOT / "thesis" / "tables" / "numbers.tex").read_text(encoding="utf-8")
     hours = build_assets.load_run(build_assets.PFEDREC_NOCAL).wall_hours
     assert f"\\newcommand{{\\RunPfedrecNocalHours}}{{{hours:.0f}}}" in text
+
+
+# ----------------------------------------------------------------------------------------
+# Review of Chapters 3 and 4: calibration row, item-table and negatives rows
+# ----------------------------------------------------------------------------------------
+def test_protocols_calibration_row_names_the_calibrated_pfedrec_run(committed):
+    body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_protocols.tex"]
+    row = next(ln for ln in body.splitlines() if ln.startswith("Final calibration epoch"))
+    assert row == r"Final calibration epoch & the calibrated PFedRec run and Adaptive & none \\"
+
+
+def test_asymmetries_item_table_and_negatives_rows(committed):
+    name, body, header = next(t for t in v2_assets.v2_tables(committed) if t[0] == "tab_rev_asymmetries.tex")
+    lines = body.splitlines()
+    differ = lines.index(next(ln for ln in lines if "Still different" in ln))
+    init = next(i for i, ln in enumerate(lines) if ln.startswith("Initial item table"))
+    neg = next(i for i, ln in enumerate(lines) if ln.startswith("Training negatives redrawn"))
+    assert init > differ and neg > differ
+    assert lines[init] == (r"Initial item table & Xavier-uniform, one draw shared by the three & "
+                           r"Xavier-uniform, one draw shared by the three & normal (default of an embedding layer) "
+                           r"& Xavier-uniform, one draw shared by the three \\")
+    assert lines[neg] == (r"Training negatives redrawn & at every batch of every local epoch & at every batch of "
+                          r"every local epoch & once per participation & at every batch of every local epoch \\")
+    for symbol in ("seeding.py initial_item_tables", "PFedRecMLP.embedding_item", "_sample_negatives_seeded",
+                   "prepare_user_train_data"):
+        assert symbol in header, symbol
