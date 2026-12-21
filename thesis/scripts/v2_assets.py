@@ -1284,7 +1284,7 @@ def _table_comparisons(data: V2Data) -> Tuple[str, str, str]:
     rows.append(_section(n, "H2 by group (reported; one-sided, Holm over three)"))
     rows += [_comparison_line(comparison(data, *k)) for k in BINDING_ROWS if k[0] == "H2_group"]
     rows.append(r"\midrule")
-    rows.append(_section(n, "Placement: PFedRec against the BPR-family methods (two-sided, Holm over two)"))
+    rows.append(_section(n, "Placement: PFedRec against Personalized and the Baseline (two-sided, Holm over two)"))
     rows += [_comparison_line(comparison(data, *k)) for k in BINDING_ROWS if k[0] == "placement"]
     body = _tabular("llrcrrcl", r"Comparison & Users & Difference & 95\% interval & $p$ (Holm) & $r$ & "
                                 r"Signs by seed & Verdict", rows)
