@@ -1,5 +1,6 @@
 % Chapter 4 -- Implementation and Experimental Setup
-% Status: basic draft. All numbers via macros/tables. Pending: nothing blocking.
+% Status (2026-12-21): rewritten for the revision on the revised-protocol runs (two protocols, the
+% selection of the hyper-parameters, the registered statistics). All numbers via macros/tables.
 \chapter{Implementation and Experimental Setup}
 \label{ch:setup}
 
@@ -9,68 +10,201 @@
 MovieLens 1M \cite{harper2015movielens} contains \DsRatings{} ratings by \DsUsers{} users on
 \DsItems{} films; every user has at least \DsMinRatings{} ratings. All ratings are treated as
 implicit positives, as in NCF and PFedRec. Table~\ref{tab:dataset} summarises the data. Users are
-grouped by their number of \emph{training} interactions into sparse $[0, 30)$, medium $[30,
-100)$ and dense $[100, \infty)$; the groups are fixed by the split and shared by every method.
-Two properties of the data constrain the interpretation. The ``sparse'' group is not a cold-start
-group: its users have between \DsSparseMinInteractions{} and \DsSparseMaxInteractions{} training
-interactions, and only \DsExactlyTwenty{} users
-have the minimum of 20 ratings, so the sparse-user penalty of the adaptive rule
-(Section~\ref{sec:method-adaptive}), which fires below 20 interactions, affects at most those
-users. And the data are dense by recommendation standards (\DsDensity\%); the results may not
-carry over to sparser data.
+grouped by their number of interactions other than the test item (the training interactions of
+the original protocol, Section~\ref{sec:setup-protocol}) into sparse $[0, 30)$, medium $[30,
+100)$ and dense $[100, \infty)$; the groups are fixed by the split and shared by every method
+and by both protocols. Two properties of the data constrain the interpretation. The ``sparse''
+group is not a cold-start group: its users have between \DsSparseMinInteractions{} and
+\DsSparseMaxInteractions{} such interactions, and only \DsExactlyTwenty{} users have the minimum
+of 20 ratings, so under the original protocol the sparse-user penalty of the adaptive rule
+(Section~\ref{sec:method-adaptive}), which fires below 20 training interactions, affects at most
+those users (Section~\ref{sec:setup-protocol} gives the count under the revised protocol). And
+the data are dense by recommendation standards (\DsDensity\%); the results may not carry over
+to sparser data.
 
 \begin{table}[htbp]
-  \caption{MovieLens 1M statistics and user groups.}
+  \caption{MovieLens 1M statistics and user groups. Training interactions as in the original
+  protocol; the revised protocol also holds out a validation item and keeps the group
+  membership (Section~\ref{sec:setup-protocol}).}
   \label{tab:dataset}
   \centering\small
   \fittable{\input{tables/tab_dataset}}
 \end{table}
 
-\section{Evaluation Protocol}
+\section{Evaluation Protocols}
 \label{sec:setup-protocol}
 
-The protocol was locked before the cited runs and is the same for the four methods, except
-where the baseline module departs from it as stated below.
+Two protocols are used in this thesis. Both evaluate leave-one-out with 99 negatives per
+held-out item on the natural partition of MovieLens 1M, one user per client, and both sample a
+tenth of the clients per round for \NRounds{} rounds. The \emph{original protocol} is the one
+under which the two cited PFedRec runs were trained and scored; the studies inside the PFedRec
+model rest on it (Sections~\ref{sec:res-placement}, \ref{sec:res-pfedrec}
+and~\ref{sec:res-staleness}). The \emph{revised protocol} was introduced after an optimiser
+defect was found in the training of the three BPR-family methods (Section~\ref{sec:disc-threats});
+the comparison of the four methods rests on fifteen runs under it (Sections~\ref{sec:res-main},
+\ref{sec:res-selection} and~\ref{sec:res-adaptive}).
+
+\subsection{Original protocol}
+
+The original protocol was locked before the cited runs. Under it, the results of this thesis use
+two PFedRec runs, with and without a final calibration epoch (Table~\ref{tab:runs}); the studies
+inside the PFedRec model use the calibrated run and its re-scores.
 \begin{itemize}[leftmargin=2em]
   \item \textbf{Partition.} Natural, one user per client, $N=\NClients$ clients.
   \item \textbf{Split.} Leave-one-out: the latest interaction of each user is the test item;
         there is no validation item (Section~\ref{sec:setup-validity} reports the consequence).
   \item \textbf{Candidates.} The test item plus 99 items the user never interacted with,
         generated deterministically from the seed, the user and the round index of the
-        evaluation, so that Personalized, PFedRec, Adaptive and every re-scoring variant rank
-        the same 100 items for a given user at the final evaluation. The baseline module does
-        not pass the round index to its clients, so its candidates are the draw of the first
-        round: another draw from the same distribution, used in every in-loop evaluation and in
-        the final one.
+        evaluation, so that the two cited runs and every re-scoring variant rank the same 100
+        items for a given user at the final evaluation. Among equal scores the test item is
+        ranked first.
   \item \textbf{Metrics.} \ndcg{} (primary) and \hr{} over the 100 candidates, averaged over
         all \DsUsers{} users and within the three groups; \mrr{} was not logged for the
-        full-population evaluation of the federated runs (the baseline's result file holds one
-        from an end-of-run diagnostic that is not part of this protocol and is not used) and is
-        reported only for the post-tuning re-scores of the PFedRec run.
+        full-population evaluation of the cited runs and is reported only for the post-tuning
+        re-scores of the calibrated run.
   \item \textbf{Federation.} $C=\ParticipationC$ clients sampled uniformly per round,
         $R=\NRounds$ rounds, $K=1$ local epoch, seed \Seed{} for the client sampling, the
-        negative sampling and the candidate lists; the initial parameters, the dropout masks of
-        the BPR-based models and the order of the local training data are not seeded
-        (Section~\ref{sec:res-staleness}).
+        negative sampling and the candidate lists; the initial parameters and the order of the
+        local training data are not seeded (Section~\ref{sec:res-staleness}).
   \item \textbf{Checkpoint rule.} The in-loop metric of the sampled clients is tracked every
-        round; the global parameters of the best round are restored and the \emph{full
-        population} is scored once with them. The reported number is
-        that full-population score.
-  \item \textbf{Negative sampling for training.} Negatives (one per positive in the three
-        BPR-based runs, four in PFedRec) are drawn from the items the user has not interacted
-        with, through a shared exclusion table that was built from \emph{all} of the user's
-        interactions, including the held-out test item, and are redrawn in every round, as in
-        the released PFedRec code (Appendix~\ref{app:official-code}). In the baseline run,
-        whose clients receive no round index, a client draws the same sequence of negatives at
-        every participation. A user's test item can therefore never be drawn as that user's
-        training negative in the four federated runs, nor in the calibration epoch of the
-        PFedRec run, while the 99 evaluation negatives can be. This is a test-item leak at
-        training time \cite{gui2026fedsc} and an error of this thesis's implementation, which
-        took over the convention of the released code; the runs were not repeated without it,
-        and it is declared as a limitation (Sections~\ref{sec:intro-scope}
-        and~\ref{sec:disc-threats}). The post-tuning experiment runs both conventions and
-        measures the effect of the exclusion for that step (Section~\ref{sec:method-posttune}).
+        round; the global parameters of the best round are restored and, in the calibrated run
+        after the calibration epoch (Section~\ref{sec:method-pfedrec}), the \emph{full
+        population} is scored once with them. The reported number is that full-population
+        score.
+  \item \textbf{Negative sampling for training.} Four negatives per positive are drawn from the
+        items the user has not interacted with, through a shared exclusion table that was built
+        from \emph{all} of the user's interactions, including the held-out test item, and are
+        redrawn in every round, as in the released PFedRec code (Appendix~\ref{app:official-code}).
+        A user's test item can therefore never be drawn as that user's training negative in the
+        cited runs, nor in the calibration epoch, while the 99 evaluation negatives can be. This
+        is a test-item leak at training time \cite{gui2026fedsc} and an error of this thesis's
+        implementation, which took over the convention of the released code; the cited PFedRec
+        runs were not repeated without it, and it is declared as a limitation
+        (Sections~\ref{sec:intro-scope} and~\ref{sec:disc-threats}). The post-tuning experiment
+        runs both conventions and measures the effect of the exclusion for that step
+        (Section~\ref{sec:method-posttune}). The revised protocol does not have this leak.
 \end{itemize}
+
+\subsection{Revised protocol}
+
+The revised protocol was introduced with the retraining of the four methods. Its rules, the
+selection of the hyper-parameters (Section~\ref{sec:setup-tuning}) and the statistics
+(Section~\ref{sec:setup-stats}) were registered before the runs (Section~\ref{sec:setup-prereg}).
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Partition and federation.} As in the original protocol: one user per client,
+        $N=\NClients$; \RevClientsPerRound{} clients sampled per round without replacement,
+        \RevRounds{} rounds. The number of local epochs is a selected hyper-parameter.
+  \item \textbf{Split.} The latest interaction of each user is the test item, the same item as
+        under the original protocol; the second-latest interaction is the validation item; the
+        remaining interactions form the training set. Equal timestamps are broken by item index,
+        as in the original split.
+  \item \textbf{Candidates.} For each user and each held-out item, one fixed list of that item
+        and 99 items the user never interacted with, drawn once from a constant of the protocol.
+        The lists do not depend on the round, the method or the seed, so every method and every
+        seed ranks the same lists and the per-user scores pair across runs.
+  \item \textbf{Ranking and metrics.} The rank of the held-out item is one plus the number of
+        candidates with a higher score plus the number of candidates with an equal score that
+        stand before it in the list, where the held-out item sits at a seeded random position;
+        scores are taken before any squashing function. \ndcg{} (primary), \hr{} and \mrr{}
+        (the mean reciprocal rank, without a cut-off) are averaged over all users and within
+        the groups.
+  \item \textbf{Training negatives.} Drawn uniformly from the items outside the user's training
+        set; the validation and the test item can be drawn, so the leak of the original protocol
+        is absent.
+  \item \textbf{Seeds.} Every random draw of training (the client sample, the initial
+        parameters, the order of the local data, the training negatives and the dropout masks)
+        is derived from the run seed together with the user, the round and the purpose of the
+        draw. Seed \RevTuningSeed{} is used for the selection of the hyper-parameters only, and
+        seeds \RevSeeds{} for the final runs.
+  \item \textbf{Reported number.} After the last round, every user is scored on the validation
+        and on the test list with the private state they hold at that time, against the shared
+        state of that round. There is no best round, no restore and no final calibration epoch.
+        The sampled clients are also scored every five rounds; of these in-loop scores only the
+        validation ones are used, for the learning curves, and none is used for a choice.
+  \item \textbf{Popularity reference.} ItemPop scores each item by the number of users who have
+        it in their training set; it has no parameter and no seed and is scored on the same
+        lists as every method.
+  \item \textbf{User groups.} The membership of the original protocol is kept (counted on the
+        interactions other than the test item): \RevNSparse{} sparse, \RevNMedium{} medium and
+        \RevNDense{} dense users. Every user has one training interaction fewer than under the
+        original protocol, the validation item. The groups are reporting labels and select
+        nothing.
+\end{itemize}
+Table~\ref{tab:rev-protocols} lists the differences between the two protocols: five of
+protocol and seven of training.
+
+\begin{table}[htbp]
+  \caption{The original and the revised protocol: the five differences of protocol and the
+  seven differences of training.}
+  \label{tab:rev-protocols}
+  \centering\small
+  \fittable{\input{tables/tab_rev_protocols}}
+\end{table}
+
+Because the revised protocol holds out one more interaction per user, the small-history penalty
+of the hierarchical-conditional rule (Section~\ref{sec:method-adaptive}) applies to
+\RevPenaltyUsers{} users under it, against \RevPenaltyUsersOriginal{} under the original
+protocol.
+
+\subsection{Selection of the hyper-parameters}
+\label{sec:setup-tuning}
+
+Under the revised protocol, the hyper-parameters of each configuration were selected on the
+validation item before the final runs, with the same budget for every configuration. Five
+configurations were tuned: Baseline, Personalized, PFedRec, Adaptive with the corrected fusion
+initialisation, and Adaptive (as cited), which keeps the fusion initialisation of the module
+(Section~\ref{sec:method-adaptive}). Which Adaptive variant is primary was fixed before the
+tuning ran; the as-cited variant is a descriptive row and never a test of H1.
+
+\paragraph{Grid.} Every configuration received \RevGridPointsPerConfig{} points on three axes.
+The first is the number of local epochs, $K \in \{\RevGridK\}$. The second is the learning rate,
+with four values: \RevGridLrBpr{} for the BPR-family methods, and \RevGridLrPfedrec{} for
+PFedRec, where it is the learning rate of the head. For the BPR-family methods the third axis is
+the aggregation rule of the item table: the mean over the clients of the round, or row-wise,
+where each item row is averaged over the clients whose copy of it changed (their weights
+renormalised) and a row that no client changed is kept. For PFedRec, which averages its item
+table by the mean, the third axis is the item-rate factor $\eta \in \{\RevGridLrEta\}$: the
+learning rate of the item table is the head's learning rate times the number of items times
+$\eta$ (Section~\ref{sec:method-pfedrec}). The PFedRec grid contains the configuration of its
+paper. The budget is equal in points, not in content: PFedRec has a learning rate for its head
+and one for its item table, whereas a BPR-family method has one learning rate for all its
+parameters, including the private network of Adaptive.
+
+\paragraph{Selection rule.} Every point is one run of \RevRounds{} rounds with
+\RevClientsPerRound{} clients per round under the tuning seed \RevTuningSeed{}, which is not one
+of the final seeds, scored on the validation item only; the test lists were not scored. The
+selected point of a configuration is the point with the highest validation \ndcg{} of the full
+population at the last round (a tie goes to the earlier point of the registered grid). Sparse
+users have no selection of their own, no point is chosen across configurations, and the in-loop
+scores are never used.
+
+\paragraph{Edge rule.} If the selected point of any configuration lay at the lowest or the
+highest learning rate of its grid, every configuration received one more learning rate on that
+side, the extreme value divided or multiplied by \RevEdgeRuleFactor{}, for every point on that
+edge; the selection was then repeated on the extended table, and no second extension was
+allowed. The axes $K$ and $\eta$ have no edge rule; a selected point at an end of these axes is
+reported with a flag. The rule fired once, on the high side, because the selected point of the
+Baseline lay at the highest learning rate of the registered grid. Every configuration received
+\RevExtensionPointsPerConfig{} more points (learning rate \RevExtensionLrBpr{} for the BPR-family
+methods, \RevExtensionLrPfedrec{} for PFedRec), \RevTuningPoints{} points in all, of which
+\RevGridPointsRegistered{} form the registered grid. The selected points, their validation
+scores and the flags of the points at an end of an axis are reported in
+Section~\ref{sec:res-selection} (Table~\ref{tab:rev-selected}), every point of the grid in
+Appendix~\ref{app:registered} (Table~\ref{tab:rev-tuning-grid}).
+
+\paragraph{What was not tuned.} The architecture of each method, the loss, the number of
+training negatives, the embedding dimension, the optimiser and the batch size are those of each
+method's own design (for PFedRec, that of its paper; Section~\ref{sec:setup-config}). The
+comparison is therefore one between the default designs of the methods with three tuned axes,
+not an ablation of a single factor.
+
+\paragraph{Selection and the test item.} The validation score of a selected point is the
+largest of many scores on the same items and is optimistic; it is not reported as the
+performance of a method. The test numbers of the final runs carry no such selection, since they
+come from other seeds and the test item was never used for a choice. The region of the grid,
+however, was set by someone who had seen test-item numbers of exploratory runs and of the
+popularity reference, whereas the selection inside the grid used the validation item only; the
+test numbers are conditional on that region.
 
 \section{Implementation}
 \label{sec:setup-impl}
@@ -80,55 +214,85 @@ The four methods are four packages (called modules in this thesis) on Flower
 \cite{paszke2019pytorch} that share one foundation library for the split, the exclusion table,
 the user groups, the candidate sampler, the metrics, the shared configurations and the result
 manifest.
-Private parameters are stored per client in an on-disk cache keyed by the run identifier, loaded
-at the start of a participation and saved at its end; the same cache is read by the final
-full-population evaluation and by the offline re-scoring tool. Each run writes a
-\code{results.json} with the full configuration, the per-round in-loop metrics, the client
-selection of every round, the best round and the final metrics, and an
+
+\paragraph{Original protocol.} Private parameters are stored per client in an on-disk cache
+keyed by the run identifier, loaded at the start of a participation and saved at its end; the
+same cache is read by the final full-population evaluation and by the offline re-scoring tool.
+Each run writes a \code{results.json} with the full configuration, the per-round in-loop
+metrics, the client selection of every round, the best round and the final metrics, and an
 \code{EVAL\_VALIDITY.json} record that states whether the evaluation code contained the fixes
-of Section~\ref{sec:setup-validity}. Table~\ref{tab:runs} lists the cited runs.
+of Section~\ref{sec:setup-validity}. Table~\ref{tab:runs} lists the cited runs of this protocol.
+
+\paragraph{Revised protocol.} One implementation of the protocol is shared by the four methods:
+the split, the evaluation lists, the ranking, the seeding, the client sampling, the aggregation
+and the final scoring. Each method contributes its model and its local training step, which
+calls the training function of its module. The split, the lists and the group labels are stored
+once with a content hash; every run refuses other data and records the hash with its per-user
+table, so that only tables scored on the same lists are paired. Each run records its full
+configuration, the client sample of every round, the training loss of every round, the in-loop
+scores and, for every user, the rank, \ndcg{} and \hr{} on both held-out items. Every final run
+was computed twice, by two independent executions of this implementation: as a Flower simulation
+with one client per user, and in a single process that calls the same client-training and
+aggregation code without the simulation engine. For all fifteen final runs the per-user scores
+of the two executions were identical, byte for byte. The tuning points
+(Section~\ref{sec:setup-tuning}) were computed in the single-process execution; one point of
+each method was computed a second time and reproduced its per-user scores exactly. The fifteen
+final runs are listed in Appendix~\ref{app:repro} (Table~\ref{tab:rev-runs}).
 
 \begin{table}[htbp]
-  \caption{The cited runs. $^{\dagger}$Wall-clock time from the run identifier to the result
-  timestamp on one RTX 5090 (includes the final full-population evaluation). $^{\ddagger}$A
-  joint local pass, not the frozen-table calibration of PFedRec
-  (Section~\ref{sec:disc-fairness}).}
+  \caption{The cited runs of the original protocol. $^{\dagger}$Wall-clock time from the run
+  identifier to the result timestamp on one GPU (includes the final full-population
+  evaluation).}
   \label{tab:runs}
   \centering\small
-  % tab_runs was split (2026-12-21): the three BPR-family runs are in tab_runs_superseded until the
-  % rewrite of this chapter moves them to Appendix E.
-  \fittable{\input{tables/tab_runs_superseded}}\par\smallskip
   \fittable{\input{tables/tab_runs}}
 \end{table}
 
 \subsection{Configurations}
 \label{sec:setup-config}
 
-The three BPR-based methods share one configuration: $d=\DimMf$, Adam with the modules' default
-weight decay of $10^{-5}$, dropout, one negative per positive and a proximal term with
-$\mu=\ProximalMu$, which the clients apply in all three runs, including the two whose strategy
-is recorded as FedAvg (on every parameter in the baseline, on the global part in the two
-others). Personalized and Adaptive weight the sampled clients by their number of training
-examples, which is proportional to their number of positives; the baseline run weighted them
-uniformly (Section~\ref{sec:method-baseline}). PFedRec uses the configuration of its paper:
-$d=\DimPfedrec$, SGD with the paper's learning rates, four negatives and uniform aggregation.
-The shared BPR values are the defaults of the modules; no hyper-parameter search was run for
-them under this protocol, whereas PFedRec runs at the configuration its authors released. The
-training objective logged by the three BPR runs in the last round is \TrainLossLastBaseline{}
-(Baseline), \TrainLossLastPersonalized{} (Personalized) and \TrainLossLastAdaptive{} (Adaptive);
-for reference, the BPR loss of equal scores is $\ln 2 \approx 0.693$. The logged value is the
-BPR loss plus the proximal penalty, which were not logged separately, so the BPR component is
-at most the logged value; these values do not show how well the models separate or rank
-their training pairs.
-Table~\ref{tab:hyperparams} in Appendix~\ref{app:config} gives the values and their provenance.
-Section~\ref{sec:disc-fairness} discusses the asymmetries that follow from using each method's
-own configuration.
+\paragraph{Original protocol.} The cited PFedRec runs use the configuration of its paper:
+$d=\DimPfedrec$, SGD with the paper's learning rates, four negatives per positive, one local
+epoch and uniform aggregation; the calibrated run adds the final calibration epoch
+(Section~\ref{sec:method-pfedrec}). The BPR-family runs of the original protocol are superseded:
+an optimiser defect in their training (weight decay in an optimiser rebuilt at every
+participation) shrinks the shared item table toward zero, and the table had collapsed in the two
+runs whose saved state could be checked (Section~\ref{sec:disc-threats}\supersededref{ and
+Appendix~\ref{app:superseded}}).
+
+\paragraph{Revised protocol.} The four BPR-family configurations (Baseline, Personalized and the
+two Adaptive variants) use $d=\RevDimBpr$, dropout \RevDropout{}, \RevNegativesBpr{} training
+negative per positive, the BPR loss without an L2 term, and Adam, rebuilt at every participation
+as in the modules. PFedRec uses $d=\RevDimPfedrec$, \RevNegativesPfedrec{} negatives per
+positive, the BCE loss and the two SGD steps per batch of its paper, without dropout. Every
+configuration uses a batch size of \RevBatchSize{} and no proximal term; \RevClientsPerRound{}
+clients take part in each of the \RevRounds{} rounds, and the final runs use the seeds
+\RevSeeds{}. For a given seed, the three BPR-family methods start from the same user vectors and
+the same item table. The server weights the clients by their number of positives in the
+BPR-family methods and uniformly in PFedRec, each method's own default. Adaptive keeps the cited
+design: a private network with hidden sizes \RevMlpHidden{}, concat fusion, the
+hierarchical-conditional $\alpha \in [\RevAlphaMin, \RevAlphaMax]$, prototype momentum
+\RevPrototypeMomentum{}, the learnable per-user $\alpha$ and the item perturbation off, and the
+contrastive term set to zero, which it is anyway with one user per client; its two variants
+differ only in the initialisation of the private fusion layer
+(Section~\ref{sec:method-adaptive}).
+
+What is shared differs between the methods. The Baseline sends its shared tables and its own
+user row, and the server averages the user table over all clients of the round, whatever item
+rule was selected: a user's row moves by only that client's weight in the round times its local
+change, so the Baseline has almost no user-specific part. PFedRec shares its item table and the
+bias of its head and keeps the weights of the head private. The number of local epochs, the
+learning rate and the item rule or the item-rate factor are those selected on the validation
+item (Section~\ref{sec:setup-tuning}); Appendix~\ref{app:config} lists the values.
+Section~\ref{sec:disc-fairness} discusses what the revised protocol equalises and what still
+differs between the methods.
 
 \section{Evaluation Validity for Stateful Clients}
 \label{sec:setup-validity}
 
 With private parameters cached per client, the final evaluation is only valid if it loads the
-\emph{trained} private state of every client. Three safeguards address this.
+\emph{trained} private state of every client. Three safeguards of the original protocol address
+this; the revised protocol adds two that concern the shared part.
 
 \paragraph{The cold-evaluation error.} An early full-population evaluation omitted the run
 identifier from its configuration, so every client read its private state from a default cache
@@ -137,88 +301,87 @@ elsewhere, recorded \ColdEvalNdcg{} \ndcg{} for the full population while its
 in-loop evaluation, which carried the identifier, reported \ColdEvalInLoopNdcg{} on the sampled
 clients: a \ColdEvalRatio-fold drop with no error message. The two numbers are on different
 user sets (the \ClientsPerRound{} clients of the last round against all \DsUsers{} users) and
-on different rounds, so the ratio is indicative only. On the cited run and the same \DsUsers{}
-users, the counterfactual row ``freshly initialised head per user'' of
+on different rounds, so the ratio is indicative only. On the calibrated PFedRec run and the same
+\DsUsers{} users, the counterfactual row ``freshly initialised head per user'' of
 Table~\ref{tab:head-counterfactuals} reproduces the error deliberately and scores
 \NdcgHeadRandom{} against \NdcgPfedrec{} with the trained heads, a \ColdEvalRatioSameSet-fold
 drop; the row ``one shared freshly initialised head'' (\NdcgHeadGlobalHeadCold) is a stricter
-floor, not the incident. The failure affected the three methods with a private part and not the
-all-global baseline, which rebuilds the whole model from the broadcast parameters.
+floor, not the incident. The same failure can affect any method with a private part, but not an
+all-global model, which is rebuilt entirely from the broadcast parameters.
 
 \paragraph{Counters and validity records.} The fix stamps the run identifier on every evaluation and
-counts cache misses during the full-population pass; the cited PFedRec and Adaptive runs record
-\CacheMissesPfedrec{} and \CacheMissesAdaptive{} misses, and the Personalized run predates the
-counter and has none. Its result file records a cold-start rate of
-\ColdStartRatePersonalizedRecorded{} during training, produced by a server-side probe that
-looked for the client cache in the wrong directory (corrected in a later code revision); the
-figure is not evidence of cold starts, but no counter-based evidence of warm private state
-exists for this run either. Every run directory carries a validity
+counts cache misses during the full-population pass; the calibrated PFedRec run records
+\CacheMissesPfedrec{} misses. Every run directory of the original protocol carries a validity
 record that classifies it as valid, invalid (cold evaluation) or diagnostics-only from the code
 version it ran on; invalid runs keep their in-loop history but their full-population block is
 never cited.
 
 \paragraph{Reproduction check.} The offline re-scoring tool refuses to score any variant until
 its reproduction of the run's own evaluation matches the recorded aggregate and per-group
-\ndcg{} and \hr{} within $10^{-6}$ and the recorded user counts. On the cited PFedRec run every
-compared value matches exactly, and the mean of the re-scored per-user values equals the
-recorded aggregate to within $10^{-14}$. No other cited run has such a check.
+\ndcg{} and \hr{} within $10^{-6}$ and the recorded user counts. On the calibrated PFedRec run
+every compared value matches exactly, and the mean of the re-scored per-user values equals the
+recorded aggregate to within $10^{-14}$. The run without calibration has no such check; the
+revised-protocol runs were checked by their second execution (Section~\ref{sec:setup-impl}).
 
-\paragraph{Best-round selection without a validation item.} Because the protocol has no
-validation item, the best round is chosen on the in-loop metric of the sampled clients'
-\emph{test} items, which can bias the selected number upward; the size of this selection bias
-was not estimated. As a descriptive indication only, the peak-to-tail gap of the in-loop metric
-(its maximum minus the mean of the last ten rounds) is \PeakToTailBaseline{} \ndcg{} points for
-the baseline, \PeakToTailPersonalized{} for Personalized, \PeakToTailPfedrec{} for PFedRec and
-\PeakToTailAdaptive{} for Adaptive. The gap also contains the drift of the model over the
-rounds, the variation of the client sample and the variation of the candidates (except in the
-baseline run, whose clients draw the same candidates in every round). It is therefore neither
-an estimate of the selection bias nor a bound on it. The selection is declared rather than corrected; Table~\ref{tab:last-round} reports the last-round numbers next
-to the best-round ones. The released PFedRec code selects the reported round on a validation
-item (Appendix~\ref{app:official-code}); FedSC also holds one out, for hyper-parameter
-selection \cite{gui2026fedsc}.
+\paragraph{Two safeguards added with the revised protocol.} The checks above concern the private
+part; a shared part that has not trained can still give plausible numbers. Every table of the
+revised protocol therefore carries a popularity reference, ItemPop, scored on the same lists as
+every method, and the retraining introduced a check of the scale of a saved shared item table
+against its initial scale. This check, run on the saved states of the earlier Baseline and
+Adaptive runs, is what exposed the optimiser defect: at their best round, the mean absolute
+entry of the item table was \CollRatioBaselineBest{} (Baseline) and \CollRatioAdaptiveBest{} (Adaptive) times its
+initial scale (Section~\ref{sec:disc-threats}).
 
-\paragraph{Best-round restore and the private parts.} In the Personalized and PFedRec modules,
-restoring the best round resets only the shared parameters; the private part of each client
-stays as it was at the client's last participation, which may lie after the best round. On the
-PFedRec run \StaleAfterBestPct\% of the users participated again after round
-\RunPfedrecBestRound{}, and the calibration epoch then trained every head for one epoch against
-the restored table. On the Personalized run (best round \RunPersonalizedBestRound{} of
-\NRounds), \AfterBestUsersPersonalized{} of the \DsUsers{} users participated again after the
-best round, so their vectors were last trained against a later table than the restored one, and
-the others were last trained at or before it; no calibration follows. The Adaptive module
-snapshots every client's private state at each new best round and restores that snapshot before
-the full-population evaluation (it deletes the snapshot at the end of the run), so its private
-parts and its table come from the same round;
-the cited Adaptive run then gives every client one more local epoch, which updates the private
-part together with a local copy of the global part and keeps only the private part; the effect
-of this pass was not measured (Section~\ref{sec:method-adaptive}). The
-cited Personalized number therefore scores private vectors that are ahead of the table they are
-scored with; the size of this mismatch is not measured (Section~\ref{sec:disc-threats}).
+\paragraph{Best-round selection without a validation item.} Because the original protocol has
+no validation item, the best round of the cited PFedRec runs is chosen on the in-loop metric of
+the sampled clients' \emph{test} items, which can bias the selected number upward; the size of
+this selection bias was not estimated. As a descriptive indication only, the peak-to-tail gap of
+the in-loop metric of the calibrated run (its maximum minus the mean of the last ten rounds) is
+\PeakToTailPfedrec{} \ndcg{} points. The gap also contains the drift of the model over the
+rounds, the variation of the client sample and the variation of the candidates. It is therefore
+neither an estimate of the selection bias nor a bound on it. The selection is declared rather
+than corrected; the run without calibration selected its last round (\RunPfedrecNocalBestRound{}
+of \NRounds). The released PFedRec code selects the reported round on a validation item
+(Appendix~\ref{app:official-code}); FedSC also holds one out, for hyper-parameter selection
+\cite{gui2026fedsc}. The revised protocol holds out a validation item for the selection of the
+hyper-parameters and reports the last round (Section~\ref{sec:setup-protocol}).
+
+\paragraph{Best-round restore and the private parts.} In the PFedRec module, restoring the best
+round resets only the shared parameters; the private head of each client stays as it was at the
+client's last participation, which may lie after the best round. On the calibrated run
+\StaleAfterBestPct\% of the users participated again after round \RunPfedrecBestRound{}, and the
+calibration epoch then trained every head for one epoch against the restored table. In the run
+without calibration the restored round is the last one, so no head is ahead of the table it is
+scored with. The revised protocol has neither a restore nor a calibration epoch.
 
 \paragraph{Staleness at low participation.} With $C=\ParticipationC$ a client's private part
-is as old as its last participation. On the PFedRec run, at the best round
+is as old as its last participation. On the calibrated PFedRec run, at the best round
 (\RunPfedrecBestRound) the median client had last participated \StaleMedian{} rounds earlier,
 the 90th percentile \StalePNinety{} rounds, and \StaleOverTen\% of the clients were more than ten
 rounds stale (Figure~\ref{fig:staleness}); every client had participated at least once by round
 \ColdStartAllSeenRound. This is the stale-state problem of stateful clients in cross-device
-federated learning \cite{singhal2021fedrecon,gui2026fedsc}; it is why the cited PFedRec run
+federated learning \cite{singhal2021fedrecon,gui2026fedsc}; it is why the calibrated run
 calibrates every head before scoring (Section~\ref{sec:method-pfedrec}) and why
-Section~\ref{sec:res-staleness} reports what the calibrated run shows about it.
+Section~\ref{sec:res-staleness} reports what that run shows about it. Under the revised protocol
+the staleness is part of what is scored: every user is scored with the private state held at
+the last round, without calibration.
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_staleness.pdf}
   \caption{Left: rounds since the last participation of each client at the best round of the
-  cited PFedRec run. Right: cumulative number of distinct clients that have
-  participated at least once, by round.}
+  calibrated PFedRec run (original protocol). Right: cumulative number of distinct clients that
+  have participated at least once, by round.}
   \label{fig:staleness}
 \end{figure}
 
 \section{Statistical Analysis}
 \label{sec:setup-stats}
 
-Every comparison between two scoring conditions on the same model is a paired comparison over
-users: $d_u = m_u^{A} - m_u^{B}$ for the per-user metric $m$. The procedure registered for
+Every comparison between two scoring conditions is a paired comparison over users:
+$d_u = m_u^{A} - m_u^{B}$ for the per-user metric $m$.
+
+\paragraph{Studies inside the PFedRec model (original protocol).} The procedure registered for
 the post-tuning experiment reports:
 \begin{itemize}[leftmargin=2em]
   \item the mean difference with a 95\% bootstrap confidence interval (10\,000 resamples,
@@ -236,34 +399,104 @@ separate script, two-sided under Pratt's rule, and were not registered. The test
 variability across users for one trained model; they do not describe variability across random
 seeds. When the mean and the rank test disagree, as happens when some users lose everything
 while more users gain, both are reported and the mechanism is
-stated (Section~\ref{sec:res-pfedrec}). Per-user scores exist for the PFedRec run and its
-re-scoring variants only; the Baseline, Personalized and Adaptive runs recorded aggregate
-metrics. The Personalized run predates the saving of the global state; the Baseline and Adaptive
-runs saved their best-round global parameters, but the offline re-scoring tool does not
-support their models. Comparisons between the four methods are therefore comparisons of means from one seed,
-without a paired test, and the paired Baseline--Personalized test in particular is impossible
-because the Personalized run has no saved state.
+stated (Section~\ref{sec:res-pfedrec}). Under the original protocol, per-user scores exist for
+the calibrated PFedRec run and its re-scoring variants only.
+
+\paragraph{Comparison of the methods (revised protocol).} The registered procedure is the
+following.
+\begin{itemize}[leftmargin=2em]
+  \item \textbf{Unit.} For configuration $m$ and user $u$, $s(m,u)$ is the user's test \ndcg{}
+        at the last round averaged over the three seeds. A comparison $A - X$ on a group $G$
+        uses $d_u = s(A,u) - s(X,u)$ for $u \in G$; for the popularity floor, $X$ is the
+        per-user score of ItemPop.
+  \item \textbf{Reported for each comparison.} The mean difference $\bar{d}$; the Wilcoxon
+        signed-rank test (zero differences discarded, normal approximation) with Holm's
+        correction inside the family of the comparison; the rank-biserial correlation; the
+        interval $\bar{d} \pm 1.96\,\sqrt{\mathrm{SE}_{\text{user}}^2 + s_D^2/3}$, where
+        $\mathrm{SE}_{\text{user}}$ is the standard deviation of $d_u$ over the users of $G$
+        divided by $\sqrt{|G|}$ and $s_D$ is the standard deviation of the three per-seed mean
+        differences; and the sign of the mean difference in each seed.
+  \item \textbf{Families and sides.} H1: six comparisons, Adaptive against the Baseline,
+        Personalized and PFedRec on all users and on the sparse users, one-sided; the direction
+        ``Adaptive higher'' and the direction ``Adaptive lower'' are each a family of six with
+        Holm's correction, so that a refutation is a controlled conclusion as well. H2:
+        Personalized against the Baseline on all users, one-sided, a single comparison without
+        adjustment; the three group comparisons are reported with Holm's correction over the
+        three. Placement: PFedRec against Personalized and against the Baseline on all users,
+        two-sided, Holm over the two. Popularity floor: each of the five configurations against
+        ItemPop, two-sided, one family of five on all users and one family of five on the sparse
+        users. The group comparisons of H2 are reported and do not change the verdict on H2.
+  \item \textbf{Decision.} A comparison is decided in a direction (supported or refuted for H1
+        and H2, higher or lower for the placement, above or below ItemPop for the floor) only if
+        three conditions hold in that direction: the Holm-adjusted $p$ is below 0.05, the
+        interval lies entirely on that side of zero, and the mean difference has that sign in
+        each of the three seeds; otherwise the comparison gives no conclusion. H1 is supported
+        only if all six of its comparisons are supported and refuted if any of them is refuted;
+        any other outcome leaves it undecided. There is no minimum effect size; a wording margin
+        of 0.01 \ndcg{} changes the sentence that reports a verdict, not the verdict.
+  \item \textbf{Descriptive only.} The bootstrap interval over users (10\,000 resamples), the
+        differences in \hr{} and \mrr{}, the medium and dense groups of the other comparisons,
+        the difference
+        between the two Adaptive variants, the validation numbers of the final runs, the paired
+        $t$ statistic over the three per-seed differences (three seeds cannot carry a test) and
+        the learning curves never decide anything.
+\end{itemize}
+The pairing is valid because every configuration and every seed rank the same list for a user
+(Section~\ref{sec:setup-protocol}). The Wilcoxon tests and the bootstrap intervals measure the
+variation between users given these three seeds and this client sampling, and they treat the
+trained models as fixed, although the users are not independent, since they share the trained
+item table. The variation between training runs enters only through the between-seed term of the
+interval and the sign in each seed. That term reduces the error from three seeds but does not
+control it at a known level: $s_D$ rests on three values, and the factor 1.96, instead of the
+quantile of Student's $t$ with two degrees of freedom, gives a narrower interval than a $t$
+interval would. The tests say nothing about another dataset, other hyper-parameters or another
+architecture.
 
 \section{Pre-registration Practice}
 \label{sec:setup-prereg}
 
-From November 2026 new experiments were registered before they were run; in this thesis that
-is the post-tuning experiment, whereas the federated runs, the counterfactual heads and their
-paired tests predate this practice or fall outside it. A registration is a README in the result
-directory that fixes the inputs with their hashes, the protocol, the grid, the statistics, the
-integrity checks that abort the run, numeric predictions, and the rule by which the result will
-be reported. After the run, a result file with fields fixed in advance is filled in, and the
-README is not edited afterwards except in a dated changelog. Appendix~\ref{app:posttune}
-reproduces the predictions of the post-tuning experiment and their outcome, including the one
-that was refuted.
+From November 2026 new experiments were registered before they were run. In this thesis these
+are the post-tuning experiment and the two registrations of the retraining under the revised
+protocol, whereas the original-protocol runs, the counterfactual heads and their paired tests
+predate this practice or fall outside it. A registration is a document stored with the results
+that fixes the inputs with their hashes, the protocol, the grid, the statistics, the integrity
+checks that abort the run, numeric predictions, and the rule by which the result will be
+reported. After the run, a result file with fields fixed in advance is filled in, and the
+registration is not edited afterwards except in a dated change log.
+Appendix~\ref{app:posttune} reproduces the predictions of the post-tuning experiment and their
+outcome, including the one that was refuted.
+
+The first registration of the retraining fixes the selection of the hyper-parameters
+(Section~\ref{sec:setup-tuning}): the grid, the selection and edge rules, the integrity checks
+and its predictions; it was written before any point of the grid ran. The second fixes the final
+runs: the fifteen runs and their order, H1 and H2 with the comparisons and decision rules of
+Section~\ref{sec:setup-stats}, the sentences by which each verdict is reported, and
+\RevPredictionsTotal{} predictions (Appendix~\ref{app:registered},
+Table~\ref{tab:rev-predictions}). It was written before any result of the tuning existed, and
+its decision rules were bound by a hash that was checked before the analysis. The files that
+hold test numbers were added to the record in one step, after all fifteen runs had been
+classified, and the analysis ran after that.
+
+Two deviations from the second registration are recorded. First, the registered check before
+the first run included the unit tests of the code; they were run only after the runs, on the
+same code as the runs, and none failed. Second, the registration stated that no one
+would see a test number before all fifteen runs were classified; it cannot be excluded that the
+author opened a file holding test numbers before that point. No decision was taken in that
+interval: the runs were started once and ran in the registered order, each was classified valid
+at its first attempt, and the decision rules had been fixed before the results of the tuning
+existed. The author did see the last-round validation numbers, which the registration allowed to
+be shown while the runs were in progress.
 
 \section{Compute}
 \label{sec:setup-compute}
 
-Each federated run took between \RunPfedrecHours{} and \RunPersonalizedHours{} hours of
-wall-clock time on one GPU (Table~\ref{tab:runs}). The offline re-scoring of one variant over
-all \DsUsers{} users takes seconds without a GPU; the post-tuning experiment with its four conditions took
-\PtElapsedSec{} s. Two levels of reproduction follow (Appendix~\ref{app:repro}): the tables,
-figures and paired statistics can be recomputed without a GPU from the committed result files
-and per-user scores, whereas re-scoring the models also needs the saved global parameters and
-the per-client caches, which are kept on the training machine.
+The calibrated PFedRec run of the original protocol took \RunPfedrecHours{} hours of wall-clock
+time on one GPU, including its final full-population evaluation; Table~\ref{tab:runs} gives both
+cited runs. The offline re-scoring of one variant over all \DsUsers{} users takes seconds without
+a GPU; the post-tuning experiment with its four conditions took \PtElapsedSec{} s. The
+revised-protocol computations used no GPU: every point of the tuning and both executions of each
+of the fifteen final runs ran without one. Two levels of reproduction follow
+(Appendix~\ref{app:repro}): the tables, figures and paired statistics can be recomputed without
+a GPU from the committed result files and per-user scores, which for the revised protocol cover
+all fifteen runs, whereas re-scoring the models also needs the saved global parameters and the
+per-client private states, which are kept on the training machine.
