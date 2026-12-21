@@ -1,0 +1,49 @@
+{
+  "bundle_contract": "84c2ce45c7ddd6ce81af1e30cf9324650ae8a38ec421a6c0e3954fc8658c64dd",
+  "columns": [
+    "user_idx",
+    "user_group",
+    "valid_rank",
+    "valid_hr10",
+    "valid_ndcg10",
+    "test_rank",
+    "test_hr10",
+    "test_ndcg10"
+  ],
+  "config": {
+    "device": "cpu",
+    "eval_every": 5,
+    "fraction_train": 0.1,
+    "hparams": {
+      "batch_size": 256,
+      "dropout": 0.1,
+      "embedding_dim": 64,
+      "fusion_init": "sum",
+      "local_epochs": 16,
+      "lr": 0.02,
+      "mlp_hidden_dims": [
+        512,
+        256,
+        128
+      ],
+      "num_negatives": 1,
+      "prototype_momentum": 0.9
+    },
+    "item_aggregation": "rowwise",
+    "method": "adaptive",
+    "num_rounds": 100,
+    "run_id": "",
+    "run_label": "",
+    "run_seed": 42,
+    "save_states": "none",
+    "targets": "both",
+    "transport": "in_process",
+    "weight_policy": "num_positives"
+  },
+  "git_commit": "415853873dfa0c25ed045022fd2553c8d4a79880",
+  "git_dirty": false,
+  "method": "adaptive",
+  "num_users": 6040,
+  "run_seed": 42,
+  "source_sha256": "9ac4559c580ce5909c34366af84aacaed7c3b0819032069e952f9e4b0a72587a"
+}

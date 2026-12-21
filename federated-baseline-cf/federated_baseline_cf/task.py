@@ -15,6 +15,7 @@ from federated_baseline_cf.models import BasicMF, BPRMF, MSELoss, BPRLoss
 # torch_gen() instances seeded via the four-tier SHA-256 derivation in
 # fedrec_foundation.rng (see FND-06 + CR-3).
 from fedrec_foundation.rng import np_rng, torch_gen
+from fedrec_foundation.sparse_decay import apply_row_sparse_weight_decay
 
 
 # Global cache for dataset metadata
@@ -142,6 +143,7 @@ def train_basic_mf(
     round_num: int = 1,
     exclude_items: Optional[np.ndarray] = None,
     rng: Optional[np.random.Generator] = None,
+    legacy_dense_weight_decay: bool = False,
 ) -> float:
     """Train BasicMF model with MSE loss.
 
@@ -172,7 +174,9 @@ def train_basic_mf(
     device : str
         Device to train on ('cuda' or 'cpu').
     weight_decay : float
-        L2 regularization strength.
+        L2 regularization strength. Applied only to what the step used:
+        the embedding rows in the batch and parameters with a non-zero
+        gradient (``fedrec_foundation.sparse_decay``).
     proximal_mu : float
         FedProx proximal term coefficient (0.0 = standard training).
     global_params : list, optional
@@ -188,6 +192,11 @@ def train_basic_mf(
         FND-03 exclusion set (unused by BasicMF — kept for signature parity).
     rng : Optional[numpy.random.Generator]
         Unused by BasicMF — kept for signature parity with train_bpr_mf.
+    legacy_dense_weight_decay : bool
+        If True, weight decay is given to the optimizer as before
+        2026-12-15: every row of every table then moves toward zero at
+        each step, used or not. Only for reproducing runs made before
+        the fix.
 
     Returns
     -------
@@ -202,7 +211,13 @@ def train_basic_mf(
     model.train()
 
     criterion = MSELoss()
-    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    # Weight decay is added by hand after ``backward`` (see the training loop):
+    # optimizer-level decay would also move the rows this client did not use.
+    optimizer = optim.Adam(
+        model.parameters(),
+        lr=lr,
+        weight_decay=weight_decay if legacy_dense_weight_decay else 0.0,
+    )
 
     total_loss = 0.0
     num_batches = 0
@@ -235,6 +250,10 @@ def train_basic_mf(
             # D-24: zero gradients for rows other than this client's user_idx
             # (first line of defense against cross-row leakage).
             _apply_user_row_grad_mask(model, user_idx)
+
+            # L2 only on what this step used (embedding rows in the batch).
+            if not legacy_dense_weight_decay:
+                apply_row_sparse_weight_decay(model, weight_decay)
 
             # D-24: snapshot non-user rows of user_embeddings / user_bias so
             # any Adam weight-decay + momentum leak after ``optimizer.step()``
@@ -391,6 +410,7 @@ def train_bpr_mf(
     round_num: int = 1,
     exclude_items: Optional[np.ndarray] = None,
     rng: Optional[np.random.Generator] = None,
+    legacy_dense_weight_decay: bool = False,
 ) -> float:
     """Train BPRMF model with BPR loss.
 
@@ -432,7 +452,9 @@ def train_bpr_mf(
     device : str
         Device to train on.
     weight_decay : float
-        L2 regularization strength.
+        L2 regularization strength. Applied only to what the step used:
+        the embedding rows in the batch and parameters with a non-zero
+        gradient (``fedrec_foundation.sparse_decay``).
     num_negatives : int
         Number of negative samples per positive.
     proximal_mu : float
@@ -453,6 +475,11 @@ def train_bpr_mf(
     rng : Optional[numpy.random.Generator]
         FND-06 RNG instance. If None, one is constructed via
         ``np_rng(run_seed, user_idx, round_num, "train_neg")``.
+    legacy_dense_weight_decay : bool
+        If True, weight decay is given to the optimizer as before
+        2026-12-15: every row of every table then moves toward zero at
+        each step, used or not. Only for reproducing runs made before
+        the fix.
 
     Returns
     -------
@@ -463,7 +490,13 @@ def train_bpr_mf(
     model.train()
 
     criterion = BPRLoss()
-    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    # Weight decay is added by hand after ``backward`` (see the training loop):
+    # optimizer-level decay would also move the rows this client did not use.
+    optimizer = optim.Adam(
+        model.parameters(),
+        lr=lr,
+        weight_decay=weight_decay if legacy_dense_weight_decay else 0.0,
+    )
 
     # BSL-05: seeded RNG (never touches np.random process-global state).
     if rng is None:
@@ -539,6 +572,10 @@ def train_bpr_mf(
             # client's ``user_idx`` (first line of defense; does not cover
             # Adam weight-decay + momentum leaking to other rows).
             _apply_user_row_grad_mask(model, user_idx)
+
+            # L2 only on what this step used (embedding rows in the batch).
+            if not legacy_dense_weight_decay:
+                apply_row_sparse_weight_decay(model, weight_decay)
 
             # D-24: snapshot + restore non-user rows around ``optimizer.step()``
             # so Adam's weight-decay + momentum cannot move rows whose
@@ -667,6 +704,8 @@ def train(
         - ``round_num`` : current FL round (required for RNG namespace).
         - ``exclude_items`` : FND-03 exclusion set (optional).
         - ``rng`` : pre-constructed ``np.random.Generator`` (optional).
+        - ``legacy_dense_weight_decay`` : optimizer-level weight decay as
+          before 2026-12-15 (default False).
 
     Returns
     -------
@@ -682,6 +721,7 @@ def train(
         round_num=int(kwargs.get('round_num', 1)),
         exclude_items=kwargs.get('exclude_items', None),
         rng=kwargs.get('rng', None),
+        legacy_dense_weight_decay=bool(kwargs.get('legacy_dense_weight_decay', False)),
     )
     if model_type.lower() == "basic":
         return train_basic_mf(
