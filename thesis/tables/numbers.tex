@@ -545,6 +545,7 @@
 \newcommand{\RevCiBaselineVsItempop}{\mbox{[-0.0079, -0.0006]}}  % COMPARISONS.csv family=floor_all baseline - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
 \newcommand{\RevPBaselineVsItempop}{0.0169}  % COMPARISONS.csv family=floor_all baseline - itempop group=all holm_two_sided (Holm over 5)
 \newcommand{\RevHrDBaselineVsItempop}{+0.0018}  % COMPARISONS.csv family=floor_all baseline - itempop group=all mean_diff_hr
+\newcommand{\RevHrCiBaselineVsItempop}{\mbox{[-0.0048, +0.0083]}}  % COMPARISONS.csv family=floor_all baseline - itempop group=all ci95_boot_hr_low, ci95_boot_hr_high (bootstrap over users, descriptive)
 \newcommand{\RevDPersonalizedVsItempop}{+0.0921}  % COMPARISONS.csv family=floor_all personalized - itempop group=all mean_diff_ndcg
 \newcommand{\RevCiPersonalizedVsItempop}{\mbox{[+0.0852, +0.0991]}}  % COMPARISONS.csv family=floor_all personalized - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
 \newcommand{\RevPPersonalizedVsItempop}{$<10^{-10}$}  % COMPARISONS.csv family=floor_all personalized - itempop group=all holm_two_sided (Holm over 5)
@@ -561,6 +562,7 @@
 \newcommand{\RevCiBaselineVsItempopSparse}{\mbox{[-0.0341, -0.0165]}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
 \newcommand{\RevPBaselineVsItempopSparse}{$7.2\times10^{-10}$}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse holm_two_sided (Holm over 5)
 \newcommand{\RevHrDBaselineVsItempopSparse}{\mbox{-0.0412}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse mean_diff_hr
+\newcommand{\RevHrCiBaselineVsItempopSparse}{\mbox{[-0.0581, -0.0251]}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse ci95_boot_hr_low, ci95_boot_hr_high (bootstrap over users, descriptive)
 \newcommand{\RevDPersonalizedVsItempopSparse}{+0.1057}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse mean_diff_ndcg
 \newcommand{\RevCiPersonalizedVsItempopSparse}{\mbox{[+0.0848, +0.1266]}}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
 \newcommand{\RevPPersonalizedVsItempopSparse}{$<10^{-10}$}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse holm_two_sided (Holm over 5)
@@ -617,6 +619,7 @@
 \newcommand{\RevTuneItempopValid}{0.2496}  % SELECTED.json itempop.overall.valid_ndcg10
 \newcommand{\RevPredictionsHeld}{9}  % ANALYSIS.json predictions: number with verdict 'true'
 \newcommand{\RevPredictionsTotal}{10}  % ANALYSIS.json predictions: number of registered predictions
+\newcommand{\RevPredictionsIndistinguishable}{1}  % ANALYSIS.json predictions: number with verdict 'indistinguishable'
 \newcommand{\RevFTenDelta}{\mbox{-0.0108}}  % ANALYSIS.json predictions.F10.delta
 \newcommand{\RevFTenSe}{0.0085}  % ANALYSIS.json predictions.F10.se_delta
 \newcommand{\RevBaselineLossFirst}{0.7455}  % LEARNING_CURVES.csv configuration=baseline round=1 train_loss, mean over seeds
@@ -639,6 +642,8 @@
 \newcommand{\RevGridK}{1, 4, 16}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.local_epochs (every configuration)
 \newcommand{\RevGridLrBpr}{0.005, 0.02, 0.08, 0.32}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (BPR-family)
 \newcommand{\RevGridLrPfedrec}{0.025, 0.1, 0.4, 1.6}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (pfedrec)
+\newcommand{\RevGridKMax}{16}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.local_epochs, largest
+\newcommand{\RevGridLrEtaMin}{20}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr_eta (pfedrec), smallest
 \newcommand{\RevGridLrEta}{20, 80}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr_eta (pfedrec)
 \newcommand{\RevGridPointsPerConfig}{24}  % results/federated_v2/tuning_seed7/GRID.json: points per configuration
 \newcommand{\RevExtensionPointsPerConfig}{6}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json: points with extension, per configuration
@@ -670,6 +675,7 @@
 \newcommand{\RevParamsPerInteractionMedium}{3,729}  % RevParamsPersonalMlp / median training items of medium users (53); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
 \newcommand{\RevParamsPerInteractionDense}{937}  % RevParamsPersonalMlp / median training items of dense users (211); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
 \newcommand{\RevFusionNegativeShare}{49.8}  % documented literal: results/federated_v2/tuning_seed7/README.md section 2.3, 3008/6040 users with a negative CF weight under the as-cited fusion initialisation at seed 7 (checked against the file)
+\newcommand{\RevTuningPredictionsRefuted}{4}  % documented literal checked against results/federated_v2/tuning_seed7/RESULT.md section 4: rows marked Sai (D2, D4b, D5, D8)
 \newcommand{\RevTuningHours}{138.1}  % TUNING_TABLE.csv sum of wall_clock_seconds over all points, hours
 \newcommand{\RevFinalHoursRuns}{5.37}  % sum of wall_clock_seconds of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), hours
 \newcommand{\RevFinalHoursSecond}{15.85}  % sum of wall_clock_seconds of PLAN.json runs[*].results_dir/lean/results.json (the second, in-process implementation run for each item), hours

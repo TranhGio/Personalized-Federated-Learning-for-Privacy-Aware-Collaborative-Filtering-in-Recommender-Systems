@@ -528,3 +528,49 @@ def test_asymmetries_item_table_and_negatives_rows(committed):
     for symbol in ("seeding.py initial_item_tables", "PFedRecMLP.embedding_item", "_sample_negatives_seeded",
                    "prepare_user_train_data"):
         assert symbol in header, symbol
+
+
+# ----------------------------------------------------------------------------------------
+# Review of Chapter 5: macros, exact p values, floor label
+# ----------------------------------------------------------------------------------------
+def test_chapter5_review_macros(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    assert values["RevGridKMax"] == "16" and values["RevGridLrEtaMin"] == "20"
+    assert values["RevHrCiBaselineVsItempop"] == r"\mbox{[-0.0048, +0.0083]}"
+    assert values["RevHrCiBaselineVsItempopSparse"] == r"\mbox{[-0.0581, -0.0251]}"
+    assert values["RevPredictionsIndistinguishable"] == "1"
+    assert values["RevTuningPredictionsRefuted"] == "4"
+
+
+def test_tuning_refuted_count_is_read_from_the_record():
+    text = (ROOT / "results/federated_v2/tuning_seed7/RESULT.md").read_text(encoding="utf-8")
+    assert v2_assets.tuning_predictions_refuted(text) == ["D2", "D4b", "D5", "D8"]
+    with pytest.raises(v2_assets.V2IntegrityError, match="four"):
+        v2_assets.check_tuning_refuted(v2_assets.tuning_predictions_refuted(
+            text.replace("| Đúng | 0.0016 / 0.0016 / 0.0022", "| Sai | 0.0016 / 0.0016 / 0.0022")))
+
+
+def test_exact_p_format():
+    assert v2_assets.pexact(3.4694649499531563e-15) == r"$3.469\times10^{-15}$"
+    assert v2_assets.pexact(1.788688336533001e-04) == r"$1.789\times10^{-4}$"
+    assert v2_assets.pexact(0.016884598807898443) == "0.0169"
+    assert v2_assets.pexact(0.0) == r"$<10^{-300}$"
+
+
+def test_t_seeds_table_carries_the_exact_holm_p(committed):
+    body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_t_seeds.tex"]
+    lines = body.splitlines()
+    assert "$p$ (Holm, exact)" in lines[2]
+    rows = [ln for ln in lines if " $-$ " in ln and ln.endswith("\\\\")]
+    assert len(rows) == 22
+    persp = next(ln for ln in rows if ln.startswith("Adaptive $-$ Personalized & sparse"))
+    assert r"$1.789\times10^{-4}$" in persp                      # RESULT.md: p sau Holm 1.789e-04
+    floor = next(ln for ln in rows if ln.startswith("Baseline $-$ ItemPop & all"))
+    assert " 0.0169 " in floor
+    h2 = next(ln for ln in rows if ln.startswith("Personalized $-$ Baseline & all"))
+    assert r"$2.608\times10^{-169}$" in h2                         # family of one: unadjusted p
+
+
+def test_floor_table_labels_the_as_cited_variant_short(committed):
+    body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_floor.tex"]
+    assert "descriptive" not in body and body.count("Adaptive (as cited) &") == 2

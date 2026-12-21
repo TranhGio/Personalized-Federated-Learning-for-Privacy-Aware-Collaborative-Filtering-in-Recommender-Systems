@@ -639,6 +639,17 @@ def p_in_direction(row: Dict[str, str]) -> Tuple[str, str]:
     Tuple[str, str]
         ``(formatted p, source column with its reading)``.
     """
+    value, reading, structural = registered_p(row)
+    return pfmt(value, structural), reading
+
+
+def registered_p(row: Dict[str, str]) -> Tuple[float, str, bool]:
+    """The p value a verdict rests on, unformatted: ``(p, column with its reading, structural W = 0)``.
+
+    Same choice as :func:`p_in_direction` (one-sided Holm in the direction of the verdict for H1 /
+    H2 / H2 by group, two-sided Holm for placement and floor, unadjusted two-sided for descriptive
+    rows; Holm over a family of one member is the unadjusted p).
+    """
     family = row["family"]
     w_plus, w_minus = float(row["w_plus"]), float(row["w_minus"])
     if family in ONE_SIDED:
@@ -663,7 +674,18 @@ def p_in_direction(row: Dict[str, str]) -> Tuple[str, str]:
         raise V2IntegrityError(f"no registered p for family {family}")
     if row[column] in ("", None):
         raise V2IntegrityError(f"{_row_source(row)}: {column} is empty")
-    return pfmt(float(row[column]), structural), reading
+    return float(row[column]), reading, structural
+
+
+def pexact(p: float) -> str:
+    """A p value as the registered record prints it: four significant digits below 1e-3
+    (``$3.469\\times10^{-15}$``), four decimals otherwise (``0.0169``), ``$<10^{-300}$`` for 0."""
+    if p == 0.0:
+        return r"$<10^{-300}$"
+    if p < 1e-3:
+        m, e = f"{p:.3e}".split("e")
+        return rf"${m}\times10^{{{int(e)}}}$"
+    return f"{p:.4f}"
 
 
 def _comparison_name(row: Dict[str, str]) -> str:
@@ -721,6 +743,8 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
         add(f"RevP{name}", p, f"{src} {reading}")
         if row["a"] == "baseline" and row["b"] == "itempop":
             add(f"RevHrD{name}", signed(float(row["mean_diff_hr"])), f"{src} mean_diff_hr")
+            add(f"RevHrCi{name}", _interval(row, "ci95_boot_hr_low", "ci95_boot_hr_high"),
+                f"{src} ci95_boot_hr_low, ci95_boot_hr_high (bootstrap over users, descriptive)")
     h1 = data.analysis["verdicts"]["H1"]
     add("RevHOneSupported", str(int(h1["counts"]["supported"])), "ANALYSIS.json verdicts.H1.counts.supported")
     add("RevHOneRefuted", str(int(h1["counts"]["refuted"])), "ANALYSIS.json verdicts.H1.counts.refuted")
@@ -754,6 +778,8 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
     add("RevPredictionsHeld", str(sum(1 for p in preds.values() if p["verdict"] == "true")),
         "ANALYSIS.json predictions: number with verdict 'true'")
     add("RevPredictionsTotal", str(len(preds)), "ANALYSIS.json predictions: number of registered predictions")
+    add("RevPredictionsIndistinguishable", str(sum(1 for p in preds.values() if p["verdict"] == "indistinguishable")),
+        "ANALYSIS.json predictions: number with verdict 'indistinguishable'")
     f10 = preds["F10"]
     add("RevFTenDelta", signed(float(f10["delta"])), "ANALYSIS.json predictions.F10.delta")
     add("RevFTenSe", f4(float(f10["se_delta"])), "ANALYSIS.json predictions.F10.se_delta")
@@ -888,6 +914,9 @@ def _revised_config_macros(data: V2Data) -> List[Tuple[str, str, str]]:
         ("RevGridLrBpr", _join(_grid_axis(data.grid, bpr, "lr")), f"{GRID_FILE} points[*].set.lr (BPR-family)"),
         ("RevGridLrPfedrec", _join(_grid_axis(data.grid, ("pfedrec",), "lr")),
          f"{GRID_FILE} points[*].set.lr (pfedrec)"),
+        ("RevGridKMax", str(int(max(gk))), f"{GRID_FILE} points[*].set.local_epochs, largest"),
+        ("RevGridLrEtaMin", gfmt(min(_grid_axis(data.grid, ("pfedrec",), "lr_eta"))),
+         f"{GRID_FILE} points[*].set.lr_eta (pfedrec), smallest"),
         ("RevGridLrEta", _join(_grid_axis(data.grid, ("pfedrec",), "lr_eta")),
          f"{GRID_FILE} points[*].set.lr_eta (pfedrec)"),
         ("RevGridPointsPerConfig", str(per_reg.pop()), f"{GRID_FILE}: points per configuration"),
@@ -996,6 +1025,39 @@ def fusion_negative_share(readme: str) -> str:
     return share
 
 
+TUNING_RESULT = "results/federated_v2/tuning_seed7/RESULT.md"
+TUNING_REFUTED = 4   # documented literal: tuning RESULT.md section 4, prediction rows marked "Sai"
+
+
+def tuning_predictions_refuted(result_md: str) -> List[str]:
+    """Ids of the predictions that section 4 of the tuning ``RESULT.md`` marks "Sai" (refuted).
+
+    The table has the columns ``# | prediction | observed | Đúng / Sai / Không phân biệt | SE``; a
+    cell may contain an escaped ``\\|``. The scenario row "D4 (kịch bản)" carries no verdict.
+    """
+    m = re.search(r"^## 4\.(.*?)^### 4\.1\.", result_md, flags=re.S | re.M)
+    if m is None:
+        raise V2IntegrityError(f"{TUNING_RESULT}: section 4 (predictions) not found")
+    refuted = []
+    for line in m.group(1).splitlines():
+        if not line.startswith("| D"):
+            continue
+        cells = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+        if len(cells) != 5:
+            raise V2IntegrityError(f"{TUNING_RESULT}: prediction row {cells[0]!r} has {len(cells)} cells, expected 5")
+        if cells[3] == "Sai":
+            refuted.append(cells[0])
+    return refuted
+
+
+def check_tuning_refuted(refuted: Sequence[str]) -> str:
+    """Refuse unless exactly four tuning predictions are refuted (the documented literal)."""
+    if len(refuted) != TUNING_REFUTED:
+        raise V2IntegrityError(f"{TUNING_RESULT} marks {len(refuted)} predictions as refuted ({', '.join(refuted)}); "
+                               f"the thesis states four")
+    return str(len(refuted))
+
+
 def _array_sha256(array: Any) -> str:
     """sha256 of dtype, shape and C-order bytes (fedrec_foundation.v2.bundle.array_sha256)."""
     import numpy as np
@@ -1063,6 +1125,10 @@ def _run_level_macros(data: V2Data, mlp: int) -> List[Tuple[str, str, str]]:
     out.append(("RevFusionNegativeShare", fusion_negative_share(readme),
                 f"documented literal: {TUNING_README} section 2.3, {FUSION_NEGATIVE_USERS}/{FUSION_USERS} users with "
                 "a negative CF weight under the as-cited fusion initialisation at seed 7 (checked against the file)"))
+    refuted = tuning_predictions_refuted((root / TUNING_RESULT).read_text(encoding="utf-8"))
+    out.append(("RevTuningPredictionsRefuted", check_tuning_refuted(refuted),
+                f"documented literal checked against {TUNING_RESULT} section 4: rows marked Sai "
+                f"({', '.join(refuted)})"))
     out.append(("RevTuningHours", f"{sum(float(r['wall_clock_seconds']) for r in data.tuning) / 3600:.1f}",
                 "TUNING_TABLE.csv sum of wall_clock_seconds over all points, hours"))
     flower = second = 0.0
@@ -1239,7 +1305,8 @@ def _table_floor(data: V2Data) -> Tuple[str, str, str]:
         for c in CONFIGS:
             row = comparison(data, family, c, "itempop", group)
             p, _ = p_in_direction(row)
-            rows.append(_line([LABEL[c], signed(float(row["mean_diff_ndcg"])),
+            label = "Adaptive (as cited)" if c == "adaptive_module" else LABEL[c]   # its floor verdict is binding
+            rows.append(_line([label, signed(float(row["mean_diff_ndcg"])),
                                _interval(row, "ci95_bind_low", "ci95_bind_high"), signed(float(row["mean_diff_hr"])),
                                p, signed(float(row["rank_biserial_r"]), 3), _signs(row), _verdict(row)]))
     body = _tabular("lrcrrrcl", r"Method & Difference & 95\% interval & $\Delta$HR@10 & $p$ (Holm) & $r$ & "
@@ -1580,12 +1647,16 @@ def _table_variants(data: V2Data) -> Tuple[str, str, str]:
 
 def _table_t_seeds(data: V2Data) -> Tuple[str, str, str]:
     def cells(row: Dict[str, str]) -> List[str]:
-        return ([_pair(row), GROUP_WORD[row["group"]]] + [signed(float(row[f"d_seed{s}"])) for s in SEEDS]
+        return ([_pair(row), GROUP_WORD[row["group"]], pexact(registered_p(row)[0])]
+                + [signed(float(row[f"d_seed{s}"])) for s in SEEDS]
                 + [signed(float(row["t_over_seeds"]), 2), pfmt(float(row["p_t_over_seeds"]))])
-    header = r"Comparison & Users & " + " & ".join(rf"$D_{{{s}}}$" for s in SEEDS) + r" & $t$ & $p$"
-    body = _tabular("llrrrrr", header, _blocked(data, 7, cells))
+    header = (r"Comparison & Users & $p$ (Holm, exact) & " + " & ".join(rf"$D_{{{s}}}$" for s in SEEDS)
+              + r" & $t$ & $p$ of $t$")
+    body = _tabular("llrrrrrr", header, _blocked(data, 8, cells))
     return ("tab_rev_t_seeds.tex", body,
-            f"{GEN}: COMPARISONS.csv binding and reported rows, d_seed42 / 43 / 44, t_over_seeds, p_t_over_seeds "
+            f"{GEN}: COMPARISONS.csv binding and reported rows: the p of the registered test as the record prints "
+            "it (holm_greater / holm_less in the direction of the verdict for H1, H2, H2 by group; holm_two_sided "
+            "for placement and floor; four significant digits), d_seed42 / 43 / 44, t_over_seeds, p_t_over_seeds "
             "(paired t over the three seeds, 2 degrees of freedom; descriptive)")
 
 
