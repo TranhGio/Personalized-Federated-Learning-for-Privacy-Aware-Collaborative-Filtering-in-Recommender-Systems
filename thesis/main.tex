@@ -37,6 +37,14 @@
 % Generated numeric macros (one \newcommand per cited number)
 \input{tables/numbers}
 
+% Removable Appendix E (the optimiser defect and the superseded runs). Build without it:
+%   latexmk -xelatex -jobname=main_noE -usepretex='\def\NoSupersededAppendix{}' main.tex
+% (lint of that variant: THESIS_NO_SUPERSEDED=1 python3 scripts/lint_tex.py). A reference to
+% Appendix E from any other file is written inside \supersededref{...}.
+\newif\ifsupersededappendix \supersededappendixtrue
+\ifdefined\NoSupersededAppendix \supersededappendixfalse \fi
+\newcommand{\supersededref}[1]{\ifsupersededappendix #1\fi}
+
 \begin{document}
 
 % ---------------------------------------------------------------------------
@@ -96,5 +104,9 @@
 \input{appendices/B_configurations}
 \input{appendices/C_reproducibility}
 \input{appendices/D_official_code}
+\ifsupersededappendix
+  \input{appendices/E_superseded_runs}
+\fi
+\input{appendices/F_registered_tables}
 
 \end{document}

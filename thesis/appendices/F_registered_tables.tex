@@ -1,0 +1,95 @@
+% Appendix F -- the tables that the registrations of the revised protocol assign to an appendix
+% (final-runs README 7.8, tuning README 7.6). Every number comes from thesis/scripts/v2_assets.py.
+\chapter{Registered Tables of the Revised Protocol}
+\label{app:registered}
+
+This appendix holds the tables that the registrations of the tuning and of the final runs of the
+revised protocol assign to an appendix.
+
+\section{Per-seed and Validation Numbers}
+\label{app:registered-seeds}
+
+Tables~\ref{tab:rev-per-seed} and~\ref{tab:rev-validation} give the test metrics of every seed and
+the validation metrics of the same runs.
+
+\begin{table}[H]
+  \caption{Test metrics of every final run of the revised protocol, by seed.}
+  \label{tab:rev-per-seed}
+  \centering\small
+  \fittable{\input{tables/tab_rev_per_seed}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Validation metrics of the same runs: mean over the seeds \RevSeeds{}, with $\pm$ the
+  standard deviation on the line below; last column: validation minus test NDCG@10.}
+  \label{tab:rev-validation}
+  \centering\small
+  \fittable{\input{tables/tab_rev_validation}}
+\end{table}
+
+\section{Paired Comparisons}
+\label{app:registered-paired}
+
+Tables~\ref{tab:rev-bootstrap} to~\ref{tab:rev-t-seeds} give the bootstrap intervals of the
+registered comparisons, the comparisons by user group, the difference between the two Adaptive
+variants and the per-seed differences.
+
+\begin{table}[H]
+  \caption{Bootstrap 95\% intervals over users of the registered comparisons (descriptive).}
+  \label{tab:rev-bootstrap}
+  \centering\small
+  \fittable{\input{tables/tab_rev_bootstrap}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Comparisons by user group that the registration reports as descriptive (two-sided $p$
+  without Holm adjustment).}
+  \label{tab:rev-groups}
+  \centering\small
+  \fittable{\input{tables/tab_rev_groups}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Adaptive minus Adaptive as cited, by user group (descriptive, not a test of H1).}
+  \label{tab:rev-variants}
+  \centering\small
+  \fittable{\input{tables/tab_rev_variants}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Per-seed differences of the registered comparisons and the paired $t$ statistic over
+  the seeds (descriptive: three seeds cannot carry a test).}
+  \label{tab:rev-t-seeds}
+  \centering\small
+  \fittable{\input{tables/tab_rev_t_seeds}}
+\end{table}
+
+\section{Predictions}
+\label{app:registered-predictions}
+
+Table~\ref{tab:rev-predictions} compares the \RevPredictionsTotal{} predictions registered before
+the final runs with their outcome.
+
+\begin{table}[H]
+  \caption{The predictions registered before the final runs, their rule and their outcome.}
+  \label{tab:rev-predictions}
+  \centering\small
+  \fittable{\input{tables/tab_rev_predictions}}
+\end{table}
+
+\section{Tuning Grid}
+\label{app:registered-grid}
+
+Table~\ref{tab:rev-tuning-grid} lists every point of the tuning grid with its validation metrics.
+
+% The grid is a longtable (several pages): not a float and not inside \fittable. Its caption is a
+% \captionof in a minipage (caption package) kept on the page where the table starts.
+\noindent\begin{minipage}{\linewidth}
+  \captionsetup{hypcap=false}
+  \captionof{table}{The \RevTuningPoints{} points of the tuning grid: validation NDCG@10 at round
+  \RevRounds{} (seed \RevTuningSeed). Agg./$\eta$: item aggregation (BPR-family methods) or item
+  learning-rate factor (PFedRec); Ext.: point added by the edge rule; $>$ItemPop: above the
+  popularity reference; $\ast$: selected point.}
+  \label{tab:rev-tuning-grid}
+\end{minipage}\par\nopagebreak
+\input{tables/tab_rev_tuning_grid}

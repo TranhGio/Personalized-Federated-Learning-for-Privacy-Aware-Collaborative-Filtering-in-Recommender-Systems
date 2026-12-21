@@ -1,0 +1,71 @@
+% Appendix E -- the optimiser defect and the runs it superseded.
+% Removable: main.tex leaves this file out when the build defines \NoSupersededAppendix, and a
+% reference to it from another file is written inside \supersededref{...}. The numbers of the
+% superseded runs (tables/superseded.json) may appear only here (thesis/scripts/lint_tex.py).
+\chapter{The Optimiser Defect and the Superseded Runs}
+\label{app:superseded}
+
+This appendix records the defect in the training of the three BPR-family methods under the
+original protocol, the numbers of the runs it affected, and the differences between the original
+and the revised protocol.
+
+\section{The Defect}
+\label{app:superseded-defect}
+
+Table~\ref{tab:collapse} gives the scale of the shared item table in the saved global states of
+the two original-protocol runs that kept them.
+
+\begin{table}[H]
+  \caption{Shared item table of the original-protocol Baseline and Adaptive runs: mean absolute
+  value of its entries in the saved best-round and last-round states and its ratio to the initial
+  scale (\CollInitScale); the reading rule was fixed before the check.}
+  \label{tab:collapse}
+  \centering\small
+  \fittable{\input{tables/tab_collapse}}
+\end{table}
+
+\section{The Superseded Numbers}
+\label{app:superseded-numbers}
+
+Tables~\ref{tab:superseded-main}, \ref{tab:superseded-groups} and~\ref{tab:superseded-runs} keep
+the numbers that the three BPR-family runs of the original protocol and the centralised reference
+produced.
+
+\begin{table}[H]
+  \caption{Superseded: the comparison under the original protocol, full-population metrics at the
+  restored best round (one seed). $^{\ddagger}$Centralised BPR-MF with an untuned configuration,
+  scored on the candidate lists of the original protocol.}
+  \label{tab:superseded-main}
+  \centering\small
+  \fittable{\input{tables/tab_main}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Superseded: metrics of the original-protocol runs by user group at the restored best
+  round (one seed).}
+  \label{tab:superseded-groups}
+  \centering\small
+  \fittable{\input{tables/tab_main_groups}}
+\end{table}
+
+\begin{table}[H]
+  \caption{Superseded runs of the original protocol. $^{\dagger}$Wall-clock time from the run
+  identifier to the result timestamp. $^{\ddagger}$A joint local pass on every client, not the
+  frozen-table calibration of PFedRec.}
+  \label{tab:superseded-runs}
+  \centering\small
+  \fittable{\input{tables/tab_runs_superseded}}
+\end{table}
+
+\section{Differences between the Two Protocols}
+\label{app:superseded-differences}
+
+Table~\ref{tab:rev-protocols} lists the differences of protocol and of training between the
+original and the revised protocol.
+
+\begin{table}[H]
+  \caption{The original and the revised protocol: differences of protocol and of training.}
+  \label{tab:rev-protocols}
+  \centering\small
+  \fittable{\input{tables/tab_rev_protocols}}
+\end{table}
