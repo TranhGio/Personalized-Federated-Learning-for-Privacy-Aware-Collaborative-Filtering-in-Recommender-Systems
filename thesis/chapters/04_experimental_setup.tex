@@ -267,7 +267,7 @@ final runs are listed in Appendix~\ref{app:repro} (Table~\ref{tab:rev-runs}).
 $d=\DimPfedrec$, SGD with the paper's learning rates, four negatives per positive, one local
 epoch and uniform aggregation; the calibrated run adds the final calibration epoch
 (Section~\ref{sec:method-pfedrec}). The BPR-family runs of the original protocol are superseded:
-an optimiser defect in their training (weight decay in an optimiser rebuilt at every
+an optimiser defect in their training (weight decay in an Adam optimiser rebuilt at every
 participation) shrinks the shared item table toward zero, and the table had collapsed in the two
 runs whose saved state could be checked (Section~\ref{sec:disc-threats}\supersededref{ and
 Appendix~\ref{app:superseded}}).
@@ -290,7 +290,7 @@ differ only in the initialisation of the private fusion layer
 (Section~\ref{sec:method-adaptive}).
 
 What is shared differs between the methods. The Baseline sends its shared tables and its own
-user row, and the server averages the user table over all clients of the round, whatever item
+user row and user bias, and the server averages the user table over all clients of the round, whatever item
 rule was selected: in each participation a user's row moves by only that client's weight in the
 round (about $1/\RevClientsPerRound$ for a user with an average number of positives) times its
 local change. How much user-specific signal the rows accumulate at the selected learning rate
@@ -340,9 +340,9 @@ revised-protocol runs were checked by their second execution (Section~\ref{sec:s
 \paragraph{A safeguard added with the revised protocol.} The checks above concern the private
 part; a shared part that has not trained can still give plausible numbers. Every table of the
 revised protocol therefore carries a popularity reference, ItemPop, scored on the same lists as
-every method. The optimiser defect was found through that reference and confirmed by a check of
-the scale of the saved item tables of the earlier Baseline and Adaptive runs: at their best
-round, the mean absolute value of the table was \CollRatioBaselineBest{} (Baseline) and
+every method. A reference of this kind, scored on the lists of the original protocol, exposed the
+optimiser defect, and a check of the scale of the saved item tables of the earlier Baseline and
+Adaptive runs confirmed it: at their best round, the mean absolute value of the table was \CollRatioBaselineBest{} (Baseline) and
 \CollRatioAdaptiveBest{} (Adaptive) of its initial scale (Section~\ref{sec:disc-threats}). The
 scale check was not among the registered checks of the revised-protocol runs.
 

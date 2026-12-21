@@ -21,10 +21,11 @@ Nothing else in the thesis depends on this appendix.
 protocol, the L2 term of the BPR loss was implemented as the weight decay of the Adam optimiser,
 and the optimiser was built anew at every participation of a client. Weight decay of this kind
 adds a term proportional to each parameter to its gradient, for every row of the item table,
-including the rows of items that the client did not use. The first step of a freshly built Adam
-divides each coordinate of the gradient by its own magnitude, so every such row moved toward zero
-by about one learning rate from the first step of each participation, whatever the strength of
-the decay. After the server averaged the item tables of the clients of a round, the shared
+including the rows of items that the client did not use. Adam normalises the size of each step,
+and a freshly built Adam divides each coordinate of the gradient by its own magnitude already at
+its first step, so every such row moved toward zero
+by about one learning rate per coordinate at every step, from the first step of each
+participation, whatever the strength of the decay. After the server averaged the item tables of the clients of a round, the shared
 item table shrank toward zero, round after round. A regression test of each BPR-family module
 shows the mechanism on the code: with the decay in the optimiser, as in these runs, one
 participation changes every row of the item table; with the decay restricted to the rows in the
@@ -36,12 +37,12 @@ the record of this thesis, pointed to the mechanism first.
 global states that two of the runs saved, at their best and at their last round: the mean
 absolute value of its entries and its ratio to the initial scale (\CollInitScale). In both runs
 the table is between \CollRatioBaselineBest{} and \CollRatioAdaptiveLast{} of its initial scale,
-and all four states read as collapsed. In the same saved states, the item biases shrank as well,
-and the user table of the Baseline stayed at its initial scale (mean absolute value
-\CollBaselineUserBest{} at the best round against \CollBaselineUserInit{} for its initial
-distribution), as the averaging of the user table over all clients of a round leads one to
-expect (Section~\ref{sec:method-baseline}): the Baseline run had neither a trained item table
-nor learned user vectors.
+and all four states read as collapsed. In the same saved states the user table of the Baseline
+stayed at its initial scale (mean absolute value \CollBaselineUserBest{} at the best round against
+\CollBaselineUserInit{} for its initial distribution), as the averaging of the user table over all
+clients of a round leads one to expect (Section~\ref{sec:method-baseline}): the Baseline run had
+neither a trained item table nor user vectors whose scale had moved measurably from that of their
+initialisation.
 
 \begin{table}[H]
   \caption{Shared item table of the original-protocol Baseline and Adaptive runs: mean absolute
@@ -167,8 +168,8 @@ no centralised reference.
 \section{Why the Old and the New Numbers Are Not Compared}
 \label{app:superseded-differences}
 
-Table~\ref{tab:rev-protocols} in Section~\ref{sec:setup-protocol} lists the five differences of
-protocol and the seven of training, among them the removal of the weight decay, that separate
+Table~\ref{tab:rev-protocols} in Section~\ref{sec:setup-protocol} lists the differences of
+protocol and of training, among them the removal of the weight decay, that separate
 the numbers of this appendix from those of the revised protocol (Chapter~\ref{ch:results}); the
 statement that follows that table applies to every number of this appendix. No statistical test
 is made between the two sets of numbers, and no number of this appendix enters a verdict.

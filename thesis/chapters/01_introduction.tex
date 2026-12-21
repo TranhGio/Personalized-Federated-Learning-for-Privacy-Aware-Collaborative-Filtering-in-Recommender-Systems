@@ -50,8 +50,10 @@ This thesis started from a specific method: an adaptive, hierarchically-conditio
 personalisation level $\alpha_u$ that blends each user's vector with a population prototype and
 adds a per-user neural scorer, intended to help users with few interactions. Under a cross-device
 protocol with $N=\NClients$ clients and $C=\ParticipationC$ participation, the method did not
-beat the two simpler placements with a private part, either over all users or on sparse users.
-Rather than discard the work, the thesis was reorganised around the question the negative result
+beat the two simpler placements with a private part; in the registered comparison of the revised
+protocol, at the configurations selected on the validation item, it is below both on all users
+and on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items;
+not cold-start users) (Section~\ref{sec:res-main}). Rather than discard the work, the thesis was reorganised around the question the negative result
 raises:
 
 \begin{quote}
@@ -85,7 +87,8 @@ that makes the answer reproducible. The specific objectives are:
   \item to implement four federated CF methods, one per placement, on a common framework with a
         common data split, candidate lists and scoring routine;
   \item to compare them on \ndcg{} and \hr{} over the full population, overall and by user
-        activity group, with registered paired per-user tests over three seeds;
+        activity group, with registered paired per-user tests on scores averaged over three
+        seeds;
   \item to measure, rather than assume, the contribution of post-tuning and its
         negative-sampling pool to the gap between the PFedRec reproduction and its published
         number, and to name the components that remain unresolved;
@@ -174,7 +177,7 @@ step only, and the runs were not repeated without it. The revised protocol has n
 nor the test-based selection. The participation fraction is not varied, so the share of the
 PFedRec gap that is due to $C$ is not isolated in this study. A second implementation error
 affected the earlier runs of the three methods trained with the BPR loss (Baseline, Personalized
-and Adaptive): weight decay in an optimiser rebuilt at every participation shrank their shared
+and Adaptive): weight decay in an Adam optimiser rebuilt at every participation shrank their shared
 item table toward zero, a collapse verified in the saved models of two of the three runs
 (Section~\ref{sec:disc-threats}\supersededref{ and Appendix~\ref{app:superseded}}). Those runs
 are superseded by the runs of the revised protocol, and no comparison in this thesis rests on
@@ -193,15 +196,18 @@ them.
         supported: Personalized (private user vector; \RevNdcgPersonalized{} \ndcg) is higher
         than the Baseline (averaged user vector; \RevNdcgBaseline),
 % reg:FLOOR-baseline-short
-        which is itself at about the level of the popularity reference (\RevNdcgItempop): below
-        it by less than 0.01 \ndcg{} under the registered rule (Section~\ref{sec:res-main}).
+        which is itself at about the level of the popularity reference (\RevNdcgItempop) on all
+        users, below it by less than 0.01 \ndcg{} under the registered rule, and below it by more
+        on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training
+        items; not cold-start users) (Section~\ref{sec:res-main}).
 % reg:PLACE-short
         Under the revised protocol PFedRec (private head on a shared item table;
         \RevNdcgPfedrec) is higher than Personalized and the Baseline, each at its default
         design and at the configuration selected on the validation item; the difference cannot
         be attributed to the placement of the private part alone (Section~\ref{sec:res-main}).
         The tuning flags stated in Section~\ref{sec:res-main} apply to these verdicts. On the
-        PFedRec model of the original protocol, substituting the population-mean head for
+        PFedRec model of the original protocol (not compared with the revised-protocol numbers;
+        Table~\ref{tab:rev-protocols}), substituting the population-mean head for
         the private heads at scoring time lowers \ndcg{} by \AbsDeltaHeadGlobalHead, and neither
         a common mixing weight $\alpha<1$ on the \HeadAlphaGridSize-point grid (the best weight
         is $\alpha^\star=\HeadAlphaStarGlobal$, the own head) nor the tested
@@ -217,8 +223,8 @@ them.
         (Section~\ref{sec:res-main}); the tuning flags stated there apply to this verdict.
         The adaptive method is analysed rather than discarded. Two explanations of its lower
         accuracy are stated as hypotheses that the revised-protocol runs do not test: the
-        blending weight pulls taste toward the mean (measured indirectly, on the PFedRec heads of
-        the original protocol), and the per-user network has \RevParamsPersonalMlp{} parameters
+        blending weight pulls taste toward the mean (suggested by the blends tested on the
+        PFedRec heads of the original protocol, another model), and the per-user network has \RevParamsPersonalMlp{} parameters
         for a median of \RevMedianTrainItems{} training items (a capacity count). Separately, its
         upload of the user vector is a privacy drawback (Sections~\ref{sec:res-adaptive}
         and~\ref{sec:disc-adaptive}).

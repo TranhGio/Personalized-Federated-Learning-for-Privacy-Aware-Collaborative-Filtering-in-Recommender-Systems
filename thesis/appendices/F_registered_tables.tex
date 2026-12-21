@@ -105,8 +105,8 @@ prints as a bound when it is below $10^{-10}$.
 
 Table~\ref{tab:rev-predictions} lists the \RevPredictionsTotal{} predictions registered before
 the final runs, each with the quantity it decides on, its rule, the observed value and its
-outcome under the rule. \RevPredictionsHeld{} predictions held and one, F10, was
-indistinguishable under its rule.
+outcome under the rule. \RevPredictionsHeld{} predictions held and
+\RevPredictionsIndistinguishable{}, F10, was indistinguishable under its rule.
 
 \begin{table}[H]
   \caption{The predictions registered before the final runs, their rule and their outcome.
@@ -133,8 +133,8 @@ errors and the ends of the grid at which it lies.
   \captionsetup{hypcap=false}
   \captionof{table}{The \RevTuningPoints{} points of the tuning grid: validation \ndcg{} at round
   \RevRounds{} (seed \RevTuningSeed), under the conditions stated with
-  Table~\ref{tab:rev-selected}. Agg./$\eta$: item aggregation (BPR-family methods) or item
-  learning-rate factor (PFedRec); Ext.: point added by the edge rule; $>$ItemPop: above the
+  Table~\ref{tab:rev-selected}. Agg./$\eta$: item aggregation (BPR-family methods) or item-rate
+  factor (PFedRec); Ext.: point added by the edge rule; $>$ItemPop: above the
   popularity reference; $\ast$: selected point.}
   \label{tab:rev-tuning-grid}
 \end{minipage}\par\nopagebreak

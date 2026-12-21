@@ -136,8 +136,9 @@ PYTHONPATH=scripts/foundation:scripts \
     --out /tmp/analysis_check
 \end{verbatim}
 The four tables it writes (\path{MAIN_TABLE.csv}, \path{COMPARISONS.csv},
-\path{LEARNING_CURVES.csv} and \path{PER_USER_MEAN.csv.gz}) are then identical, byte for byte, to
-the committed ones in \path{analysis/}; \path{ANALYSIS.json} also records the time, the command
+\path{LEARNING_CURVES.csv} and \path{PER_USER_MEAN.csv.gz}) are then, with the library versions
+recorded with the analysis (SciPy \RevSoftScipyAnalysis, NumPy \RevSoftNumpyAnalysis), identical,
+byte for byte, to the committed ones in \path{analysis/}; \path{ANALYSIS.json} also records the time, the command
 line and the commit of the run. Before it reads a test number, the analysis refuses to run if a
 result file on disk differs from its committed version or if the decision rules differ from the
 registered ones. Every table and number macro of the comparison of the four methods in this
@@ -149,8 +150,9 @@ a GPU, the model checkpoints or the client caches.
 
 Re-scoring the models (the counterfactual heads and the post-tuning conditions) requires the
 run's saved global parameters and its per-client cache, which are kept on the training machine
-(they are large and are not committed). With those in place, and with \code{RUN} set as in
-Level~1:
+(they are large and are not committed). With those in place, the commands are run on a copy of
+the run directory, with \code{RUN} set to that copy rather than as in Level~1, because the first
+command writes into the run directory it is given and cannot be pointed elsewhere:
 \begin{verbatim}
 python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
     --globals best --local-variant cached random shuffled \
@@ -163,12 +165,12 @@ python scripts/thesis/reeval.py --run-dir $RUN --module pfedrec \
 \end{verbatim}
 The first command re-scores the ten head variants of the committed files. It aborts unless its
 \code{cached} replay matches the run's recorded evaluation, and it rewrites the
-\mbox{\path{reeval_*_best.json}} and per-user files in the run directory; because the JSON files also
-record the time, the command line and the cache path, their \code{metrics} blocks and the
-per-user files are what should be compared with the committed versions. \code{--out-dir} is
-resolved against the working directory, so the second command names a new directory under the
-run and leaves the registered outputs unchanged; the statistics of Level~1 then take their
-\code{--grid} and \code{--grid-json} inputs from that directory.
+\mbox{\path{reeval_*_best.json}} and per-user files in the copy, so the registered files stay
+unchanged; because the JSON files also record the time, the command line and the cache path,
+their \code{metrics} blocks and the per-user files are what should be compared with the committed
+versions. \code{--out-dir} is resolved against the working directory, so the second command
+names a new directory under the copy; the statistics of Level~1 then take their \code{--grid} and
+\code{--grid-json} inputs from that directory.
 
 For the final runs of the revised protocol, the shared state of every round and the private
 state of every user at the end of each run are kept on the training machine, with a checksum

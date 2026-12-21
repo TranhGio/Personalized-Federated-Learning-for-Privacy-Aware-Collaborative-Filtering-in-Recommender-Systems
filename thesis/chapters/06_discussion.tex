@@ -16,7 +16,8 @@ comparisons and the rule that decide them (Sections~\ref{sec:setup-stats}
 and~\ref{sec:setup-prereg}); both verdicts below are the outcome of that rule, and
 Table~\ref{tab:rev-comparisons} gives the comparisons of H1, H2 and the placement. H3 and H4
 concern the PFedRec model under the original protocol and keep the standing of
-Section~\ref{sec:intro-rq}.
+Section~\ref{sec:intro-rq}. The tuning flags stated in Section~\ref{sec:res-main} apply to every
+verdict below.
 
 \begin{description}[leftmargin=3em, style=nextline]
   \item[H1: refuted by the registered rule.]
@@ -33,11 +34,12 @@ Section~\ref{sec:intro-rq}.
   \item[H2: supported by the registered rule.]
 % reg:H2-short
         Under the revised protocol, at the configurations selected on the validation item, H2 is
-        supported: Personalized is higher than the Baseline, which is itself at about the level
-        of the popularity reference (Section~\ref{sec:res-main}).
+        supported: Personalized is higher than the Baseline,
 % reg:FLOOR-baseline-short
-        The Baseline is at about the level of the popularity reference: below it by less than
-        0.01 \ndcg{} under the registered rule (Section~\ref{sec:res-main}).
+        which is itself at about the level of the popularity reference on all users, below it by
+        less than 0.01 \ndcg{} under the registered rule, and below it by more on the
+        \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not
+        cold-start users) (Section~\ref{sec:res-main}).
         H2 is tested at hyper-parameters selected per configuration on the validation item, not,
         as in its earlier formulation, at hyper-parameters matched between the two methods. Read
         with the design of the Baseline, whose user table is averaged over all clients of a
@@ -83,7 +85,9 @@ the data of one user. Both are hypotheses. The revised-protocol runs do not test
 ablation of the blend or of the network was run, and the registered comparisons decide only how
 Adaptive as a whole compares with the other methods (Section~\ref{sec:disc-hypotheses}). What
 the revised runs add is descriptive. The registration predicted that the position of Adaptive
-relative to Personalized would be better on sparse than on dense users, as the design intends,
+relative to Personalized would be better on the \RevNSparse{} sparse users
+(\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) than on dense
+users, as the design intends,
 and this prediction was indistinguishable (Section~\ref{sec:res-adaptive},
 Table~\ref{tab:rev-predictions}): the runs do not separate a relative advantage of Adaptive on
 sparse users from a relative disadvantage, so they support neither that premise of the design
@@ -225,8 +229,9 @@ training negatives of every method are drawn from the items outside the training
 test-item leak of the original protocol concerns none of them (Table~\ref{tab:rev-protocols}).
 
 What still differs is the design of each method: the architecture, the loss, the number of
-training negatives per positive, the embedding dimension, dropout, the optimiser and the client
-weights, each method's own; and the selected hyper-parameters, including the aggregation rule of
+training negatives per positive and how often they are redrawn, the embedding dimension, the
+initialisation of the item table, dropout, the optimiser and the client weights, each method's
+own; and the selected hyper-parameters, including the aggregation rule of
 the item table, which were selected separately for each configuration. The budget is equal in
 points but not in content: PFedRec tunes a learning rate for its head and an item-rate factor for
 its item table, a BPR-family method one learning rate for all its parameters
@@ -251,15 +256,19 @@ separately selected local epochs and learning rate ($K=\RevSelBaselineK$ and
 implementation detail: Personalized draws one dropout mask for the user vector per forward pass,
 the Baseline one per example (Section~\ref{sec:method-personalized}). This is the pair closest to
 a comparison of the placement alone, but averaging the user vector over the
-\RevClientsPerRound{} clients of a round leaves the Baseline almost without a user-specific part
-(Section~\ref{sec:method-baseline}), so the pair compares a private user vector with nearly none,
-not with a learned shared one (Section~\ref{sec:disc-hypotheses}).
+\RevClientsPerRound{} clients of a round moves a user's row in each participation by only that
+client's weight times its local change (Section~\ref{sec:method-baseline}); how much
+user-specific signal the rows accumulate at the selected learning rate was not measured, so the
+pair may compare a private user vector with nearly none rather than with a learned shared one
+(Section~\ref{sec:disc-hypotheses}).
 
 \paragraph{PFedRec and the BPR-family methods.} PFedRec still differs from the three others in
 the architecture (a private head, without user vector or item bias), the loss (BCE against BPR),
 the number of training negatives per positive (\RevNegativesPfedrec{} against
-\RevNegativesBpr), the dimension (\RevDimPfedrec{} against \RevDimBpr), the optimiser (two plain
-SGD steps per batch against Adam), dropout, the client weights and the selected aggregation rule.
+\RevNegativesBpr) and how often they are redrawn (once per participation against at every
+batch), the dimension (\RevDimPfedrec{} against \RevDimBpr), the initial item table (the default
+normal initialisation of an embedding layer against Xavier-uniform), the optimiser (two plain SGD
+steps per batch against Adam), dropout, the client weights and the selected aggregation rule.
 Its lead is therefore not attributable to the placement alone, as the registered sentence of the
 placement comparison states (Section~\ref{sec:res-main}). For ranking, the private head plays the
 role of a user vector and the PFedRec ranking function is a special case of the Personalized one
@@ -297,14 +306,18 @@ differences of Table~\ref{tab:asymmetries} causes the difference in score.
 For a cross-device recommender at low participation the results lead to two kinds of statement.
 The first kind concerns the methods compared and holds on MovieLens 1M at the configurations
 selected here, each at an end of its grid. A matrix factorisation whose user table is averaged
-over the clients of a round gave a model at about the level of item popularity, whereas keeping
-the user vector on the device gave a model above it; the private vector is also the more private
-choice of the two, since the all-global design uploads the user's own row. The private-head
-configuration of PFedRec scored highest of the tested configurations and uploads the least. Which
+over the clients of a round gave a model at about the level of item popularity on all users
+(below it on sparse users), whereas keeping the user vector on the device gave a model above it;
+whether the level of the averaged model is due to the averaging, to its configuration at the edge
+of the grid or to its rising training loss is not known (Section~\ref{sec:disc-threats}). The
+private vector is also the more private choice of the two, since the all-global design uploads
+the user's own vector and bias. The private-head configuration of PFedRec had the highest mean
+\ndcg{} of the tested configurations and uploads the least. Which
 of its differences from the BPR-family configurations produce the margin is untested: BCE with
-\RevNegativesPfedrec{} negatives per positive, two plain SGD steps per batch with a large item
-learning rate, $d=\RevDimPfedrec$ without item bias, uniform client weights, or the plain mean
-over the item table; the margin should not be read as a property of the head placement. Blending
+\RevNegativesPfedrec{} negatives per positive drawn once per participation, two plain SGD steps
+per batch with a large item learning rate, $d=\RevDimPfedrec$ without item bias, the default
+normal initialisation of the item table, uniform client weights, or the plain mean over the item
+table; the margin should not be read as a property of the head placement. Blending
 the user vector with a population prototype and adding a private network, as the adaptive design
 does, did not help on this data, and the design uploads the user vector; whether a blend would
 help on a cold-start population, or with a per-user policy learned from training data, is
@@ -331,14 +344,15 @@ because the failure mode is silent.
 earlier version of this thesis were trained with an L2 term implemented as the weight decay of
 the client optimiser, Adam, which was rebuilt at every participation. Because Adam normalises the
 size of each step, the decay moved every item row that a client had not used toward zero by
-about one learning rate per step from the first step of each participation, and after averaging
+about one learning rate per coordinate at every step, from the first step of each participation,
+and after averaging
 the shared item table collapsed. In the saved models of two of the runs, the Baseline and the
 Adaptive run, the mean absolute value of the item table was \CollRatioBaselineBest{} and
 \CollRatioAdaptiveBest{} of its initial scale at the round selected as best, and
 \CollRatioBaselineLast{} and \CollRatioAdaptiveLast{} at the last round. The third run,
 Personalized, saved no global state and could not be inspected; it used the same optimiser
 code. Those runs are superseded by the revised-protocol runs\supersededref{ and are documented
-in Appendix~\ref{app:superseded}}; none of their results is used in the chapters of this
+in Appendix~\ref{app:superseded}}; none of their scores is used in the chapters of this
 thesis. The defect is an implementation error of this thesis and
 is declared, not claimed as a contribution. The revised protocol uses no weight decay
 (Section~\ref{sec:method-baseline}). PFedRec is trained with plain SGD without weight decay and
@@ -349,8 +363,8 @@ protocol, whereas the studies inside the PFedRec model (Sections~\ref{sec:res-pl
 \ref{sec:res-pfedrec} and~\ref{sec:res-staleness}) rest on the calibrated PFedRec run of the
 original protocol, with its training-time test-item leak and its best round selected on the test
 item (next paragraph). PFedRec therefore has one number under each protocol. The two are not
-compared, because the protocols differ in the five respects of protocol and the seven of
-training listed in Table~\ref{tab:rev-protocols}, and the findings within the PFedRec model were
+compared, because the protocols differ in the respects listed in Table~\ref{tab:rev-protocols},
+and the findings within the PFedRec model were
 not re-examined on the revised-protocol runs, so whether they hold there is not known.
 
 \paragraph{The studies inside the PFedRec model (original protocol).} They rest on one run with
@@ -376,8 +390,8 @@ Baseline ($K=\RevSelBaselineK$) and PFedRec ($K=\RevSelPfedrecK$) also lie at th
 of local epochs of the grid, an end that is not a registered flag. The axes $K$ and $\eta$ have
 no edge rule, and the learning-rate range was extended only once, so for every configuration the
 optimum may lie outside the grid. The
-region of the grid was set by someone who had seen test-item numbers of exploratory runs and of
-the popularity reference; the selection within the grid used the validation item only
+region of the grid was set by someone who had seen test-item numbers of exploratory runs, of
+the popularity reference and, for PFedRec, of the cited run; the selection within the grid used the validation item only
 (Section~\ref{sec:setup-tuning}). The test numbers therefore carry no selection on the test item
 but are conditional on that region.
 
@@ -391,8 +405,8 @@ loss of the
 Baseline rose over the rounds, from \RevBaselineLossFirst{} at round~1 to between
 \RevBaselineLossLastMin{} and \RevBaselineLossLastMax{} at the last round, a rise that was not
 analysed. The thesis therefore reads the Baseline as being at about the level of the popularity
-reference, not as firmly below it. For H2 this means that Personalized is compared with a model
-at about the level of popularity, so the support of H2 says nothing about a private vector
+reference on all users, not as firmly below it. For H2 this means that Personalized is compared
+with a model at about the level of popularity on all users, so the support of H2 says nothing about a private vector
 against a learned shared user representation. For the placement comparison it means that the
 difference between PFedRec and the Baseline is almost entirely the margin of PFedRec over
 popularity (Table~\ref{tab:rev-floor}).
@@ -421,7 +435,8 @@ draw, whereas the released code starts every user that has not yet trained from 
 
 \paragraph{Deviations of the campaign.} Two deviations from the registration of the final runs are
 recorded (Section~\ref{sec:setup-prereg}): the unit tests of the code, a registered check before
-the first run, were run only after the runs, on the same code, and none failed; and it cannot be
+the first run, were run only after the runs, on the same code, and none failed; three slow tests
+of the simulation engine were skipped, as the registered command allows; and it cannot be
 excluded that the author opened a file holding test numbers before all fifteen runs had been
 classified, an interval in which no decision was taken. Neither changed a number or a verdict.
 
@@ -448,8 +463,8 @@ epochs.
 \paragraph{Measurement.} The full-population numbers of the original protocol come from runs
 classified as valid, with cache-miss counters; the offline tool reproduced the recorded aggregate
 and per-group metrics of the calibrated PFedRec evaluation exactly, and the run without
-calibration has no such check. Every revised-protocol run was computed by two independent
-executions of its implementation, whose per-user scores were identical
-(Section~\ref{sec:setup-impl}). Numbers of this thesis's own results are generated from the
+calibration has no such check. Each of the fifteen final runs was computed by two separate
+executions of its implementation, whose per-user scores were identical; one tuning point of each
+method was computed twice and reproduced exactly (Section~\ref{sec:setup-impl}). Numbers of this thesis's own results are generated from the
 result files by one script and are not typed by hand; literature values are typed from the paper
 digests.

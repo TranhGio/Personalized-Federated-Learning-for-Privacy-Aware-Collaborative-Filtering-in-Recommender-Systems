@@ -29,7 +29,7 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
 \begin{description}[leftmargin=1.5em, style=nextline]
   \item[RQ1: placement and ranking quality.]
 % reg:PLACE-short
-        Under the revised protocol PFedRec ranked highest (\RevNdcgPfedrec{} \ndcg) and is
+        Under the revised protocol PFedRec has the highest mean (\RevNdcgPfedrec{} \ndcg) and is
         higher than Personalized and the Baseline, each at its default design and at the
         configuration selected on the validation item; the difference cannot be attributed to
         the placement of the private part alone (Section~\ref{sec:res-main}).
@@ -37,7 +37,9 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
         Under the revised protocol, at the configurations selected on the validation item, H2 is
         supported: Personalized (private user vector; \RevNdcgPersonalized) is higher than the
         Baseline (averaged user vector; \RevNdcgBaseline), which is itself at about the level of
-        the popularity reference (\RevNdcgItempop; Section~\ref{sec:res-main}).
+        the popularity reference (\RevNdcgItempop) on all users and below it on the
+        \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not
+        cold-start users) (Section~\ref{sec:res-main}).
         In the means, PFedRec, Personalized and the Baseline keep this order in every user group,
         sparse users included (Table~\ref{tab:rev-main}; descriptive). The main limitation: the
         tuning flags stated in Section~\ref{sec:res-main} apply to both verdicts, since every
@@ -58,9 +60,7 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
         user vector;
         Section~\ref{sec:res-main}).
         The answer is narrow: the tuning flags of Section~\ref{sec:res-main} apply to the verdict
-        on H1; the scoring-time result is post hoc and covers the policies tested on one model,
-        whose training-time leak may favour the private heads; and Adaptive differs
-        from Personalized in more than the blend (its private network and its rule for a
+        on H1, and Adaptive differs from Personalized in more than the blend (its private network and its rule for a
         client's first participation; Section~\ref{sec:res-adaptive}), so the two explanations
         of its result (the pull of the blend toward the mean; a private network that is large
         relative to the data of one user) are hypotheses that the revised-protocol runs do not
@@ -82,9 +82,10 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
         Per participation, for the methods as trained under the revised protocol, the
         private-head placement uploads \RevParamsUploadPfedrec{} parameters
         (\RevBytesUploadPfedrec{} KiB) and Personalized \RevParamsUploadPersonalized{}
-        (\RevBytesUploadPersonalized{} KiB); the all-global Baseline also sends its own row of
-        the user table (\RevParamsUploadBaseline{} parameters), and Adaptive its user vector
-        $\pu$ as its contribution to the prototype (\RevParamsUploadAdaptive{} parameters). The
+        (\RevBytesUploadPersonalized{} KiB); the all-global Baseline also sends its own user
+        vector and user bias (\RevParamsUploadBaseline{} parameters in all), and Adaptive its
+        user vector $\pu$ as its contribution to the prototype (\RevParamsUploadAdaptive{}
+        parameters in all). The
         item-table update is a channel common to all placements, and the Baseline and Adaptive
         also upload a user vector, from which the server can rank every item for that user.
         These are counts from the architecture, at four bytes per parameter, and a threat model:
@@ -98,8 +99,9 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
         trained heads on the same users), and the work identified the mismatch that a best-round
         restore leaves between the shared table and private parts trained after that round. For
         the shared part, every table of the revised protocol carries a popularity reference
-        scored on the same lists; through it the optimiser defect of the earlier runs was found,
-        and a check of the scale of their saved item tables confirmed it. On stale private
+        scored on the same lists; a reference of this kind, scored on the original protocol's
+        lists, exposed the optimiser defect, and a check of the scale of the saved item tables
+        confirmed it. On stale private
         parts, the calibrated PFedRec run shows no detectable dependence of its score on the
         rounds since a client's last participation. That covariate is not the age of most
         cached heads, and the cost of stale private parts before calibration was not measured;
@@ -109,12 +111,13 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
 
 Taken together, the firmest results are those that do not rest on a comparison between runs:
 the comparisons within one trained model, the cold-state finding and the upload counts. The
-comparison of the four methods rests on paired tests over three seeds, registered before the
-runs, at configurations that lie at the ends of their grids. On a model trained with private
+comparison of the four methods rests on paired per-user tests on scores averaged over three
+seeds, registered before the runs, at configurations that lie at the ends of their grids. On a model trained with private
 heads, pulling the heads toward the population mean, by a common weight or by the tested rule,
 did not help; the adaptive method proposed here is a negative result; and the client state that
 is scored, the negatives that a client may draw and whether the shared part has trained at all
-(checked here by a popularity reference on the same lists and by the scale of the item table)
+(checked here by a popularity reference on the same lists; the scale of the item table was
+checked only on the saved states of the earlier runs)
 must be checked and reported before federated recommenders are compared. Why PFedRec leads and why Adaptive falls behind remain
 open; the runs that would answer these questions are listed below.
 
@@ -149,10 +152,10 @@ open; the runs that would answer these questions are listed below.
         item, would show whether the order of Section~\ref{sec:res-main} holds nearer to the
         optimum of each method.
   \item \textbf{The rising training loss of the Baseline.} Under the revised protocol the
-        training loss of the Baseline rose over the rounds while its validation curve followed
-        the popularity curve of the same clients (Section~\ref{sec:res-main},
+        training loss of the Baseline rose over the rounds while its validation curve stayed
+        below or close to the popularity curve of the same clients (Section~\ref{sec:res-main},
         Figure~\ref{fig:rev-curves}). This was not analysed; its cause bears on how the place of
-        the Baseline at about the level of the popularity reference should be read.
+        the Baseline at about the level of the popularity reference on all users should be read.
   \item \textbf{Participation fraction.} A PFedRec run at $C=1$, matched to the cited run of the
         original protocol at $C=\ParticipationC$, would estimate the participation contrast
         under that protocol, one of the unresolved components of the reproduction gap. If both

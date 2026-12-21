@@ -11,8 +11,8 @@
 \addcontentsline{toc}{chapter}{Abstract}
 \thispagestyle{plain}
 
-Federated recommendation trains a collaborative-filtering model across devices without
-collecting the users' interaction histories. This thesis compares four placements of
+Federated recommendation trains a collaborative-filtering model without collecting the users'
+interaction histories. This thesis compares four placements of
 personalisation, none (Baseline), the user vector (Personalized), a private head (PFedRec) and a
 blend with population knowledge (Adaptive, proposed here), on MovieLens 1M, cross-device:
 \DsUsers{} single-user clients, $C=\ParticipationC$, \NRounds{} rounds, leave-one-out scoring
@@ -26,27 +26,27 @@ time lowers \ndcg{} by \AbsDeltaHeadGlobalHead, and neither a common mixing weig
 (Section~\ref{sec:disc-threats}). Second, post-tuning the item table on the client with the
 held-out item excluded from the negatives, as in the released code, changes \ndcg{} by
 \PtContrastEOne{} relative to clean negatives, entirely from \PtContrastEOneNonZero{} users;
-this complements the earlier report of the leak by Gui et al.\ (2026). Third, a cold-state
+Gui et al.\ (2026) reported the leak earlier. Third, a cold-state
 evaluation error was found and fixed (re-created on this run, fresh heads score
 \NdcgHeadRandom); cache-miss counters, validity records and an offline re-scoring tool detect
 it.
 
 % reg:PLACE-short
 Under a revised protocol (three seeds, registered paired tests), at the configurations selected
-on a validation item, PFedRec is highest (\RevNdcgPfedrec{} \ndcg), higher than Personalized and
-the Baseline, a difference not attributable to the placement alone;
+on a validation item, PFedRec has the highest mean (\RevNdcgPfedrec{} \ndcg) and is higher
+than Personalized and the Baseline, a difference not attributable to the placement alone;
 % reg:H2-short
 H2 is supported: Personalized (\RevNdcgPersonalized) is higher than the Baseline
-(\RevNdcgBaseline), itself at about the level of the popularity reference (\RevNdcgItempop);
+(\RevNdcgBaseline), itself at about the level of the popularity reference overall
+(\RevNdcgItempop) and below it on sparse users;
 % reg:H1-short
 and H1 is refuted: Adaptive (\RevNdcgAdaptive) is below Personalized and PFedRec, on all users
 and on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items;
 not cold-start users). Untested explanations: the blend's pull to the mean, a
 \RevParamsPersonalMlp-parameter per-user network; Adaptive's user-vector upload adds a leakage
-channel. The study has one dataset, two protocols (the original one with one seed and a declared
-leak) and selected configurations at grid ends. In short, the tested blends of private heads with
-their mean did not help, and the scored client state and the negative pool must be reported with
-federated results.
+channel. The study has one dataset, two protocols (the original with one seed and a declared
+leak) and configurations at grid ends. The tested blends of private heads with their mean did not
+help; federated results must report the scored client state and the negative pool.
 
 \smallskip
 {\raggedright\noindent\textbf{Keywords:} federated learning; recommender systems; collaborative
