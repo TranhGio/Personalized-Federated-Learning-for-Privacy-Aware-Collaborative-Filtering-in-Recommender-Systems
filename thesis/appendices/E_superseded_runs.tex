@@ -2,18 +2,46 @@
 % Removable: main.tex leaves this file out when the build defines \NoSupersededAppendix, and a
 % reference to it from another file is written inside \supersededref{...}. The numbers of the
 % superseded runs (tables/superseded.json) may appear only here (thesis/scripts/lint_tex.py).
+% No label of this file is needed by another file.
 \chapter{The Optimiser Defect and the Superseded Runs}
 \label{app:superseded}
 
-This appendix records the defect in the training of the three BPR-family methods under the
-original protocol, the numbers of the runs it affected, and the differences between the original
-and the revised protocol.
+The comparison of the four methods in an earlier version of this thesis rested on one run per
+method under the original protocol. The runs of the three BPR-family methods (Baseline,
+Personalized and Adaptive) were trained with an optimiser defect that shrinks the shared item
+table, and they are superseded by the runs of the revised protocol. This appendix records the
+defect and its evidence, the numbers of the superseded runs and of the centralised reference that
+stood beside them, and why these numbers are not compared with those of the revised protocol.
+Nothing else in the thesis depends on this appendix.
 
 \section{The Defect}
 \label{app:superseded-defect}
 
-Table~\ref{tab:collapse} gives the scale of the shared item table in the saved global states of
-the two original-protocol runs that kept them.
+\paragraph{Mechanism.} In the three BPR-family modules, as used for the runs of the original
+protocol, the L2 term of the BPR loss was implemented as the weight decay of the Adam optimiser,
+and the optimiser was built anew at every participation of a client. Weight decay of this kind
+adds a term proportional to each parameter to its gradient, for every row of the item table,
+including the rows of items that the client did not use. The first step of a freshly built Adam
+divides each coordinate of the gradient by its own magnitude, so every such row moved toward zero
+by about one learning rate from the first step of each participation, whatever the strength of
+the decay. After the server averaged the item tables of the clients of a round, the shared
+item table shrank toward zero, round after round. A regression test of each BPR-family module
+shows the mechanism on the code: with the decay in the optimiser, as in these runs, one
+participation changes every row of the item table; with the decay restricted to the rows in the
+client's batches, every other row stays identical. The PFedRec runs are not affected: PFedRec
+trains with plain SGD and without weight decay. Exploratory diagnostics, which are not part of
+the record of this thesis, pointed to the mechanism first.
+
+\paragraph{Evidence.} Table~\ref{tab:collapse} gives the scale of the shared item table in the
+global states that two of the runs saved, at their best and at their last round: the mean
+absolute value of its entries and its ratio to the initial scale (\CollInitScale). In both runs
+the table is between \CollRatioBaselineBest{} and \CollRatioAdaptiveLast{} of its initial scale,
+and all four states read as collapsed. In the same saved states, the item biases shrank as well,
+and the user table of the Baseline stayed at its initial scale (mean absolute value
+\CollBaselineUserBest{} at the best round against \CollBaselineUserInit{} for its initial
+distribution), as the averaging of the user table over all clients of a round leads one to
+expect (Section~\ref{sec:method-baseline}): the Baseline run had neither a trained item table
+nor learned user vectors.
 
 \begin{table}[H]
   \caption{Shared item table of the original-protocol Baseline and Adaptive runs: mean absolute
@@ -24,28 +52,43 @@ the two original-protocol runs that kept them.
   \fittable{\input{tables/tab_collapse}}
 \end{table}
 
+\paragraph{What the evidence does not show.} The Personalized run saved no global state, so its
+item table could not be inspected; its module built its optimiser in the same way, so the
+mechanism applies to it, but its effect on that run was not measured. The item table of the
+Adaptive run shrank less than that of the Baseline (\CollRatioAdaptiveBest{} against
+\CollRatioBaselineBest{} of the initial scale at the best round); why was not examined. The check measures the scale of the saved tables, not how much of
+each run's score is due to the collapse.
+
 \section{The Superseded Numbers}
 \label{app:superseded-numbers}
 
-Tables~\ref{tab:superseded-main}, \ref{tab:superseded-groups} and~\ref{tab:superseded-runs} keep
-the numbers that the three BPR-family runs of the original protocol and the centralised reference
-produced.
+\paragraph{Runs.} The three superseded runs are \RunBaselineId{} (Baseline, code commit
+\RunBaselineCommit), \RunPersonalizedId{} (Personalized, \RunPersonalizedCommit) and
+\RunAdaptiveId{} (Adaptive, \RunAdaptiveCommit), as recorded in the \code{manifest.json} of each
+run; their result directories are \path{results/federated/<module>/<run_id>/}.
+Table~\ref{tab:superseded-hyperparams} gives their configuration beside that of the calibrated
+PFedRec run, Table~\ref{tab:superseded-runs} their best rounds and durations, and
+Tables~\ref{tab:superseded-main} and~\ref{tab:superseded-groups} their numbers. Each run was
+scored on the full population at a best round chosen on the test items of the sampled clients,
+with one seed for the client sampling, the negatives and the candidate lists. The PFedRec rows
+of these tables are the cited runs of the original protocol, which the defect does not concern;
+they are shown because they belonged to the same comparison.
 
 \begin{table}[H]
-  \caption{Superseded: the comparison under the original protocol, full-population metrics at the
-  restored best round (one seed). $^{\ddagger}$Centralised BPR-MF with an untuned configuration,
-  scored on the candidate lists of the original protocol.}
-  \label{tab:superseded-main}
+  \caption{Superseded: configuration of the three BPR-family runs and of the calibrated PFedRec
+  run under the original protocol, read from the \code{federated\_config} block of each
+  \code{results.json}; values that the BPR-based modules take from their shared configuration
+  (local epochs, optimiser, loss) are included. $^{a}$The value the clients used, read from the
+  training metrics; the manifests record \RunManifestTrainNegatives, the protocol default, which
+  the BPR clients did not use. $^{b}$Code default of the BPR modules, not recorded in the result
+  files, and applied as the weight decay of an optimiser rebuilt at every participation (the
+  defect); the PFedRec value is its recorded \code{l2\_regularization}. $^{c}$Configured as the
+  number of positives, but the baseline clients do not report the count that their server reads,
+  so every client had the same weight. $^{d}$Applied by the clients of all three BPR runs,
+  whatever the recorded strategy.}
+  \label{tab:superseded-hyperparams}
   \centering\small
-  \fittable{\input{tables/tab_main}}
-\end{table}
-
-\begin{table}[H]
-  \caption{Superseded: metrics of the original-protocol runs by user group at the restored best
-  round (one seed).}
-  \label{tab:superseded-groups}
-  \centering\small
-  \fittable{\input{tables/tab_main_groups}}
+  \fittable{\input{tables/tab_hyperparams}}
 \end{table}
 
 \begin{table}[H]
@@ -57,15 +100,75 @@ produced.
   \fittable{\input{tables/tab_runs_superseded}}
 \end{table}
 
-\section{Differences between the Two Protocols}
-\label{app:superseded-differences}
-
-Table~\ref{tab:superseded-differences} lists the differences of protocol and of training between the
-original and the revised protocol.
+\begin{table}[H]
+  \caption{Superseded: the comparison under the original protocol, full-population metrics at the
+  restored best round (one seed; no paired test between the methods). The PFedRec rows are the
+  cited runs of the original protocol, not affected by the defect. $^{\ddagger}$Centralised BPR-MF
+  with an untuned configuration, scored leave-one-out against 99 sampled negatives.}
+  \label{tab:superseded-main}
+  \centering\small
+  \fittable{\input{tables/tab_main}}
+\end{table}
 
 \begin{table}[H]
-  \caption{The original and the revised protocol: differences of protocol and of training.}
-  \label{tab:superseded-differences}
+  \caption{Superseded: metrics of the original-protocol runs by user group at the restored best
+  round (one seed). The PFedRec rows are the calibrated run of the original protocol.}
+  \label{tab:superseded-groups}
   \centering\small
-  \fittable{\input{tables/tab_rev_protocols}}
+  \fittable{\input{tables/tab_main_groups}}
 \end{table}
+
+\paragraph{Corrections to the manifests.} The manifests record the configured protocol values,
+which the run data correct in two places. They record \RunManifestTrainNegatives{} training
+negatives for every run, where the BPR clients used one
+(Table~\ref{tab:superseded-hyperparams}). And they record the final evaluation round
+\RunFinalEvalRound{} for every run, but the server of the Baseline did not pass it to its
+clients; since the candidate lists of the original protocol depend on the round index of the
+evaluation (Section~\ref{sec:setup-protocol}), the Baseline was scored on another draw of the
+candidate lists than the other methods.
+
+\paragraph{The final local pass of the Adaptive run.} After the best round was restored, every
+client of the Adaptive run ran one ordinary local pass without the proximal term, in which its
+private part and a local copy of the shared part were updated together; the updates of the shared
+part were discarded, and the private part was scored with the restored shared part. This is not
+the calibration of PFedRec, in which the item table is frozen and only the head is fitted. The
+manifest of the run carries no label for the pass, which is documented by its launch script,
+\path{.bug-investigation/run_rerun_adaptive_dual_warm_v2.sh}, and by its run log, which reports
+the pass complete for all \DsUsers{} clients without error. The log is kept on the training
+machine; its two lines on this step are stored as \path{CALIBRATION_LOG_EXCERPT.txt} in the
+result directory of the run.
+
+\paragraph{Commits.} Two of the commits, \RunPersonalizedCommit{} and \RunAdaptiveCommit, can no
+longer be resolved in the repository: its history was rewritten on 15 June 2026 to remove large
+binary files, which changed the identifiers of part of the earlier commits. The working tree of
+\RunPersonalizedCommit{} is preserved as commit \code{e25f525} on the branch
+\path{backup/feat-try_to_run_the_baseline-20260610}. Between that preserved tree and
+\RunBaselineCommit, the foundation library is unchanged and the Baseline and Personalized
+modules differ only in their server code and documentation: the saving of the best- and
+last-round global parameters, a cache check before the final evaluation of the Personalized
+module with its configuration key, and the directory of a diagnostic cache probe. No change
+touches training, aggregation or the candidate sampler.
+
+\paragraph{The centralised reference.} The row ``Centralized BPR-MF'' of
+Table~\ref{tab:superseded-main} (\NdcgCentralBpr{} \ndcg, \HrCentralBpr{} \hr) is the result of a
+training on all users' data in one place, recorded in the file
+\path{results/centralized/bpr_mf_centralized_results.json}: matrix factorisation with BPR,
+$d=\CentralBprDim$, \CentralBprEpochs{} epochs and \CentralBprNeg{} negative per positive, an
+untuned configuration, scored leave-one-out against 99 sampled negatives, as in the original
+protocol; the file does not record whether its candidate
+lists were those of the federated runs. The PFedRec paper reports \PublishedCentralMfNdcg{} for a
+tuned centralised MF. Whether the optimiser defect concerns this run was not examined: the
+mechanism above rests on an optimiser rebuilt at every participation, which a centralised
+training does not have, but the file records a weight decay and not the optimiser, and the code
+that wrote it is not in the repository (the notebook committed with it,
+\path{centralized_baseline_svd.ipynb}, writes another set of fields). The revised protocol has
+no centralised reference.
+
+\section{Why the Old and the New Numbers Are Not Compared}
+\label{app:superseded-differences}
+
+Table~\ref{tab:rev-protocols} in Section~\ref{sec:setup-protocol} lists the five differences of
+protocol and the seven of training, among them the removal of the weight decay, that separate
+the numbers of this appendix from those of the revised protocol (Chapter~\ref{ch:results}); the
+statement that follows that table applies to every number of this appendix. No statistical test
+is made between the two sets of numbers, and no number of this appendix enters a verdict.
