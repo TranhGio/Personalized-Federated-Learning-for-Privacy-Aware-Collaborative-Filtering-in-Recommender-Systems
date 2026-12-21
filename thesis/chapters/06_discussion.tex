@@ -16,8 +16,8 @@ comparisons and the rule that decide them (Sections~\ref{sec:setup-stats}
 and~\ref{sec:setup-prereg}); both verdicts below are the outcome of that rule, and
 Table~\ref{tab:rev-comparisons} gives the comparisons of H1, H2 and the placement. H3 and H4
 concern the PFedRec model under the original protocol and keep the standing of
-Section~\ref{sec:intro-rq}. The tuning flags stated in Section~\ref{sec:res-main} apply to every
-verdict below.
+Section~\ref{sec:intro-rq}. The tuning flags stated in Section~\ref{sec:res-main} apply to the
+verdicts on H1, H2 and the placement below.
 
 \begin{description}[leftmargin=3em, style=nextline]
   \item[H1: refuted by the registered rule.]
@@ -307,7 +307,8 @@ For a cross-device recommender at low participation the results lead to two kind
 The first kind concerns the methods compared and holds on MovieLens 1M at the configurations
 selected here, each at an end of its grid. A matrix factorisation whose user table is averaged
 over the clients of a round gave a model at about the level of item popularity on all users
-(below it on sparse users), whereas keeping the user vector on the device gave a model above it;
+(below it on the \RevNSparse{} sparse users, \RevSparseMinTrain--\RevSparseMaxTrain{} training
+items; not cold-start users), whereas keeping the user vector on the device gave a model above it;
 whether the level of the averaged model is due to the averaging, to its configuration at the edge
 of the grid or to its rising training loss is not known (Section~\ref{sec:disc-threats}). The
 private vector is also the more private choice of the two, since the all-global design uploads
@@ -435,8 +436,8 @@ draw, whereas the released code starts every user that has not yet trained from 
 
 \paragraph{Deviations of the campaign.} Two deviations from the registration of the final runs are
 recorded (Section~\ref{sec:setup-prereg}): the unit tests of the code, a registered check before
-the first run, were run only after the runs, on the same code, and none failed; three slow tests
-of the simulation engine were skipped, as the registered command allows; and it cannot be
+the first run, were run only after the runs, on the same code, and none failed (three slow tests
+of the simulation engine were skipped, as the registered command allows); and it cannot be
 excluded that the author opened a file holding test numbers before all fifteen runs had been
 classified, an interval in which no decision was taken. Neither changed a number or a verdict.
 

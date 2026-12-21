@@ -460,7 +460,7 @@ def test_further_revised_macros(committed):
                 "RevFinalHoursSecond": "15.85", "RevRegistrationCommit": "0eca653", "RevRunCommit": "3af9eef",
                 "RevBundleContract": "84c2ce45c7dd", "RevSoftPython": "3.13.5", "RevSoftTorch": "2.9.1",
                 "RevSoftNumpy": "2.2.6", "RevSoftFlwr": "1.24.0", "RevSoftScipyAnalysis": "1.18.1",
-                "RevSoftNumpyAnalysis": "2.4.1"}
+                "RevSoftNumpyAnalysis": "2.4.1", "RevSoftPandasAnalysis": "3.0.0"}
     for name, value in expected.items():
         assert values[name] == value, name
 

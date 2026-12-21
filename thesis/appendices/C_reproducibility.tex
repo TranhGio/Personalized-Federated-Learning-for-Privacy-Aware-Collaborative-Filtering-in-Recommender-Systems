@@ -136,9 +136,9 @@ PYTHONPATH=scripts/foundation:scripts \
     --out /tmp/analysis_check
 \end{verbatim}
 The four tables it writes (\path{MAIN_TABLE.csv}, \path{COMPARISONS.csv},
-\path{LEARNING_CURVES.csv} and \path{PER_USER_MEAN.csv.gz}) are then, with the library versions
-recorded with the analysis (SciPy \RevSoftScipyAnalysis, NumPy \RevSoftNumpyAnalysis), identical,
-byte for byte, to the committed ones in \path{analysis/}; \path{ANALYSIS.json} also records the time, the command
+\path{LEARNING_CURVES.csv} and \path{PER_USER_MEAN.csv.gz}) are then, with the recorded library
+versions (SciPy \RevSoftScipyAnalysis, NumPy \RevSoftNumpyAnalysis, pandas
+\RevSoftPandasAnalysis), byte-identical to the committed ones in \path{analysis/}; \path{ANALYSIS.json} also records the time, the command
 line and the commit of the run. Before it reads a test number, the analysis refuses to run if a
 result file on disk differs from its committed version or if the decision rules differ from the
 registered ones. Every table and number macro of the comparison of the four methods in this

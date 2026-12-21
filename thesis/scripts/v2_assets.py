@@ -1173,6 +1173,7 @@ def _run_level_macros(data: V2Data, mlp: int) -> List[Tuple[str, str, str]]:
     out.append(("RevSoftFlwr", flwr, f"flwr_version, {env_src}"))
     out.append(("RevSoftScipyAnalysis", str(data.analysis["scipy_version"]), "ANALYSIS.json scipy_version"))
     out.append(("RevSoftNumpyAnalysis", str(data.analysis["numpy_version"]), "ANALYSIS.json numpy_version"))
+    out.append(("RevSoftPandasAnalysis", str(data.analysis["pandas_version"]), "ANALYSIS.json pandas_version"))
     return out
 
 
