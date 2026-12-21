@@ -126,7 +126,8 @@ user-specific part: H2 compares a private user vector with a model that is almos
 personalised, not with a learned shared vector.
 % reg:H2-groups
 By group (reported; this does not change the verdict on H2; Holm over the three groups)
-Personalized is higher than the Baseline in all three groups: sparse
+Personalized is higher than the Baseline in all three groups: sparse (the \RevNSparse{} users with
+18--28 training items; not cold-start users)
 \RevDPersonalizedVsBaselineSparse{} \RevCiPersonalizedVsBaselineSparse, medium
 \RevDPersonalizedVsBaselineMedium{} \RevCiPersonalizedVsBaselineMedium, dense
 \RevDPersonalizedVsBaselineDense{} \RevCiPersonalizedVsBaselineDense.
@@ -227,6 +228,7 @@ to do well on these very items. They are not a comparison of the methods, which
 Section~\ref{sec:res-main} makes on the test item with three other seeds.
 
 \begin{table}[htbp]
+  % reg:TUNE-CAPTION
   \caption[Selected configurations of the revised protocol]{Federated learning simulated in a
   single process, with the same training and aggregation code as the Flower version; one seed
   (\RevTuningSeed); validation item only; per-user standard errors (without the variation due to
@@ -244,16 +246,21 @@ Section~\ref{sec:res-main} makes on the test item with three other seeds.
   \fittable{\input{tables/tab_rev_selected}}
 \end{table}
 
+% reg:TUNE-baseline-itempop
 The Baseline cannot be distinguished from ItemPop on the validation item: its selected point
 scores \RevTuneValidNdcgBaseline{} against \RevTuneItempopValid{} for ItemPop, and their paired
 difference is smaller than twice its standard error. The edge rule fired once
 (Section~\ref{sec:setup-tuning}); on the extended table the Baseline selected another point and
-the four other configurations kept theirs. The selected point of the Baseline lies at the edge of
-the learning-rate range extended once; the optimum may lie outside the range tried. The selected
-points of Personalized, Adaptive and Adaptive (as cited) are at the largest number of local epochs
-of the grid ($K=\RevSelPersonalizedK$); larger $K$ was not tried. The selected point of PFedRec is
-at the smallest item-rate factor of the grid ($\eta=\RevSelPfedrecLrEta$); smaller $\eta$ was not
-tried.
+the four other configurations kept theirs.
+% reg:TUNE-baseline-edge
+The selected point of the Baseline lies at the edge of the learning-rate range extended once; the
+optimum may lie outside the range tried.
+% reg:TUNE-K16
+The selected points of Personalized, Adaptive and Adaptive (as cited) are at the largest number of
+local epochs of the grid ($K=\RevSelPersonalizedK$); larger $K$ was not tried.
+% reg:TUNE-eta20
+The selected point of PFedRec is at the smallest item-rate factor of the grid
+($\eta=\RevSelPfedrecLrEta$); smaller $\eta$ was not tried.
 
 Four of the predictions registered with the tuning were refuted. Row-wise aggregation was
 predicted to help at a single local epoch and the two smallest learning rates, and in most of
@@ -483,7 +490,7 @@ result of the method.
 % reg:H1-short
 Under the revised protocol, at the configurations selected on the validation item, H1 is refuted:
 Adaptive is below Personalized and below PFedRec, on all users and on the \RevNSparse{} sparse
-users (Section~\ref{sec:res-main}).
+users (18--28 training items; not cold-start users) (Section~\ref{sec:res-main}).
 In the means of Table~\ref{tab:rev-main} both variants of Adaptive lie between the Baseline and
 Personalized in every column. The corrected fusion initialisation is ahead of the as-cited one in
 the mean of every user group, by most on sparse users (\RevDAdaptiveVsAdaptiveCitedSparse,
