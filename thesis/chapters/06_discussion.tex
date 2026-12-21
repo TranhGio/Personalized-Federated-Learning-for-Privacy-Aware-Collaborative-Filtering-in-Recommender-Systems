@@ -17,7 +17,7 @@
         runs;
         because of the training-time test-item leak, the implementation differences between
         the two modules and the restore mismatch of Personalized, the difference is not
-        attributable to the placement alone (Section~\ref{sec:res-main}), and no paired test is
+        attributable to the placement alone (Section~\ref{sec:disc-fairness}), and no paired test is
         available for this pair.
   \item[H3: consistent with the tested blends (stated after them).] On the PFedRec model the population-mean head
         costs \AbsDeltaHeadGlobalHead{} \ndcg{}, none of the \HeadAlphaGridSize{} common weights
@@ -162,12 +162,20 @@ manifest of the PFedRec run carries a label for its
 calibration; the result files of the Adaptive run do not record the step, which is documented
 by its launch script and its run log (Appendix~\ref{app:repro}). The best rounds differ,
 and all are selected on the test item. These asymmetries limit the comparison to the reading
-``each method at its own configuration'': only the BPR pair (Baseline and Personalized) shares
-its hyper-parameters, and even its two runs differ in implementation details of the two modules
-(the rows marked in Table~\ref{tab:asymmetries} and the initial scale of the user vector), in
-the restore of the private part, and in the number of distinct training negatives a client
-draws and hence in their exposure to the training-time leak
-(Section~\ref{sec:res-main}). The PFedRec margin should be read as a design-level result rather
+``each method at its own configuration''.
+
+Only the BPR pair (Baseline and Personalized) shares its hyper-parameters, and
+even its two runs differ beyond the placement. The baseline module does not pass the round
+index to its clients, so a baseline client redraws the same training negatives at every
+participation: it trains on fewer distinct negatives than a Personalized client and is less
+affected by the exclusion of the test item, two differences that plausibly favour
+Personalized. It also weighted its clients uniformly (the rows marked in
+Table~\ref{tab:asymmetries}). The two modules initialise the user vector
+on scales about ten times apart, and only Personalized scores private vectors that are ahead of
+the restored table (Section~\ref{sec:setup-validity}). None of these effects was measured; the two
+code revisions differ only in result-saving and checking code (Appendix~\ref{app:repro}).
+
+The PFedRec margin should be read as a design-level result rather
 than as an effect of the head alone: for ranking, the private head plays the role of a user
 vector and the PFedRec ranking function is a special case of the Personalized one
 (Section~\ref{sec:method-taxonomy}), so the margin reflects how the two are parameterised and
@@ -193,7 +201,7 @@ configuration scored highest under this protocol, not which placement causes the
   baseline module from the configured protocol: its clients receive no round index, so a client
   draws the same sequence of training negatives at every participation and is scored on the
   candidate lists of the first round, and its server weights the clients uniformly
-  (Section~\ref{sec:res-main}).}
+  (Sections~\ref{sec:setup-protocol} and~\ref{sec:setup-config}).}
   \label{tab:asymmetries}
   \centering\small
   \fittable{\input{tables/tab_asymmetries}}
@@ -206,7 +214,7 @@ For a cross-device recommender at low participation the results lead to two kind
 The first kind consists of design hypotheses that the single-seed results suggest but do not
 establish. Keeping the user-specific part on the device was the more private and, in these
 runs, the more accurate choice of the BPR pair, with the caveats of
-Section~\ref{sec:res-main}. The private-head configuration scored highest among the tested
+Section~\ref{sec:disc-fairness}. The private-head configuration scored highest among the tested
 configurations. Since for ranking its head plays the role of a user vector
 (Section~\ref{sec:method-taxonomy}), it remains to be tested which of its differences from the
 BPR configuration produce the margin: BCE with four negatives, plain SGD with an alternating
@@ -240,13 +248,13 @@ only. It may affect every comparison between the runs, because the runs draw dif
 of training negatives per user (four fresh negatives per positive at every participation and
 in the calibration epoch of the PFedRec run, one fresh negative per positive in Personalized
 and Adaptive, one fixed sequence in the baseline) and so differ in how often the excluded test
-item would otherwise have been drawn. It may also affect the counterfactual heads of
-Section~\ref{sec:res-placement}, because each own head was trained without its test item as a
-negative while the population-mean head averages over all users. The baseline module does not
-pass the round index to its clients and weighted them uniformly, so the baseline run differs
-from the three others in its negative draws and its candidate lists, and from Personalized and
-Adaptive also in its aggregation weights
-(Section~\ref{sec:res-main}). Best-round restore leaves the private parts at their last
+item would otherwise have been drawn. It may also favour the own head over
+the counterfactual heads and blends of Section~\ref{sec:res-placement}: each own head was
+trained without its test item as a negative, an advantage that the population-mean head shares
+only in diluted form.
+The baseline module departs from the configured protocol in its negative draws, its
+candidate lists and its client weights (Sections~\ref{sec:setup-protocol}
+and~\ref{sec:disc-fairness}). Best-round restore leaves the private parts at their last
 update in the Personalized and PFedRec modules, which for the Personalized run (best round
 \RunPersonalizedBestRound) means that all but \BeforeBestUsersPersonalized{} user vectors are
 ahead of the restored table; the Adaptive module restores its private state with the table
@@ -262,6 +270,9 @@ is not a cold-start group. The $E=3$ official-code condition of Appendix~\ref{ap
 number already at $C=\ParticipationC$; it is a property of the protocol and is not used as a
 result.
 
+% Layout (2026-12-02): one extra line on this page, so that the last line of the chapter
+% does not sit alone on a page of its own. Remove if the chapter reflows.
+\enlargethispage{\baselineskip}
 \paragraph{External.} One dataset, one domain (films), one participation fraction. The leak
 mechanism of Section~\ref{sec:disc-posttune} applies to any method that fine-tunes a per-user
 item table at inference, but its size depends on the number of interactions per user and on

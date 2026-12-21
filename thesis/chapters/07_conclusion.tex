@@ -1,5 +1,7 @@
 % Chapter 7 -- Conclusion and Future Work
-% Status (2026-11-30): revised after the review FB-01..13 and the advisor's consistency notes.
+% Status (2026-12-02): Section 7.1 rewritten after the advisor's notes: per research question,
+% what was measured, then the main limitation; the common limitations are stated once and
+% detailed in Section 6.6.
 \chapter{Conclusion and Future Work}
 \label{ch:conclusion}
 
@@ -8,84 +10,81 @@
 
 This thesis asked where personalisation should live in a cross-device federated recommender,
 what each placement costs in privacy and communication, and how stateful clients must be
-evaluated. Under one locked protocol on MovieLens 1M (\NClients{} clients, $C=\ParticipationC$,
-\NRounds{} rounds, one candidate sampler; the baseline module departs from it as stated in
-Section~\ref{sec:setup-protocol}), the one pair with matched hyper-parameters scored
-\NdcgPersonalized{} \ndcg{} for the run that keeps the user vector on the device against
-\NdcgBaseline{} for the run that averages it (+\GainPersonalizedVsBaselinePct\%). This
-difference of means from one seed cannot be attributed to the placement alone, because of the
-training-time leak, implementation differences between the two modules and the restore
-mismatch of the private vectors (Section~\ref{sec:res-main}). A private scoring head on a
-shared item table reached \NdcgPfedrec{} with the paper's hyper-parameters plus a final
-calibration of the heads. Because that configuration differs from the BPR methods in loss,
-number of training negatives, optimiser and dimension, and
-because for ranking its head plays the role of a user vector, the margin is a design-level
-observation, not an effect of the head alone. The answer to the first research question is
-therefore limited: the private-head configuration ranked first overall and in every user
-group, and within the BPR pair the private user vector ranked above averaging, but neither
-ordering is attributed to the placement alone. On the PFedRec model, substituting the
-population-mean head for the private heads at scoring time lowered \ndcg{} by
-\AbsDeltaHeadGlobalHead, and neither a common mixing weight below one on the
-\HeadAlphaGridSize-point grid nor the tested hierarchical-conditional rule improved overall
-\ndcg{} over the private heads. The thesis's own adaptive method, which blends the user vector
-with a population prototype and adds a per-user neural scorer, was reported as a negative
-result. Two plausible explanations were stated and not tested by an ablation on the adaptive
-run: the blend pulls taste toward the mean, as measured indirectly on the PFedRec head, and the
-private network is large relative to the data of one user. The answer to the second research
-question is therefore negative but narrow: on this data no tested scoring-time blend of a
-private head with the population head improved overall \ndcg{}, and the trained-in blend of
-the adaptive method scored below the fully local vector in a comparison confounded by its
-other design choices.
+evaluated, under one locked protocol on MovieLens 1M (\NClients{} clients, $C=\ParticipationC$,
+\NRounds{} rounds). Each research question is answered below by what was measured, followed by
+the main limitation of that answer. The limitations common to all answers (one dataset, one
+seed, best rounds selected on the test item, a baseline module that departs from the protocol,
+and a training-time exclusion of the test item from the negatives that is an implementation
+error of this thesis) are detailed in
+Section~\ref{sec:disc-threats} and are not repeated under each answer.
 
-For the third research question, the comparison with the published PFedRec number was treated
-as a measurement problem. A
-pre-registered re-score of the PFedRec run showed that post-tuning the item rows on the client,
-with the head frozen, lowered \ndcg{} under clean negative sampling (\PtDeltaEOneClean) and
-raised it when the held-out item was excluded from the post-tuning negatives as in the released
-code, a difference of
-\PtContrastEOne{} over all users, carried by the \PtContrastEOneNonZero{} users whose score
-changed. A leak of this kind in the released code was reported earlier by Gui et
-al.~\cite{gui2026fedsc}; this thesis complements that report by measuring the effect of the
-exclusion within the post-tuning step on its own model, reports its number with the shared item
-table, and declares that its own training runs contain the leak through an implementation
-error. The quantified part of the answer is that post-tuning with clean negatives, in this
-variant, widens the gap to the published number instead of closing it; that, relative to a
-clean post-tuned table, the exclusion of the test item from the post-tuning negatives can
-contribute \PtContrastEOne{} \ndcg{} to that gap; and that, relative to the shared-table
-number, post-tuning with the official-code pool closes \PtDeltaEOneLeaky{} of the
-\GapSharedToPublished{} gap. The components that remain unresolved are the participation
-fraction, the training-time exclusion of the test item, the deviations K1--K3 and K6 of
-Table~\ref{tab:posttune-deviations} and the remaining implementation differences: the
-\GapLeakyEOneToPublished{} that is left is not separated between them. The released code and
-this thesis's runs both exclude the test item during training, but at different participation
-fractions, so the effect of that exclusion need not be the same in the two; it was measured in
-neither.
+\begin{description}[leftmargin=1.5em, style=nextline]
+  \item[RQ1: placement and ranking quality.]
+        The private-head configuration ranked first overall (\NdcgPfedrec{} \ndcg) and in every
+        user group, and within the BPR pair the run that keeps the user vector on the device
+        scored \NdcgPersonalized{} against \NdcgBaseline{} for the run that averages it
+        (+\GainPersonalizedVsBaselinePct\%). Both orderings are differences of means between
+        runs that differ in more than the placement (Table~\ref{tab:asymmetries}), so neither
+        is attributed to the placement alone.
+  \item[RQ2: blending with population knowledge.]
+        On the PFedRec model, substituting the population-mean head at scoring time lowered
+        \ndcg{} by
+        \AbsDeltaHeadGlobalHead{} and neither a common mixing weight below one on the
+        \HeadAlphaGridSize-point grid nor the tested hierarchical-conditional rule improved
+        overall \ndcg{}; and the adaptive method of this thesis, which blends the user vector
+        with a population prototype and adds a per-user neural scorer, scored \NdcgAdaptive{}
+        against \NdcgPersonalized{} for the fully local user vector. The answer is narrow: the
+        scoring-time result is post hoc and covers the policies tested on one model, whose
+        training-time leak may favour the private heads, and the adaptive comparison is confounded by the other design
+        choices of the method, so that its two plausible explanations (the pull of the blend
+        toward the mean; a private network that is large relative to the data of one user)
+        remain untested by an ablation.
+  \item[RQ3: the reproduction gap and post-tuning.]
+        In a pre-registered re-score of the PFedRec run with the head frozen, post-tuning the
+        item rows on the client lowered \ndcg{} with clean negatives (\PtDeltaEOneClean) and
+        raised it with the held-out item excluded from the negatives as in the released code
+        (\PtDeltaEOneLeaky), a contrast of \PtContrastEOne{} that comes entirely from
+        \PtContrastEOneNonZero{} users; with the pool of the released code, post-tuning thus
+        closes \PtDeltaEOneLeaky{} of the \GapSharedToPublished{} gap between the shared-table
+        number and the published one, and with clean negatives it widens that gap. The
+        \GapLeakyEOneToPublished{} that remains is not separated between the participation
+        fraction, the training-time exclusion of the test item, the deviations K1--K3 and K6
+        of Table~\ref{tab:posttune-deviations} and the remaining implementation differences;
+        the leak in the released code was reported earlier by Gui et al.~\cite{gui2026fedsc},
+        and this thesis adds its measurement within the post-tuning step.
+  \item[RQ4: upload and leakage channels.]
+        Per participation the private-head placement uploads \ParamsPfedrecGlobal{} parameters
+        (\BytesUploadPfedrec{} KiB), Personalized \ParamsSplitGlobal{}
+        (\BytesUploadPersonalized{} KiB), Adaptive the same plus the
+        \ParamsAdaptiveUploadExtra{} floats of $\pu$, and the all-global baseline
+        \ParamsBaselineGlobal{} (\BytesUploadBaseline{} KiB); the item-table update is a
+        channel common to all placements, and the all-global and adaptive placements also
+        upload a user vector, from which the server can rank every item for that user. These
+        are counts from the architecture, at four bytes per parameter, and a threat model: no
+        attack was run, and the information content of the item-table update was not
+        quantified.
+  \item[RQ5: evaluation of stateful clients.]
+        Cache-miss counters, validity records and an offline re-scoring tool that must first
+        reproduce the recorded evaluation of a run detect the cold-state evaluation error
+        that this work found and fixed (re-created on the cited run, a fresh head per user
+        scores \NdcgHeadRandom{} against \NdcgPfedrec{} for the trained heads on the same
+        users), and the work identified the mismatch that a best-round restore leaves between
+        the shared table and private parts trained after that round. On stale private
+        parts, the calibrated PFedRec run shows no detectable dependence of its score on the
+        rounds since a client's last participation. That covariate is not the age of most
+        cached heads, and the cost of stale private parts before calibration was not measured;
+        Section~\ref{sec:conc-future} specifies the states a run must save and the
+        comparisons aimed at that cost.
+\end{description}
 
-For the fourth research question, the upload of each placement was counted from its
-architecture and the channels were stated in a threat model. Per participation the
-private-head placement uploads \ParamsPfedrecGlobal{} parameters (\BytesUploadPfedrec{} KiB),
-Personalized \ParamsSplitGlobal{} (\BytesUploadPersonalized{} KiB), Adaptive the same plus the
-\ParamsAdaptiveUploadExtra{} floats of $\pu$ (\BytesUploadAdaptive{} KiB), and the all-global
-baseline \ParamsBaselineGlobal{} (\BytesUploadBaseline{} KiB), at four bytes per parameter.
-The item-table update is a channel common to all placements, and its information content was
-not quantified. The private-head placement also uploads its scalar head bias. The all-global
-and adaptive placements also upload a user vector, from which the
-server can rank every item for that user, so the adaptive placement adds a leakage channel
-relative to Personalized and PFedRec. No attack is run.
-
-For the fifth research question, the work established
-safeguards for evaluating stateful clients. A cold-evaluation error was found and fixed
-(re-created on the cited run, a fresh head per user scores \NdcgHeadRandom{} against
-\NdcgPfedrec{} for the trained heads on the same users). Cache-miss counters and validity records were added (the Personalized
-run predates the counter), and the mismatch between restored shared parameters and private
-parts was identified and declared. An offline re-scoring tool checks that it reproduces a
-run's recorded evaluation before any variant is scored; it reproduced that of the PFedRec run
-exactly and became the basis of the counterfactual and post-tuning analyses of that run. On
-stale private parts, the calibrated
-run shows no detectable dependence of its score on the rounds since a client's last
-participation, a covariate that is not the age of most cached heads; the cost of stale private
-parts before calibration was not measured, and the states a run must save and the comparisons
-aimed at that cost are specified below.
+Taken together, the firmest results are those that do not rest on a comparison between
+runs: the comparisons within one trained model, the cold-state finding and the upload counts.
+On a model trained with private heads, pulling the heads toward the population mean, by a
+common weight or by the tested rule, did not help, and the client state that is scored and the
+negatives that a client may draw change \ndcg{} enough that they must be checked and reported
+before federated recommenders are compared. The comparison between the four placements remains descriptive, and the adaptive
+method proposed here is a negative result; the runs that would turn these observations into
+attributable effects are listed below.
 
 \section{Future Work}
 \label{sec:conc-future}
@@ -109,7 +108,7 @@ aimed at that cost are specified below.
         intervals and remove the bias of test-based best-round selection; the same re-run
         should train without the test-item exclusion and with a baseline module that passes the
         round index to its clients and applies the configured client weights
-        (Section~\ref{sec:res-main}).
+        (Section~\ref{sec:disc-fairness}).
   \item \textbf{Participation fraction.} A PFedRec run at $C=1$, matched to the cited run at
         $C=\ParticipationC$, would estimate the participation contrast under the thesis
         protocol, one of the unresolved components of the reproduction gap. If both runs keep

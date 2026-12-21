@@ -33,30 +33,18 @@ through the rest of the chapter.
   \label{fig:group-bars}
 \end{figure}
 
-First, under matched BPR hyper-parameters (the same loss, dimension, optimiser, learning rate,
-number of negatives and seed, on the same data split and client sequence), Personalized reaches
-\NdcgPersonalized{} \ndcg{} against \NdcgBaseline{} for the baseline (+\GainPersonalizedVsBaselinePct\%),
-and +\GainPersonalizedVsBaselineSparsePct\% on sparse users, in these runs. The difference
-cannot be attributed to the placement alone. Both runs exclude the test item from the training
-negatives (Section~\ref{sec:setup-protocol}), but the two modules differ in implementation. The
-baseline module does not pass the round index to its clients, so a baseline client redraws the
-same sequence of training negatives at every participation, while a Personalized client draws
-fresh ones. The baseline therefore trains on fewer distinct negatives and is less affected by
-the exclusion of the test item, two differences that plausibly favour Personalized. A baseline
-client is also scored on the candidate lists of the first round instead of those of the final
-evaluation round. The baseline run weighted the sampled clients uniformly, Personalized by
-their number of training examples. The two modules initialise the user vector on scales about
-ten times apart. Finally, only Personalized scores private vectors that are ahead of the
-restored table (Section~\ref{sec:setup-validity}). None of these effects was measured; the code
-revisions of the two runs differ only in result-saving and checking code
-(Appendix~\ref{app:repro}). Second, the private-head configuration scores
-highest, \NdcgPfedrec{} against at most \NdcgPersonalized{} for the three BPR-based methods, and
-it is the highest in every user group. It is PFedRec at its authors' configuration plus a final
-calibration. This configuration differs from the BPR methods in loss, number of training
-negatives, optimiser and dimension (Table~\ref{tab:asymmetries}), and for ranking its head
-plays the role of a user vector (Section~\ref{sec:method-taxonomy}); the margin is therefore a
-difference of means from one seed between configurations, not an effect of the placement alone
-(Section~\ref{sec:disc-fairness}). Third,
+First, within the BPR pair, the two runs that share their hyper-parameters, Personalized
+reaches \NdcgPersonalized{} \ndcg{} against \NdcgBaseline{} for the baseline
+(+\GainPersonalizedVsBaselinePct\%), and +\GainPersonalizedVsBaselineSparsePct\% on sparse
+users. The two runs differ in more than the placement (Table~\ref{tab:asymmetries} and
+Section~\ref{sec:disc-fairness}), and the effect of these differences was not measured, so the
+gain cannot be attributed to the placement alone. Second, the private-head configuration
+scores highest, \NdcgPfedrec{} against at most \NdcgPersonalized{} for the three BPR-based
+methods, and it is the highest in every user group. It is PFedRec at its authors'
+configuration plus a final calibration, which differs from the BPR methods in loss, number of
+training negatives, optimiser and dimension (Table~\ref{tab:asymmetries}); the margin is
+therefore a difference of means from one seed between configurations, not an effect of the
+placement alone (Section~\ref{sec:disc-fairness}). Third,
 the adaptive blend is below the plain private user vector overall (\NdcgAdaptive{} against
 \NdcgPersonalized) and on the sparse group it was designed for (\NdcgAdaptiveSparse{} against
 \NdcgPersonalizedSparse). On that group it scored \NdcgAdaptiveSparse{} against

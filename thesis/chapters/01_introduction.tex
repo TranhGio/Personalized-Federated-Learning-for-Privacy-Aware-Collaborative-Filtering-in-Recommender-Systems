@@ -144,7 +144,7 @@ hypothesis; Appendix~\ref{app:posttune}).
 The study uses one dataset (MovieLens 1M), one random seed for the federated runs, one
 cross-device protocol ($N=\NClients$, $C=\ParticipationC$, $R=\NRounds$) and four methods that
 differ in more than the placement (loss, embedding dimension, optimiser and implementation
-details of the modules; Sections~\ref{sec:res-main} and~\ref{sec:disc-fairness}).
+details of the modules; Table~\ref{tab:asymmetries} and Section~\ref{sec:disc-fairness}).
 Statistical statements are paired per-user tests on a single run, so they describe variability
 across users, not across seeds. The best round of each run is selected on the held-out test item
 because the protocol has no validation item; the bias of this test-based selection was not
@@ -168,7 +168,7 @@ step only, and the runs were not repeated without it.
         +\GainPersonalizedVsBaselinePct\%) in these runs, a difference that cannot be attributed
         to the placement alone (a training-time test-item leak, implementation differences
         between the two modules and the restore mismatch of Personalized;
-        Section~\ref{sec:res-main}). The private head on a shared item table reaches
+        Section~\ref{sec:disc-fairness}). The private head on a shared item table reaches
         \NdcgPfedrec{} with the paper's hyper-parameters plus a final calibration of the heads, a
         configuration that differs from the BPR methods in loss, number of training negatives,
         optimiser and dimension. On that model, substituting the population-mean

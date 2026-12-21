@@ -1003,9 +1003,9 @@ def table_asymmetries(runs: Dict[str, RunData]) -> None:
         raise ValueError(f"training negatives changed ({neg}); the text states one / four in words")
     sent = {k: bool(runs[k].cfg["_round_index_sent"]) for k in order}
     if [sent[k] for k in order] != [False, True, True, True]:
-        raise ValueError(f"round-index pattern changed ({sent}); sections 4.2 and 5.1 describe it")
+        raise ValueError(f"round-index pattern changed ({sent}); sections 4.2 and 6.4 describe it")
     if [weights[k] for k in order] != ["uniform", "training examples", "uniform", "training examples"]:
-        raise ValueError(f"effective weights changed ({weights}); sections 3.3.1, 4.3.1 and 5.1 describe them")
+        raise ValueError(f"effective weights changed ({weights}); sections 3.3.1, 4.3.1 and 6.4 describe them")
     mu = {k: runs[k].cfg.get("proximal_mu") for k in order}
     if not (mu["baseline"] == mu["personalized"] == mu["adaptive"] == 0.01 and mu["pfedrec"] is None):
         raise ValueError(f"proximal coefficients changed ({mu})")
