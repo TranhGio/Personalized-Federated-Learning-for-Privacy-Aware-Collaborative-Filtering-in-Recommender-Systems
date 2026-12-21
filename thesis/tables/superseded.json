@@ -1,0 +1,50 @@
+{
+  "macros": [
+    "RunBaselineId",
+    "RunBaselineShort",
+    "RunPersonalizedId",
+    "RunPersonalizedShort",
+    "RunAdaptiveId",
+    "RunAdaptiveShort",
+    "NdcgBaseline",
+    "NdcgBaselineSparse",
+    "NdcgBaselineMedium",
+    "NdcgBaselineDense",
+    "HrBaseline",
+    "HrBaselineSparse",
+    "NdcgPersonalized",
+    "NdcgPersonalizedSparse",
+    "NdcgPersonalizedMedium",
+    "NdcgPersonalizedDense",
+    "HrPersonalized",
+    "HrPersonalizedSparse",
+    "NdcgAdaptive",
+    "NdcgAdaptiveSparse",
+    "NdcgAdaptiveMedium",
+    "NdcgAdaptiveDense",
+    "HrAdaptive",
+    "HrAdaptiveSparse",
+    "NdcgCentralBpr",
+    "HrCentralBpr",
+    "CentralBprDim",
+    "CentralBprEpochs",
+    "CentralBprNeg",
+    "TrainLossLastBaseline",
+    "TrainLossLastPersonalized",
+    "TrainLossLastAdaptive",
+    "ColdStartRatePersonalizedRecorded",
+    "DeltaAdaptiveVsBaselineSparse"
+  ],
+  "tables": [
+    "tab_main.tex",
+    "tab_main_groups.tex",
+    "tab_last_round.tex",
+    "tab_hyperparams.tex",
+    "tab_asymmetries.tex",
+    "tab_runs_superseded.tex"
+  ],
+  "figures": [
+    "fig_training_curves.pdf",
+    "fig_group_bars.pdf"
+  ]
+}

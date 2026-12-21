@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -262,3 +263,94 @@ def test_p_values_follow_the_build_assets_format():
     assert values["RevNMedium"] == "2,322" and values["RevTuningPoints"] == "150"
     assert values["RevGridPointsRegistered"] == "120" and values["RevSelPfedrecLrEta"] == "20"
     assert values["CollRatioBaselineBest"] == "0.0216" and values["CollInitScale"] == "0.019947"
+
+
+# ----------------------------------------------------------------------------------------
+# Task 2: generated tables, figure, superseded list
+# ----------------------------------------------------------------------------------------
+TABLE_NAMES = {
+    "tab_rev_main.tex", "tab_rev_comparisons.tex", "tab_rev_floor.tex", "tab_rev_selected.tex",
+    "tab_rev_protocols.tex", "tab_rev_asymmetries.tex", "tab_rev_runs.tex", "tab_collapse.tex",
+    "tab_rev_per_seed.tex", "tab_rev_validation.tex", "tab_rev_bootstrap.tex", "tab_rev_groups.tex",
+    "tab_rev_variants.tex", "tab_rev_t_seeds.tex", "tab_rev_predictions.tex", "tab_rev_tuning_grid.tex",
+}
+
+
+@pytest.fixture(scope="module")
+def committed():
+    return v2_assets.load_v2(ROOT)
+
+
+def _data_rows(lines: List[str]) -> List[str]:
+    return [ln for ln in lines if ln.rstrip().endswith("\\\\") and not ln.lstrip().startswith("\\multicolumn")
+            and "\\toprule" not in ln and "\\midrule" not in ln]
+
+
+def test_tables_have_registered_rows(committed):
+    tables = {name: body for name, body, _ in v2_assets.v2_tables(committed)}
+    assert set(tables) == TABLE_NAMES
+    lines = tables["tab_rev_comparisons.tex"].splitlines()
+    start = next(i for i, ln in enumerate(lines) if "H1:" in ln)
+    end = next(i for i, ln in enumerate(lines) if "H1 overall" in ln)
+    assert len(_data_rows(lines[start + 1:end])) == 6
+    assert "2 supported, 4 refuted" in lines[end]
+    assert "0.3713" in tables["tab_rev_main.tex"]
+    grid = tables["tab_rev_tuning_grid.tex"].splitlines()
+    assert sum(1 for ln in grid if ln[:1].isdigit() and ln.rstrip().endswith("\\\\")) == 150
+    assert len(_data_rows(tables["tab_rev_runs.tex"].splitlines()[3:])) == 15
+    assert len(_data_rows(tables["tab_collapse.tex"].splitlines()[3:])) == 4
+    # Every body is either the grid's longtable or a booktabs tabular that the chapter wraps in
+    # \fittable{\input{...}}, as all generated tables of build_assets.py are (adapted from the plan's
+    # "contains \fittable{": the house style puts \fittable at the include site, never in the file).
+    for name, body in tables.items():
+        if name == "tab_rev_tuning_grid.tex":
+            assert "\\begin{longtable}" in body and "\\end{longtable}" in body
+        else:
+            assert body.startswith("\\begin{tabular}") and body.rstrip().endswith("\\end{tabular}"), name
+            assert "\\toprule" in body and "\\bottomrule" in body, name
+        assert "\\fittable" not in body, name
+
+
+def test_registered_verdict_words_only(committed):
+    tables = {name: body for name, body, _ in v2_assets.v2_tables(committed)}
+    comp = tables["tab_rev_comparisons.tex"] + tables["tab_rev_floor.tex"]
+    for code in ("pfedrec_higher", "below_itempop", "above_itempop", "inconclusive"):
+        assert code not in comp
+    assert "PFedRec higher" in comp and "below ItemPop" in comp and "above ItemPop" in comp
+    assert "Adaptive (as cited; descriptive)" in tables["tab_rev_main.tex"]
+    protocols = tables["tab_rev_protocols.tex"]
+    assert ("Baseline: uniform $\\to$ by number of positives; Personalized, Adaptive: proportional to "
+            "positives in both; PFedRec: uniform in both") in protocols
+
+
+def test_no_banned_terms_in_tables(committed):
+    for name, body, header in v2_assets.v2_tables(committed):
+        text = body + "\n" + header
+        assert not re.search(r"\b(workstation|cpu|lean|wrapper)\b", text, flags=re.I), name
+        assert "W\\&B" not in text and "W&B" not in text, name
+
+
+def test_superseded_lists_old_bpr_macros():
+    got = v2_assets.superseded([("NdcgBaseline", "0.1882", "e81518 final_metrics.best"),
+                                ("NdcgPfedrec", "0.3447", "cf72e0 final_metrics.best")])
+    assert got["macros"] == ["NdcgBaseline"]
+    assert "tab_runs_superseded.tex" in got["tables"] and "tab_main.tex" in got["tables"]
+    assert got["figures"] == ["fig_training_curves.pdf", "fig_group_bars.pdf"]
+    more = v2_assets.superseded([
+        ("RunBaselineId", "20260725-093704-e81518", "run id"),                       # id in the value
+        ("NdcgCentralBpr", "0.3332", "results/centralized/bpr_mf_centralized_results.json"),
+        ("CollRatioBaselineBest", "0.0216",
+         "results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json"),
+        ("CentralBprDim", "128", "centralized params"),
+        ("PublishedCentralMfNdcg", "0.4137", "PFedRec paper Table 2, centralized MF on ML-1M"),  # literature
+        ("RevNdcgBaseline", "0.2354", "MAIN_TABLE.csv")])
+    assert more["macros"] == ["RunBaselineId", "NdcgCentralBpr", "CentralBprDim"]
+
+
+def test_generation_is_deterministic(committed, tmp_path):
+    assert v2_assets.v2_tables(committed) == v2_assets.v2_tables(committed)
+    assert v2_assets.v2_macros(committed) == v2_assets.v2_macros(committed)
+    meta = {"CreationDate": None, "ModDate": None}
+    v2_assets.v2_figure(committed, tmp_path / "a.pdf", meta)
+    v2_assets.v2_figure(committed, tmp_path / "b.pdf", meta)
+    assert (tmp_path / "a.pdf").read_bytes() == (tmp_path / "b.pdf").read_bytes()

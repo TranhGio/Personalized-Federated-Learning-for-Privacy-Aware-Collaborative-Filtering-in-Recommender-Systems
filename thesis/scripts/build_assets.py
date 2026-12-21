@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import v2_assets  # sibling module: macros, tables and figure of the revised-protocol (v2) comparison
+
 ROOT = Path(__file__).resolve().parents[2]
 THESIS = ROOT / "thesis"
 TABLES = THESIS / "tables"
@@ -374,13 +376,13 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
             or "calibration" in str(nocal.results["_manifest"].get("thesis_run_label", "")):
         raise ValueError(f"calibration labels of the manifests changed ({labels}); Appendix C describes them")
     check_adaptive_calibration_excerpt(runs["adaptive"].spec.dir)
-    rows = []
+    rows: Dict[str, Tuple[str, ...]] = {}
     for key in ("baseline", "personalized", "pfedrec", "adaptive"):
         rd = runs[key]
         cal = calibration_cell(key)
         hours = rd.wall_hours
-        rows.append((rd.spec.label, str(rd.best_round), cal,
-                     rd.validity["status"], f"{hours:.0f}" if hours else "--"))
+        rows[key] = (rd.spec.label, str(rd.best_round), cal,
+                     rd.validity["status"], f"{hours:.0f}" if hours else "--")
         num.add(f"Run{macro_name(key)}Id", rd.spec.run_id, "run id")
         num.add(f"Run{macro_name(key)}Short", rd.spec.short_id, "run id suffix")
         num.add(f"Run{macro_name(key)}Commit", rd.git_commit, "_manifest.git_commit")
@@ -388,20 +390,26 @@ def table_runs(runs: Dict[str, RunData], nocal: RunData, num: Numbers) -> None:
         if hours:
             num.add(f"Run{macro_name(key)}Hours", f"{hours:.0f}", "wall-clock hours from run-id timestamp to results timestamp")
     hours = nocal.wall_hours
-    rows.append((nocal.spec.label, str(nocal.best_round), "no",
-                 nocal.validity["status"], f"{hours:.0f}" if hours else "--"))
+    rows["pfedrec_nocal"] = (nocal.spec.label, str(nocal.best_round), "no",
+                             nocal.validity["status"], f"{hours:.0f}" if hours else "--")
     num.add("RunPfedrecNocalShort", nocal.spec.short_id, "run id suffix")
     num.add("RunPfedrecNocalId", nocal.spec.run_id, "run id")
     num.add("RunPfedrecNocalCommit", nocal.git_commit, "_manifest.git_commit")
     num.add("RunPfedrecNocalBestRound", str(nocal.best_round), "final_metrics.best_round")
-    body = [r"\begin{tabular}{llllr}", r"\toprule",
-            r"Method & Best round & Calibration & Validity & Hours$^{\dagger}$ \\",
-            r"\midrule"]
-    for r in rows:
-        body.append(" & ".join(r) + r" \\")
-    body += [r"\bottomrule", r"\end{tabular}"]
-    write_table("tab_runs.tex", "\n".join(body),
-                "run provenance from results.json (_manifest.git_commit, final_metrics.best_round) and EVAL_VALIDITY.json")
+    # The PFedRec runs (original protocol, cited by the PFedRec-model studies) stay in tab_runs.tex;
+    # the three BPR-family runs whose item table collapsed go to tab_runs_superseded.tex (Appendix E).
+    for name, keys, what in (("tab_runs.tex", ("pfedrec", "pfedrec_nocal"), "the cited PFedRec runs"),
+                             ("tab_runs_superseded.tex", ("baseline", "personalized", "adaptive"),
+                              "the three superseded BPR-family runs (e81518, f18e64, 869730)")):
+        body = [r"\begin{tabular}{llllr}", r"\toprule",
+                r"Method & Best round & Calibration & Validity & Hours$^{\dagger}$ \\",
+                r"\midrule"]
+        for key in keys:
+            body.append(" & ".join(rows[key]) + r" \\")
+        body += [r"\bottomrule", r"\end{tabular}"]
+        write_table(name, "\n".join(body),
+                    f"{what}: run provenance from results.json (_manifest.git_commit, final_metrics.best_round) "
+                    "and EVAL_VALIDITY.json")
 
 
 def effective_weighting(runs: Dict[str, RunData]) -> Dict[str, str]:
@@ -1292,6 +1300,8 @@ def figures(runs: Dict[str, RunData], stale: List[int], per_user: List[Dict[str,
 def main() -> None:
     TABLES.mkdir(exist_ok=True)
     FIGURES.mkdir(exist_ok=True)
+    # Revised protocol: read and check before anything is written (V2IntegrityError aborts the build).
+    v2 = v2_assets.load_v2(ROOT)
     num = Numbers()
     runs = {spec.key: load_run(spec) for spec in RUNS}
     nocal = load_run(PFEDREC_NOCAL)
@@ -1419,8 +1429,20 @@ def main() -> None:
     num.add("GpfedrecNdcg", "43.61", "zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, NDCG@10 (%)")
     print("figures:")
     figures(runs, stale, per_user, cached)
+    # --- revised protocol (protocol v2): the fifteen registered final runs and the tuning ----------
+    print("revised protocol:")
+    for name, value, comment in v2_assets.v2_macros(v2):
+        num.add(name, value, comment)
+    for name, body, header in v2_assets.v2_tables(v2):
+        write_table(name, body, header)
+    v2_assets.v2_figure(v2, FIGURES / "fig_rev_curves.pdf", PDF_META)
+    print("  wrote figures/fig_rev_curves.pdf")
     num.write(TABLES / "numbers.tex")
     print(f"  wrote tables/numbers.tex ({len(num.items)} macros)")
+    sup = v2_assets.superseded(num.items)
+    (TABLES / "superseded.json").write_text(json.dumps(sup, indent=2) + "\n", encoding="utf-8")
+    print(f"  wrote tables/superseded.json ({len(sup['macros'])} macros, {len(sup['tables'])} tables, "
+          f"{len(sup['figures'])} figures)")
 
 
 if __name__ == "__main__":
