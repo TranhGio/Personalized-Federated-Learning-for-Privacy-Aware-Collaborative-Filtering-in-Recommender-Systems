@@ -158,21 +158,22 @@ training data \cite{zhu2019dlg,melis2019exploiting}. In MF trained on the observ
 alone, the gradient of the item table is non-zero only for the items a user rated, so an
 honest-but-curious server learns the rated set from the sparsity pattern of the upload
 \cite{chai2021fedmf}. With sampled negatives the data gradient also covers the negatives, and
-the upload after local optimisation is a parameter change, which an optimiser with weight decay
-can extend to further rows (Section~\ref{sec:method-threat}); it carries user-dependent
+the upload is the client's copy of the table after local optimisation, in which an optimiser
+with weight decay can change further rows (Section~\ref{sec:method-threat}); it carries user-dependent
 information either way. Uploading the user vector
-is worse: with the item table known to the server, $\pu^\top\Qtab^\top$ ranks every item for the
-user and recovers the preferences directly, which is why Federated Reconstruction never
-transmits nor persists the user vector server-side \cite{singhal2021fedrecon}. Mitigations are
+is worse: with the item table known to the server, $\pu^\top\Qtab^\top$ scores every item for the
+user, which in plain matrix factorisation is the model's own ranking; Federated Reconstruction
+therefore never transmits nor persists the user vector server-side \cite{singhal2021fedrecon}. Mitigations are
 secure aggregation \cite{bonawitz2017secagg}, which hides individual updates behind the sum,
 local differential privacy and cryptographic aggregation \cite{hu2025p2fedrec}, and binary codes
 that resist inversion \cite{zhang2022lightfr}. GPFedRec and FedRAP apply Laplace or Gaussian
 noise but do not report the resulting $\varepsilon$ \cite{zhang2024gpfedrec,li2024fedrap}. The
 threat model of Section~\ref{sec:method-threat} follows this line: the server is
 honest-but-curious, and the inference that an uploaded user vector makes possible, in the
-all-global baseline and through the adaptive method's prototype contribution $\pu$, is exactly
-this $\pu^\top\Qtab^\top$ ranking, which Section~\ref{sec:res-privacy} states without running an
-attack.
+all-global baseline and through the adaptive method's prototype contribution $\pu$, is this
+$\pu^\top\Qtab^\top$ scoring (in the adaptive method only the collaborative-filtering part, with
+the unblended vector; Section~\ref{sec:method-threat}), which Section~\ref{sec:res-privacy}
+states without running an attack.
 
 \section{Evaluation Pitfalls in Federated Recommendation}
 \label{sec:lit-pitfalls}

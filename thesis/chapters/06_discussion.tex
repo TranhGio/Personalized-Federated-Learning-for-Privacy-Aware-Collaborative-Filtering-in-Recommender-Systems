@@ -46,9 +46,11 @@ verdicts on H1, H2 and the placement below.
         round (Section~\ref{sec:method-baseline}), the registered reading of the verdict is that
         it compares a private user vector with a model that has almost no user-specific part;
         this premise was argued for a small learning rate and was not measured at the Baseline's
-        selected learning rate (Section~\ref{sec:res-main}). The verdict does not show that a private
-        vector beats a learned shared user representation, which the Baseline does not provide,
-        and the difference is not attributable to the placement alone, since the two methods
+        selected learning rate (Section~\ref{sec:res-main}). The verdict therefore does not show
+        that a private vector beats a learned shared user representation: whether the Baseline
+        provides one at its selected learning rate was not measured. The difference is a mean
+        advantage at separately selected configurations and is not attributable to the placement
+        alone, since the two methods
         also differ in their separately selected hyper-parameters and in one implementation
         detail (Section~\ref{sec:disc-fairness}).
   \item[Placement: PFedRec higher (a registered comparison, not a hypothesis).]
@@ -105,7 +107,11 @@ average of the uploaded user vectors weighted by their positives
 of the \DsUsers{} heads. Because
 $\alpha_u\pu + (1-\alpha_u)\bar{\vect{p}} = \bar{\vect{p}} + \alpha_u(\pu - \bar{\vect{p}})$, the
 blend scales the user's deviation from that common part by $\alpha_u$, so any weight
-$(1-\alpha_u)>0$ moves the user toward a population-level ranking. On the PFedRec model the
+$(1-\alpha_u)>0$ moves the user's vector toward the common one. A score that is linear in that
+vector, as the PFedRec head and the collaborative-filtering term of Adaptive are, moves by the
+same weight toward the score of the common vector; whether the ranking of a finite candidate list
+changes depends on the gaps between the scores, and in Adaptive the private network and the
+fusion layer come on top. On the PFedRec model the
 counterfactual rows of Table~\ref{tab:head-counterfactuals} show what this costs there: the
 population head still scores \NdcgHeadGlobalHead, far above a fresh head, but below the own head
 in every group, by about as much for sparse as for medium users and least for dense users.
@@ -235,7 +241,13 @@ own; and the selected hyper-parameters, including the aggregation rule of
 the item table, which were selected separately for each configuration. The budget is equal in
 points but not in content: PFedRec tunes a learning rate for its head and an item-rate factor for
 its item table, a BPR-family method one learning rate for all its parameters
-(Section~\ref{sec:setup-tuning}).
+(Section~\ref{sec:setup-tuning}). One consequence of these differences concerns the held-out
+items. Training negatives are drawn from every item outside the training set, so a user's own
+validation and test items can be drawn, and how often depends on the number of draws: \RevNegativesBpr{} per
+positive in each local epoch for the BPR-family methods, \RevNegativesPfedrec{} per positive once
+per participation for PFedRec. The selected configurations therefore expose the held-out items to
+such draws at different rates. This is part of each configuration, and of what the validation
+item selected for; its effect on the scores was not measured.
 
 \begin{table}[htbp]
   \caption[What the revised protocol equalises and what still differs]{What the revised protocol
@@ -260,7 +272,14 @@ a comparison of the placement alone, but averaging the user vector over the
 client's weight times its local change (Section~\ref{sec:method-baseline}); how much
 user-specific signal the rows accumulate at the selected learning rate was not measured, so the
 pair may compare a private user vector with nearly none rather than with a learned shared one
-(Section~\ref{sec:disc-hypotheses}).
+(Section~\ref{sec:disc-hypotheses}). As a description added after the results were known, the
+tuning grid shows how far the comparison depends on the configuration: on the validation item of
+the tuning seed, Personalized scores higher than the Baseline at \RevMatchedPersonalizedHigher{}
+of the \RevMatchedGridPoints{} grid points that the two share (same $K$, learning rate and
+aggregation rule; Table~\ref{tab:rev-tuning-grid}). The difference Personalized minus Baseline is
+\RevMatchedDiffAtBaselineSel{} at the point the Baseline selected and
+\RevMatchedDiffAtPersonalizedSel{} at the point Personalized selected. The points are single runs
+on the item used for the selection, not independent replications, and they decide nothing.
 
 \paragraph{PFedRec and the BPR-family methods.} PFedRec still differs from the three others in
 the architecture (a private head, without user vector or item bias), the loss (BCE against BPR),
@@ -311,8 +330,10 @@ over the clients of a round gave a model at about the level of item popularity o
 items; not cold-start users), whereas keeping the user vector on the device gave a model above it;
 whether the level of the averaged model is due to the averaging, to its configuration at the edge
 of the grid or to its rising training loss is not known (Section~\ref{sec:disc-threats}). The
-private vector is also the more private choice of the two, since the all-global design uploads
-the user's own vector and bias. The private-head configuration of PFedRec had the highest mean
+private-vector design also transmits, in training, a strict subset of what the all-global design
+transmits: the latter additionally uploads the user's own vector and bias, and its clients
+receive the whole user table.
+The private-head configuration of PFedRec had the highest mean
 \ndcg{} of the tested configurations and uploads the least. Which
 of its differences from the BPR-family configurations produce the margin is untested: BCE with
 \RevNegativesPfedrec{} negatives per positive drawn once per participation, two plain SGD steps
@@ -326,9 +347,13 @@ untested.
 
 The second kind consists of recommendations that follow from the evidence of this thesis or from
 known properties of the protocol. Do not upload the user vector in the clear when the server is
-in the threat model, since the user vector and the item table together rank every item for the
-user. Do not implement an L2 penalty as the weight decay of a client optimiser that is rebuilt at
-every participation: with an optimiser that normalises its steps, such as Adam, the decay moves
+in the threat model, since the user vector and the item table together score every item for the
+user. Rank on the device when a private head or user vector is to stay private: the scores of a
+known candidate list, returned to the server, can determine it when the score is linear in it
+(Section~\ref{sec:method-threat}). Do not implement an L2 penalty on a sparsely accessed
+embedding table as the weight decay of a client optimiser that is rebuilt at every participation
+and adds the decay to the gradient of the whole table: with an optimiser that normalises its
+steps, such as Adam, the decay moves
 every row the client did not use, and after averaging it can collapse the shared table
 (Section~\ref{sec:disc-threats}). Score a popularity reference on the same candidate lists and
 check the scale of the shared item table against its initial scale, because a shared part that
@@ -343,10 +368,11 @@ because the failure mode is silent.
 
 \paragraph{The optimiser defect and the superseded runs.} The three BPR-family runs of the
 earlier version of this thesis were trained with an L2 term implemented as the weight decay of
-the client optimiser, Adam, which was rebuilt at every participation. Because Adam normalises the
-size of each step, the decay moved every item row that a client had not used toward zero by
-about one learning rate per coordinate at every step, from the first step of each participation,
-and after averaging
+the client optimiser, Adam, which was rebuilt at every participation. Because a freshly built
+Adam divides each coordinate of the gradient by its own magnitude, the first step of each
+participation moved every coordinate of an item row that the client had not used toward zero by
+close to one learning rate, unless the coordinate was already small
+(Section~\ref{sec:method-baseline}), and after averaging
 the shared item table collapsed. In the saved models of two of the runs, the Baseline and the
 Adaptive run, the mean absolute value of the item table was \CollRatioBaselineBest{} and
 \CollRatioAdaptiveBest{} of its initial scale at the round selected as best, and
@@ -393,8 +419,11 @@ no edge rule, and the learning-rate range was extended only once, so for every c
 optimum may lie outside the grid. The
 region of the grid was set by someone who had seen test-item numbers of exploratory runs, of
 the popularity reference and, for PFedRec, of the cited run; the selection within the grid used the validation item only
-(Section~\ref{sec:setup-tuning}). The test numbers therefore carry no selection on the test item
-but are conditional on that region.
+(Section~\ref{sec:setup-tuning}). Inside the registered grid the test numbers therefore carry no
+selection on the test item, but they are conditional on a region that was chosen with knowledge
+of earlier test-item numbers, and the size of any selection bias that enters through that choice
+is unknown. The three seeds change the training and not the held-out items, which are the same
+interactions in every run.
 
 \paragraph{The Baseline at the level of the popularity reference.} By the registered rule the
 Baseline is below ItemPop on all users, by a difference smaller than 0.01 \ndcg{}, and below it on
@@ -407,8 +436,9 @@ Baseline rose over the rounds, from \RevBaselineLossFirst{} at round~1 to betwee
 \RevBaselineLossLastMin{} and \RevBaselineLossLastMax{} at the last round, a rise that was not
 analysed. The thesis therefore reads the Baseline as being at about the level of the popularity
 reference on all users, not as firmly below it. For H2 this means that Personalized is compared
-with a model at about the level of popularity on all users, so the support of H2 says nothing about a private vector
-against a learned shared user representation. For the placement comparison it means that the
+with a model at about the level of popularity on all users, so the support of H2 cannot be read
+as a result about a private vector against a learned shared user representation: whether the
+averaged rows of the Baseline amount to one was not measured. For the placement comparison it means that the
 difference between PFedRec and the Baseline is almost entirely the margin of PFedRec over
 popularity (Table~\ref{tab:rev-floor}).
 Whether the level of the Baseline is a property of the all-global placement at this

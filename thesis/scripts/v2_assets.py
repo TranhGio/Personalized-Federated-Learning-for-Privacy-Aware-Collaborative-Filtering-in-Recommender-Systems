@@ -761,6 +761,20 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
     add("RevTuningPoints", str(len(data.tuning)), "TUNING_TABLE.csv rows (valid tuning points)")
     add("RevGridPointsRegistered", str(sum(1 for r in data.tuning if r["extension"] == "")),
         "TUNING_TABLE.csv rows with empty extension (registered grid, before the edge rule)")
+    # Baseline and Personalized at the grid points they share: a description on the validation item of
+    # the tuning seed, added after the results were known (Section 6.4); it decides nothing.
+    matched = matched_tuning_differences(data, "baseline", "personalized")
+    matched_src = ("TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same "
+                   "hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed)")
+    add("RevMatchedGridPoints", str(len(matched)), matched_src + ": number of shared points")
+    add("RevMatchedPersonalizedHigher", str(sum(1 for d in matched.values() if d > 0)),
+        matched_src + ": points with a positive difference")
+    for c in ("baseline", "personalized"):
+        point = str(data.selected["selected"][c]["point"])
+        if point not in matched:
+            raise V2IntegrityError(f"the selected point {point} of {c} is not a shared grid point")
+        add(f"RevMatchedDiffAt{MACRO_CONFIG[c]}Sel", signed(matched[point]),
+            matched_src + f": at the point selected by {c} ({point})")
     for c in CONFIGS:
         sel = data.selected["selected"][c]
         mc = MACRO_CONFIG[c]
@@ -1324,6 +1338,39 @@ def _tuning_row(data: V2Data, c: str, point: str) -> Dict[str, str]:
     return hits[0]
 
 
+def matched_tuning_differences(data: V2Data, a: str, b: str) -> Dict[str, float]:
+    """Validation NDCG@10 of ``b`` minus ``a`` at the grid points the two configurations share.
+
+    Two points are the same when they have the same number of local epochs, learning rate and
+    item aggregation rule. The differences are a description on the validation item of the tuning
+    seed (one seed, the item the selection used); they are not a registered comparison.
+
+    Parameters
+    ----------
+    data : V2Data
+        The checked files.
+    a, b : str
+        Two configurations of ``TUNING_TABLE.csv`` with the same grid.
+
+    Returns
+    -------
+    Dict[str, float]
+        ``{point name: valid_ndcg10(b) - valid_ndcg10(a)}``, one entry per shared point.
+    """
+    def keyed(c: str) -> Dict[Tuple[str, str, str], Dict[str, str]]:
+        rows = [r for r in data.tuning if r["configuration"] == c]
+        table = {(r["hp_local_epochs"], r["hp_lr"], r["item_aggregation"]): r for r in rows}
+        if not rows or len(table) != len(rows):
+            raise V2IntegrityError(f"TUNING_TABLE.csv: the grid points of {c} are not unique")
+        return table
+
+    rows_a, rows_b = keyed(a), keyed(b)
+    if set(rows_a) != set(rows_b):
+        raise V2IntegrityError(f"TUNING_TABLE.csv: {a} and {b} do not share one grid")
+    return {rows_a[k]["point"]: float(rows_b[k]["valid_ndcg10"]) - float(rows_a[k]["valid_ndcg10"])
+            for k in sorted(rows_a)}
+
+
 def _grid_ends(c: str, sel: Dict[str, Any]) -> str:
     names = {"local_epochs": "$K$", "lr": "lr", "lr_eta": r"$\eta$"}
     parts = []
@@ -1651,7 +1698,7 @@ def _table_t_seeds(data: V2Data) -> Tuple[str, str, str]:
         return ([_pair(row), GROUP_WORD[row["group"]], pexact(registered_p(row)[0])]
                 + [signed(float(row[f"d_seed{s}"])) for s in SEEDS]
                 + [signed(float(row["t_over_seeds"]), 2), pfmt(float(row["p_t_over_seeds"]))])
-    header = (r"Comparison & Users & $p$ (Holm, exact) & " + " & ".join(rf"$D_{{{s}}}$" for s in SEEDS)
+    header = (r"Comparison & Users & $p$ (Holm) & " + " & ".join(rf"$D_{{{s}}}$" for s in SEEDS)
               + r" & $t$ & $p$ of $t$")
     body = _tabular("llrrrrrr", header, _blocked(data, 8, cells))
     return ("tab_rev_t_seeds.tex", body,

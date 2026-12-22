@@ -596,6 +596,10 @@
 \newcommand{\RevNDense}{2,909}  % MAIN_TABLE.csv n_users, group=dense
 \newcommand{\RevTuningPoints}{150}  % TUNING_TABLE.csv rows (valid tuning points)
 \newcommand{\RevGridPointsRegistered}{120}  % TUNING_TABLE.csv rows with empty extension (registered grid, before the edge rule)
+\newcommand{\RevMatchedGridPoints}{30}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): number of shared points
+\newcommand{\RevMatchedPersonalizedHigher}{27}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): points with a positive difference
+\newcommand{\RevMatchedDiffAtBaselineSel}{\mbox{-0.0065}}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): at the point selected by baseline (k1_lr1.28_rowwise)
+\newcommand{\RevMatchedDiffAtPersonalizedSel}{+0.1228}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): at the point selected by personalized (k16_lr0.08_rowwise)
 \newcommand{\RevSelBaselineK}{1}  % SELECTED.json selected.baseline.settings.local_epochs
 \newcommand{\RevSelBaselineLr}{1.28}  % SELECTED.json selected.baseline.settings.lr
 \newcommand{\RevSelBaselineAgg}{row-wise}  % SELECTED.json selected.baseline.item_aggregation

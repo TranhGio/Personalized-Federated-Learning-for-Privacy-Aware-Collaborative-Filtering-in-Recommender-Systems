@@ -31,7 +31,8 @@ PFedRec \cite{zhang2023pfedrec}; and a blend between a private part and populati
 as in APFL \cite{deng2020apfl} and FedTHE \cite{jiang2023fedthe}. Published comparisons of these
 placements are hard to read across papers because the evaluation protocols differ in the
 participation fraction, in whether the client fine-tunes the item table before scoring, in the
-validation split, and in subtle leaks of the test item into training
+validation split, and in subtle leaks of the test item into training \cite{gui2026fedsc}; and
+they are reported on sampled candidate lists, whose metrics need not agree with exhaustive ones
 \cite{krichene2020sampled}.
 
 The setting that matters in practice is \emph{cross-device}: thousands of clients, one user per
@@ -67,7 +68,7 @@ The problem has three parts. First, the four placements must be compared on the 
 same protocol and the same per-user scoring, with the hyper-parameters of each method selected on
 held-out data and with more than one seed, so that within one model family the placement is the
 designed difference between runs and the differences can be tested. Second, the gap to the
-strongest published method
+published method selected for reproduction
 (PFedRec) must be treated as a measurement problem: the published number
 (\PublishedPfedrecNdcg{} \ndcg{} on MovieLens 1M) is obtained under a different protocol, so the
 contribution of the protocol elements that can be isolated here, the client-side post-tuning of
@@ -88,8 +89,8 @@ that makes the answer reproducible. The specific objectives are:
   \item to implement four federated CF methods, one per placement, on a common framework with a
         common data split, candidate lists and scoring routine;
   \item to compare them on \ndcg{} and \hr{} over the full population, overall and by user
-        activity group, with registered paired per-user tests on scores averaged over three
-        seeds;
+        activity group, with registered paired per-user tests on \ndcg{} averaged over three
+        seeds (the differences in \hr{} are descriptive);
   \item to measure, rather than assume, the contribution of post-tuning and its
         negative-sampling pool to the gap between the PFedRec reproduction and its published
         number, and to name the components that remain unresolved;

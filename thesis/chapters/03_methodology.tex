@@ -116,16 +116,30 @@ with $d=\RevDimBpr$, trained with the BPR loss \cite{rendle2009bpr}
   \label{eq:bpr}
 \end{equation}
 where $\mathcal{N}_u(i)$ holds \RevNegativesBpr{} negative per positive, drawn afresh at every
-batch of every local epoch. The client trains with Adam, built anew at every participation, and with dropout
+batch of every local epoch. The implementation minimises the mean, over the pairs of a
+mini-batch, of $-\log\big(\sigma(\hat{s}_{ui} - \hat{s}_{uj}) + 10^{-10}\big)$: the constant
+inside the logarithm bounds the loss of a pair and lets its gradient vanish when the positive is
+scored far below the negative, and the training losses reported in Section~\ref{sec:res-main}
+are averages of this quantity. The client trains with Adam \cite{kingma2015adam}, built anew at
+every participation, and with dropout
 \RevDropout{} on the user and item vectors. The loss has no L2 term in the revised protocol. In
 the earlier runs of the three BPR-family methods the term was implemented as the weight decay of
-this optimiser; since Adam normalises the size of each step and the optimiser was rebuilt at
-every participation, the decay moved every item row a client had not used toward zero by about
-one learning rate per coordinate at every step, from the first step of each participation. After
+this optimiser, which was rebuilt at every participation. At the first step of a participation,
+a coordinate $x$ of an item row that the client had not used has the decay term $\lambda x$ as
+its only gradient (the proximal term of these runs is zero there, because the client starts from
+the received table), and a freshly built Adam divides a gradient by its own magnitude: the step
+moves $x$ toward zero by the learning rate times $\lambda|x|/(\lambda|x|+\epsilon)$, where
+$\lambda$ is the decay coefficient ($10^{-5}$ in these runs) and $\epsilon$ the stability
+constant of Adam ($10^{-8}$). This is close to one learning rate unless $|x|$ is of the order of
+$\epsilon/\lambda$ or smaller. In the later steps of a participation that has more than one, the
+update depends on the running moments of the optimiser, and the proximal term pulls the
+coordinate back toward the received value. After
 averaging, the shared item
 table shrank toward zero: in the best-round states saved by the earlier Baseline and Adaptive
-runs its mean absolute value was \CollRatioBaselineBest{} and \CollRatioAdaptiveBest{} of its
-initial scale (Section~\ref{sec:disc-threats}\supersededref{ and
+runs its mean absolute value was \CollRatioBaselineBest{} and \CollRatioAdaptiveBest{} of the
+mean absolute entry expected at its Xavier-uniform initialisation; for any table, this expected
+value is called its initial scale below
+(Section~\ref{sec:disc-threats}\supersededref{ and
 Appendix~\ref{app:superseded}}).
 
 Every parameter is global. A client changes only its own row of the user table, so it sends
@@ -272,8 +286,10 @@ reported descriptively.
 
 \paragraph{What is transmitted.} The global part (\RevParamsGlobalAdaptive{} parameters) and, in
 addition, the user vector $\pu$ (\RevDimBpr{} floats) as the client's contribution to the
-prototype: \RevParamsUploadAdaptive{} values per participation, while \RevParamsPrivateAdaptive{}
-parameters stay on the device. The second upload is what distinguishes this placement from
+prototype: \RevParamsUploadAdaptive{} values per participation. \RevParamsPrivateAdaptive{}
+parameters reside on the device and are never overwritten by the server; the \RevDimBpr{}
+entries of $\pu$ are among them, and a copy of them is uploaded, unchanged, at every
+participation and averaged into the prototype. The second upload is what distinguishes this placement from
 Personalized in the threat model.
 
 \section{Offline Re-scoring and Counterfactual Heads}
@@ -361,26 +377,64 @@ every message it receives, and tries to infer the users' interactions and prefer
 are honest. No secure aggregation is deployed in any run of this thesis, so the server sees
 every client's upload individually.
 
+\paragraph{Scope: the messages of training.} The channels listed below are those of training.
+The evaluation is an instrument of the simulation and lies outside the threat model. The
+simulator is not a deployment: in both executions of the runs (Section~\ref{sec:setup-impl}) the
+server side can read the data split and the clients' private state, which the Flower simulation
+keeps in files on the same host and the single-process execution in its own memory; and, to
+compute the ranks, it receives from every scored client, in all four methods, the scores of that
+client's 100 candidates on each held-out list. A deployed server would not know the held-out items and
+could not evaluate in this way, and it should not receive such scores either. For a score that
+is linear in the private parameters once the shared ones are known, the scores of 100 candidates
+are 100 linear equations in those parameters: in PFedRec the $d=\RevDimPfedrec$ weights of the
+head (its bias $b$ is shared and so known to the server), in Personalized the \RevDimBpr{}
+entries of $\pu$ and the user bias $b_u$ (the global bias and the item biases are shared). The
+scores determine these parameters whenever the item rows of the list, with a column of ones for
+$b_u$, have full column rank. A head or a user vector that is never uploaded is therefore
+private only as long as its scores are not returned; a deployment has to rank on the device. No
+recovery of private parameters from scores was attempted on the trained models of this thesis.
+
 \paragraph{Leakage channels per placement.}
 \begin{itemize}[leftmargin=2em]
   \item \emph{All-global:} the participating user's row of the user table (vector and bias),
         and the update of the item table.
-  \item \emph{Private user vector:} the item-table update only.
+  \item \emph{Private user vector:} the item-table update (with the item biases and the global
+        bias).
   \item \emph{Private head:} the item-table update and the scalar head bias; the head weights
         never leave the device.
   \item \emph{Blend with population knowledge:} the item-table update \emph{and} the
         user vector $\pu$, uploaded as the prototype contribution.
 \end{itemize}
+In every method a training reply also carries the client's identifier, its number of training
+positives and its mean training loss. The number of positives is the size of the user's training
+history; the server uses it as the aggregation weight in the BPR-family methods.
+
 The item-table update is common to all placements and carries user-dependent information. Its
 data-gradient part is non-zero only on the rows of the user's positives and sampled negatives,
-but what is uploaded is the parameter change after the local optimiser. Under the revised
-protocol no method uses weight decay and every client builds a fresh optimiser at each
+but what is uploaded is the client's copy of the table after the local optimiser. Under the
+revised protocol no method uses weight decay and every client builds a fresh optimiser at each
 participation, so in the three BPR-family methods, as in PFedRec, only the rows used in training
-(the positives and the sampled negatives) change. How accurately a server could recover the
-interaction set from such an update is not quantified in this thesis. Secure aggregation
-\cite{bonawitz2017secagg} would reveal only the sum over the sampled clients. A user-vector
+(the positives and the sampled negatives) change. In every method the server receives the
+client's copy of the table and knows the table it sent, so it can read off the rows that the
+client changed, its positives and sampled negatives together; the row-wise aggregation rule,
+which every selected BPR-family configuration uses (Section~\ref{sec:res-selection}), computes
+exactly this set for each client as part of the aggregation. How accurately a server could
+recover the interaction set from such an update is not quantified in this thesis. Secure
+aggregation \cite{bonawitz2017secagg} computes sums. With the plain mean the server would see the
+weighted sum over the sampled clients; the row-wise rule also needs, for every row, the sum of
+the weights of the clients that changed it, which reveals how much weight changed each row. Under
+either rule a row that a single client of the round changed is not mixed with other changes: the
+server can recover the row's change, which is that client's (exactly under the row-wise rule and
+under the plain mean with uniform weights, up to the client's weight otherwise), though not,
+from the sums alone, which client made it. Only the row-wise weight sum also tells the server
+that a single client changed the row (as a count with uniform weights), and together with the
+numbers of positives sent in the replies it can point to that client. A user-vector
 upload is not specific to the adaptive placement: in the all-global baseline each client sends
-its own row of the shared user table. Relative to Personalized and PFedRec,
+its own row of the shared user table. The all-global baseline also sends user vectors down: the
+user table belongs to the global state of \RevParamsGlobalBaseline{} parameters that the server
+sends to every sampled client, so each sampled client receives the rows of all users. With honest
+clients this is not a channel to the adversary considered here, but it is a property of the
+placement. Relative to Personalized and PFedRec,
 which upload no user vector, the adaptive placement adds this channel. Secure aggregation of
 the item table does not mitigate it. Applied to the prototype contributions it would hide an
 individual $\pu$, since the server needs only their weighted sum; in the all-global baseline it
@@ -391,8 +445,14 @@ clients still reveals it.
 participating client per round, counted in parameters from the revised-protocol methods
 (Section~\ref{sec:method-methods}) and converted to bytes at four bytes per float32 parameter
 (Table~\ref{tab:rev-params-comm}); the sizes were not
-measured on the wire. No empirical attack is run. What the server can do with an uploaded user
-vector is already known: with $\pu$ and its own item table it can rank every item by
-$\pu^\top\qi$ and read the user's taste directly \cite{singhal2021fedrecon}, and the thesis
+measured on the wire, and the count covers the model values of the upload only, not the fields
+that accompany them nor the download. No empirical attack is run. What the server can do with an
+uploaded user vector is already known \cite{singhal2021fedrecon}: with $\pu$ and its own item
+table it can compute $\pu^\top\qi$ for every item. In the all-global baseline, where the server
+also holds the user bias and the item biases, this gives the model's own ranking for that user.
+In the adaptive method it gives the collaborative-filtering term with the unblended vector; the
+score that the client uses also passes through the blend with the prototype, the private network
+and the private fusion layer (Equation~\ref{eq:dual}), so the server's ranking is a proxy
+whose agreement with the client's ranking was not measured. The thesis
 treats that channel as a property of the placement rather than as something to demonstrate
 again.

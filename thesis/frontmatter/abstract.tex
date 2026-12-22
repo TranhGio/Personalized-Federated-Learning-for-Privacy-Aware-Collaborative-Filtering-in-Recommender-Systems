@@ -27,12 +27,12 @@ time lowers \ndcg{} by \AbsDeltaHeadGlobalHead, and neither a common mixing weig
 held-out item excluded from the negatives, as in the released code, changes \ndcg{} by
 \PtContrastEOne{} relative to clean negatives, entirely from \PtContrastEOneNonZero{} users;
 Gui et al.\ (2026) reported the leak earlier. Third, a cold-state
-evaluation error was found and fixed (re-created on this run, fresh heads score
+error of an earlier evaluation was found and fixed (re-created on this run, fresh heads score
 \NdcgHeadRandom); cache-miss counters, validity records and an offline re-scoring tool detect
 it.
 
 % reg:PLACE-short
-Under a revised protocol (three seeds, registered paired tests), at the configurations selected
+Under a revised protocol (three seeds, registered tests), at the configurations selected
 on a validation item, PFedRec has the highest mean (\RevNdcgPfedrec{} \ndcg) and is higher
 than Personalized and the Baseline, a difference not attributable to the placement alone;
 % reg:H2-short
@@ -44,9 +44,10 @@ and H1 is refuted: Adaptive (\RevNdcgAdaptive) is below Personalized and PFedRec
 and on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items;
 not cold-start users). Untested explanations: the blend's pull to the mean, a
 \RevParamsPersonalMlp-parameter per-user network; Adaptive's user-vector upload adds a leakage
-channel. The study has one dataset, two protocols (the original with one seed and a declared
-leak) and configurations at grid ends. The tested blends of private heads with their mean did not
-help; federated results must report the scored client state and the negative pool.
+channel. Limits: one dataset, two protocols (the original: one seed, a declared
+leak), grid-end configurations. On that PFedRec model, no tested common weight or rule
+improved overall \ndcg{}; federated results must report the scored client state and the
+negative pool.
 
 \smallskip
 {\raggedright\noindent\textbf{Keywords:} federated learning; recommender systems; collaborative

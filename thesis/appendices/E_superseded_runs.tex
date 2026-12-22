@@ -21,11 +21,18 @@ Nothing else in the thesis depends on this appendix.
 protocol, the L2 term of the BPR loss was implemented as the weight decay of the Adam optimiser,
 and the optimiser was built anew at every participation of a client. Weight decay of this kind
 adds a term proportional to each parameter to its gradient, for every row of the item table,
-including the rows of items that the client did not use. Adam normalises the size of each step,
-and a freshly built Adam divides each coordinate of the gradient by its own magnitude already at
-its first step, so every such row moved toward zero
-by about one learning rate per coordinate at every step, from the first step of each
-participation, whatever the strength of the decay. After the server averaged the item tables of the clients of a round, the shared
+including the rows of items that the client did not use. A freshly built Adam
+\cite{kingma2015adam} divides each coordinate of the gradient by its own magnitude already at
+its first step. At that step the only gradient of a coordinate $x$ of such a row is the decay
+term $\lambda x$ (the proximal term of these runs is zero there, because the client starts from
+the received table), so the step moves $x$ toward zero by the learning rate times
+$\lambda|x|/(\lambda|x|+\epsilon)$, with $\lambda$ the decay coefficient ($10^{-5}$) and
+$\epsilon$ the stability constant of Adam ($10^{-8}$): close to one learning rate, almost
+independently of $\lambda$, as long as $|x|$ is well above $\epsilon/\lambda$, and less below
+that. In the later steps of a participation that has more than one, the update depends on the
+running moments of the optimiser and the proximal term pulls the coordinate back toward the
+received value; a coordinate can also pass through zero. With one local epoch and batches of 256
+examples, only the users with more than 256 training items took a second step. After the server averaged the item tables of the clients of a round, the shared
 item table shrank toward zero, round after round. A regression test of each BPR-family module
 shows the mechanism on the code: with the decay in the optimiser, as in these runs, one
 participation changes every row of the item table; with the decay restricted to the rows in the
@@ -35,7 +42,10 @@ the record of this thesis, pointed to the mechanism first.
 
 \paragraph{Evidence.} Table~\ref{tab:collapse} gives the scale of the shared item table in the
 global states that two of the runs saved, at their best and at their last round: the mean
-absolute value of its entries and its ratio to the initial scale (\CollInitScale). In both runs
+absolute value of its entries and its ratio to the initial scale (\CollInitScale), which is the
+mean absolute entry expected for a Xavier-uniform table of this shape, the initialisation of the
+three modules; no state of round~0 was saved, so the reference is this expectation and not a
+measured table. In both runs
 the table is between \CollRatioBaselineBest{} and \CollRatioAdaptiveLast{} of its initial scale,
 and all four states read as collapsed. In the same saved states the user table of the Baseline
 stayed at its initial scale (mean absolute value \CollBaselineUserBest{} at the best round against
@@ -47,7 +57,8 @@ initialisation.
 \begin{table}[H]
   \caption{Shared item table of the original-protocol Baseline and Adaptive runs: mean absolute
   value of its entries in the saved best-round and last-round states and its ratio to the initial
-  scale (\CollInitScale); the reading rule was fixed before the check.}
+  scale (\CollInitScale, the mean absolute entry expected at the Xavier-uniform initialisation;
+  not a measured state of round~0); the reading rule was fixed before the check.}
   \label{tab:collapse}
   \centering\small
   \fittable{\input{tables/tab_collapse}}
@@ -123,10 +134,15 @@ they are shown because they belonged to the same comparison.
 which the run data correct in two places. They record \RunManifestTrainNegatives{} training
 negatives for every run, where the BPR clients used one
 (Table~\ref{tab:superseded-hyperparams}). And they record the final evaluation round
-\RunFinalEvalRound{} for every run, but the server of the Baseline did not pass it to its
-clients; since the candidate lists of the original protocol depend on the round index of the
-evaluation (Section~\ref{sec:setup-protocol}), the Baseline was scored on another draw of the
-candidate lists than the other methods.
+\RunFinalEvalRound{} for every run, but the server of the Baseline passed no round index to its
+clients, neither for training nor for evaluation, so its clients used the same index at every
+round. The candidate lists of the original protocol are drawn from the user and the round index
+of the evaluation (Section~\ref{sec:setup-protocol}), and so are the training negatives of the
+Baseline module. Each user of the Baseline run was therefore ranked against one list of 99
+negatives at every round and at the final evaluation, where the other methods, whose modules
+passed the index, used the lists of index \RunFinalEvalRound. The clients of the Baseline run
+also drew the same sequence of training negatives at every participation, paired with the
+positives in a newly shuffled order.
 
 \paragraph{The final local pass of the Adaptive run.} After the best round was restored, every
 client of the Adaptive run ran one ordinary local pass without the proximal term, in which its

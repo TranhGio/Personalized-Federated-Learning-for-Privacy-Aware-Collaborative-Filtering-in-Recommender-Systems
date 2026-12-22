@@ -542,6 +542,20 @@ def test_chapter5_review_macros(committed):
     assert values["RevTuningPredictionsRefuted"] == "4"
 
 
+def test_matched_grid_macros(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    assert values["RevMatchedGridPoints"] == "30"
+    assert values["RevMatchedPersonalizedHigher"] == "27"
+    assert values["RevMatchedDiffAtBaselineSel"] == r"\mbox{-0.0065}"       # k1_lr1.28_rowwise
+    assert values["RevMatchedDiffAtPersonalizedSel"] == "+0.1228"            # k16_lr0.08_rowwise
+    diffs = v2_assets.matched_tuning_differences(committed, "baseline", "personalized")
+    assert len(diffs) == 30 and sorted(p for p, d in diffs.items() if d <= 0) == [
+        "k1_lr0.005_mean", "k1_lr0.005_rowwise", "k1_lr1.28_rowwise"]
+    # PFedRec has another third axis (the item-rate factor), so it has no grid to share with a BPR method
+    with pytest.raises(v2_assets.V2IntegrityError, match="not unique"):
+        v2_assets.matched_tuning_differences(committed, "baseline", "pfedrec")
+
+
 def test_tuning_refuted_count_is_read_from_the_record():
     text = (ROOT / "results/federated_v2/tuning_seed7/RESULT.md").read_text(encoding="utf-8")
     assert v2_assets.tuning_predictions_refuted(text) == ["D2", "D4b", "D5", "D8"]
@@ -557,10 +571,11 @@ def test_exact_p_format():
     assert v2_assets.pexact(0.0) == r"$<10^{-300}$"
 
 
-def test_t_seeds_table_carries_the_exact_holm_p(committed):
+def test_t_seeds_table_carries_the_unbounded_holm_p(committed):
     body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_t_seeds.tex"]
     lines = body.splitlines()
-    assert "$p$ (Holm, exact)" in lines[2]
+    assert "$p$ (Holm) &" in lines[2]                            # normal approximation: not "exact"
+    assert "exact" not in lines[2]
     rows = [ln for ln in lines if " $-$ " in ln and ln.endswith("\\\\")]
     assert len(rows) == 22
     persp = next(ln for ln in rows if ln.startswith("Adaptive $-$ Personalized & sparse"))

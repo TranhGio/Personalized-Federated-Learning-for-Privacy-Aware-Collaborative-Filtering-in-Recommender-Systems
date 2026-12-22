@@ -11,8 +11,9 @@ line `% reg:<id>`; `thesis/scripts/lint_tex.py` checks the tags against this tab
 - Numbers are written here as in the record; the sources use the generated macros.
 - The sentences `TUNE-*` are the fixed sentences of the tuning registration (its section 7.6).
 - Readings declared (each differs from how the record itself places or prints the sentence):
-  1. p values below 10⁻¹⁰ are printed as that bound in the prose (house style of the thesis); the exact
-     Holm-adjusted values of the record are in a table of Appendix F.
+  1. p values below 10⁻¹⁰ are printed as that bound in the prose (house style of the thesis); the
+     Holm-adjusted values of the record, without that bound (Wilcoxon, normal approximation), are in a table
+     of Appendix F.
   2. `FLOOR-above` compresses the eight registered sentences (one per configuration and group, each with its
      numbers) into one sentence; the eight differences and intervals are in the table of the floor comparisons.
   3. `H2-groups` is composed from the three reported rows of the record's H2 table; the record has no fixed

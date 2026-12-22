@@ -212,11 +212,13 @@ not an ablation of a single factor.
 
 \paragraph{Selection and the test item.} The validation score of a selected point is the
 largest of many scores on the same items and is optimistic; it is not reported as the
-performance of a method. The test numbers of the final runs carry no such selection, since they
-come from other seeds and the test item was never used for a choice. The region of the grid,
-however, was set by someone who had seen test-item numbers of exploratory runs and of the
-popularity reference and, for PFedRec, those of the cited run, whereas the selection inside the
-grid used the validation item only; the test numbers are conditional on that region.
+performance of a method. The test numbers of the final runs are not selected in this way: inside
+the registered grid every choice used the validation item only, and the final runs use other
+seeds. The seeds change the training, not the held-out items, which are the same interactions
+in every run. The region of the grid was set by someone who had seen test-item numbers of
+exploratory runs and of the popularity reference and, for PFedRec, those of the cited run. The
+test numbers are therefore conditional on that region, and the size of any selection bias that
+enters through its choice is unknown.
 
 \section{Implementation}
 \label{sec:setup-impl}
@@ -338,9 +340,11 @@ recorded aggregate to within $10^{-14}$. The run without calibration has no such
 revised-protocol runs were checked by their second execution (Section~\ref{sec:setup-impl}).
 
 \paragraph{A safeguard added with the revised protocol.} The checks above concern the private
-part; a shared part that has not trained can still give plausible numbers. Every table of the
-revised protocol therefore carries a popularity reference, ItemPop, scored on the same lists as
-every method. A reference of this kind, scored on the lists of the original protocol, exposed the
+part; a shared part that has not trained can still give plausible numbers. The revised protocol
+therefore scores a popularity reference, ItemPop, on the same lists as every method, and compares
+every configuration with it (Tables~\ref{tab:rev-main} and~\ref{tab:rev-floor}). The reference is
+a diagnostic, not a proof in either direction: a model can train and still score below it. A
+reference of this kind, scored on the lists of the original protocol, exposed the
 optimiser defect, and a check of the scale of the saved item tables of the earlier Baseline and
 Adaptive runs confirmed it: at their best round, the mean absolute value of the table was \CollRatioBaselineBest{} (Baseline) and
 \CollRatioAdaptiveBest{} (Adaptive) of its initial scale (Section~\ref{sec:disc-threats}). The
