@@ -43,6 +43,7 @@ import torch.optim as optim
 # torch_gen() instances seeded via the four-tier SHA-256 derivation in
 # fedrec_foundation.rng (see FND-06 + CR-3).
 from fedrec_foundation.rng import np_rng, torch_gen  # noqa: F401 (torch_gen kept for parity)
+from fedrec_foundation.sparse_decay import apply_row_sparse_weight_decay
 
 from federated_adaptive_personalized_cf.dataset import load_partition_data
 from federated_adaptive_personalized_cf.models import (
@@ -373,6 +374,7 @@ def train_basic_mf(
     exclude_items: Optional[Iterable[int]] = None,
     rng: Optional[np.random.Generator] = None,
     is_cold_round: bool = False,
+    legacy_dense_weight_decay: bool = False,
 ) -> float:
     """Train BasicMF model with MSE loss.
 
@@ -386,7 +388,13 @@ def train_basic_mf(
     model.train()
 
     criterion = MSELoss()
-    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    # Weight decay is added by hand after ``backward`` (see the training loop):
+    # optimizer-level decay would also move the item rows this client did not use.
+    optimizer = optim.Adam(
+        model.parameters(),
+        lr=lr,
+        weight_decay=weight_decay if legacy_dense_weight_decay else 0.0,
+    )
 
     total_loss = 0.0
     num_batches = 0
@@ -418,6 +426,10 @@ def train_basic_mf(
 
             optimizer.zero_grad()
             loss.backward()
+            # L2 only on what this step used: embedding rows in the batch, and
+            # the dense layers as with ordinary weight decay.
+            if not legacy_dense_weight_decay:
+                apply_row_sparse_weight_decay(model, weight_decay)
             optimizer.step()
 
             epoch_loss += loss.item()
@@ -458,6 +470,7 @@ def train_bpr_mf(
     exclude_items: Optional[Iterable[int]] = None,
     rng: Optional[np.random.Generator] = None,
     is_cold_round: bool = False,
+    legacy_dense_weight_decay: bool = False,
 ) -> float:
     """Train BPRMF model with BPR loss (Phase 4 cross-device contract).
 
@@ -465,6 +478,13 @@ def train_bpr_mf(
     (cold-round alpha/contrastive override — no-op for plain BPRMF), and
     D-24 (gradient isolation for the ghost-table ``user_embeddings`` and
     ``user_bias`` LOCAL params).
+
+    ``weight_decay`` is applied only to what the step used: the embedding
+    rows in the batch, and the dense layers as with ordinary weight decay
+    (``fedrec_foundation.sparse_decay``). ``legacy_dense_weight_decay=True``
+    gives it to the optimizer as before 2026-12-15, which moves every item
+    row toward zero at each step, used or not; it exists only to reproduce
+    runs made before the fix.
     """
     model.to(device)
     model.train()
@@ -479,7 +499,13 @@ def train_bpr_mf(
         from federated_adaptive_personalized_cf.models.losses import InfoNCEContrastiveLoss
         contrastive_loss_fn = InfoNCEContrastiveLoss(temperature=contrastive_tau)
 
-    optimizer = optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    # Weight decay is added by hand after ``backward`` (see the training loop):
+    # optimizer-level decay would also move the item rows this client did not use.
+    optimizer = optim.Adam(
+        model.parameters(),
+        lr=lr,
+        weight_decay=weight_decay if legacy_dense_weight_decay else 0.0,
+    )
 
     # BSL-05-style: seeded RNG (never touches np.random process-global state).
     if rng is None and run_seed is not None and user_idx is not None:
@@ -584,6 +610,10 @@ def train_bpr_mf(
 
             optimizer.zero_grad()
             loss.backward()
+            # L2 only on what this step used: embedding rows in the batch, and
+            # the dense layers as with ordinary weight decay.
+            if not legacy_dense_weight_decay:
+                apply_row_sparse_weight_decay(model, weight_decay)
             optimizer.step()
 
             _restore_non_user_rows(model, snapshots)
@@ -617,6 +647,7 @@ def train_dual_personalized(
     exclude_items: Optional[Iterable[int]] = None,
     rng: Optional[np.random.Generator] = None,
     is_cold_round: bool = False,
+    legacy_dense_weight_decay: bool = False,
 ) -> float:
     """Train DualPersonalizedBPRMF with the Phase 4 cross-device contract.
 
@@ -670,6 +701,7 @@ def train_dual_personalized(
             exclude_items=exclude_items,
             rng=rng,
             is_cold_round=is_cold_round,
+            legacy_dense_weight_decay=legacy_dense_weight_decay,
         )
     finally:
         # D-13 cleanup: restore the saved alpha so subsequent evaluation
@@ -706,6 +738,7 @@ def train(
         exclude_items=kwargs.get('exclude_items', None),
         rng=kwargs.get('rng', None),
         is_cold_round=kwargs.get('is_cold_round', False),
+        legacy_dense_weight_decay=bool(kwargs.get('legacy_dense_weight_decay', False)),
     )
     if model_type.lower() == "basic":
         return train_basic_mf(

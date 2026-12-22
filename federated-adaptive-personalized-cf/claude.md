@@ -87,6 +87,7 @@ Defaults: `num-server-rounds=50`, `local-epochs=12`, `model-type=dual`, `alpha-m
 - Per-user α is initialized from the heuristic on first call; subsequent rounds load from cache. Don't re-initialize blindly.
 - Next-gen techniques are LOCAL and auto-cached via `get_local_parameters() / set_local_parameters()`.
 - Early stopping monitors `sampled_ndcg@10` by default — change only if you know what you're trading off.
+- Weight decay is applied only to the embedding rows a client uses, and to the private dense layers as usual (`fedrec_foundation.sparse_decay`). `legacy-dense-weight-decay=true` restores the old optimizer-level decay, which pulled every unused item row toward zero at each participation; all runs before 2026-12-15 were trained with it.
 
 ## Factory (for sanity-checking α values)
 

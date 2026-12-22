@@ -1,0 +1,33 @@
+Pasted by the author on 2026-12-22 (output of `tail -n 30 .bug-investigation/baseline-user-rows.log` on bes-aimachine-02, prompt time 17:11:30):
+
+[user-rows] ok: seed 42 manifest verified
+[user-rows] ok: seed 43 manifest verified
+[user-rows] ok: seed 44 manifest verified
+
+[user-rows] == 1. probe: OWN on the first 200 users after T4, T1, T2, T5 (PASS/FAIL and timing only; writes nothing) (2026-12-22 17:10:08 +0700)
+[user-rows] preconditions: PASS
+[user-rows] T4 (bundle contract, client selection): PASS (0.0 s)
+[user-rows] T1 (identity by hash, manifest, RUN.json, CROSSCHECK.json): PASS (0.0 s)
+[user-rows] T2 (rows of users not in round 1 = rebuilt initial rows): PASS (0.3 s)
+[user-rows] T5 (finite tensors): PASS (0.0 s)
+[user-rows] T3 (OWN reproduces valid_rank and test_rank of per_user.csv, the first 200 users): PASS (0.1 s)
+[user-rows] probe timing: OWN 0.1 s for 200 users x 2 lists x 3 seeds; estimated OWN on every user 2 s; Block B about 3 x that = 5 s; probe total 0.5 s
+[user-rows] probe: PASS (nothing written)
+
+[user-rows] == 2. full analysis -> results/federated_v2/baseline_user_rows (2026-12-22 17:10:10 +0700)
+[user-rows] preconditions: PASS
+[user-rows] T4 (bundle contract, client selection): PASS (0.0 s)
+[user-rows] T1 (identity by hash, manifest, RUN.json, CROSSCHECK.json): PASS (0.0 s)
+[user-rows] T2 (rows of users not in round 1 = rebuilt initial rows): PASS (0.4 s)
+[user-rows] T5 (finite tensors): PASS (0.0 s)
+[user-rows] T3 (OWN reproduces valid_rank and test_rank of per_user.csv, every user): PASS (1.5 s)
+[user-rows] substituted tables S1, S2, S3: finite
+[user-rows] Block A: computed
+[user-rows] Block B: scored (3.1 s)
+[user-rows] statistics: computed
+[user-rows] written: ANALYSIS.json, PER_USER.csv.gz in results/federated_v2/baseline_user_rows (no number printed; read ANALYSIS.json)
+
+[user-rows] == 3. commit exactly the two output files and push (2026-12-22 17:10:20 +0700)
+[user-rows] pushed 8158166. On the laptop: git pull, then fill results/federated_v2/baseline_user_rows/RESULT.md from ANALYSIS.json.
+[user-rows] DONE 2026-12-22 17:10:25 +0700
+

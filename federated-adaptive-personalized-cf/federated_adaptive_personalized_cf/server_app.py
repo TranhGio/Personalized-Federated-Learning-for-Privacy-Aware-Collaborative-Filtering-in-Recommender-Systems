@@ -92,6 +92,7 @@ from fedrec_foundation.mode import (
 from fedrec_foundation.paths import data_derived
 from fedrec_foundation.paths import module_run_results_dir
 from fedrec_foundation.rng import server_rng
+from fedrec_foundation.sparse_decay import read_legacy_dense_weight_decay
 from fedrec_foundation.split import load_split_manifest
 # Phase 6 Plan 05: repo-root-anchored path + atomic write + dataclasses.replace.
 from fedrec_foundation.atomic import atomic_write_json
@@ -493,6 +494,7 @@ def main(grid: Grid, context: Context) -> None:
             "dropout": dropout,
             "lr": lr,
             "weight_decay": context.run_config.get("weight-decay", 1e-5),
+            "legacy_dense_weight_decay": read_legacy_dense_weight_decay(context.run_config),
             "dirichlet_alpha": context.run_config.get("alpha", 0.5),
             # Adaptive personalization config
             "alpha_min": alpha_min,
@@ -1455,6 +1457,8 @@ def main(grid: Grid, context: Context) -> None:
             "embedding_dim": embedding_dim,
             "dropout": dropout,
             "learning_rate": lr,
+            "weight_decay": float(context.run_config.get("weight-decay", 1e-5)),
+            "legacy_dense_weight_decay": read_legacy_dense_weight_decay(context.run_config),
             "split_learning": True,
             "global_params": ["item_embeddings.weight", "item_bias.weight", "global_bias"],
             "local_params": local_params_list,

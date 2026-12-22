@@ -27,6 +27,7 @@ Defaults in `pyproject.toml` (`num-server-rounds=10`, `local-epochs=5`, `embeddi
 - Negative sampling must exclude rated items.
 - Non-IID → training loss oscillates. Normal.
 - FedProx here regularizes **all** params (`L = L_task + (μ/2)·||w - w_server||²`), unlike split-learning variants which only regularize globals.
+- Weight decay is applied only to the embedding rows a client uses (`fedrec_foundation.sparse_decay`). `legacy-dense-weight-decay=true` restores the old optimizer-level decay, which pulled every unused item row toward zero at each participation; all runs before 2026-12-15 were trained with it.
 
 ## Expected (BPR-MF, 10 rounds, cross-device)
 

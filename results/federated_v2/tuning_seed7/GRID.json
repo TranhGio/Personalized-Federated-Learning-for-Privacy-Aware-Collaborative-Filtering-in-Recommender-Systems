@@ -1,0 +1,1036 @@
+{
+  "name": "protocol v2 tuning, seed 7, validation item only",
+  "seed": 7,
+  "rounds": 100,
+  "fraction_train": 0.1,
+  "eval_every": 5,
+  "edge_rule": {
+    "axis": "lr",
+    "factor": 4.0
+  },
+  "configurations": {
+    "baseline": {
+      "method": "baseline",
+      "fixed": {},
+      "id_format": "k{local_epochs}_lr{lr:g}_{item_aggregation}",
+      "points": [
+        {
+          "id": "k1_lr0.005_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.02_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.08_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.32_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.005_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.02_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.08_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.32_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.005_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.02_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.08_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.32_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        }
+      ]
+    },
+    "personalized": {
+      "method": "personalized",
+      "fixed": {},
+      "id_format": "k{local_epochs}_lr{lr:g}_{item_aggregation}",
+      "points": [
+        {
+          "id": "k1_lr0.005_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.02_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.08_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.32_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.005_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.02_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.08_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.32_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.005_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.02_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.08_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.32_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        }
+      ]
+    },
+    "pfedrec": {
+      "method": "pfedrec",
+      "fixed": {},
+      "id_format": "k{local_epochs}_lr{lr:g}_eta{lr_eta:g}",
+      "points": [
+        {
+          "id": "k1_lr0.025_eta80",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.025,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.025_eta20",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.025,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.1_eta80",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.1,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.1_eta20",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.1,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.4_eta80",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.4,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.4_eta20",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.4,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr1.6_eta80",
+          "set": {
+            "local_epochs": 1,
+            "lr": 1.6,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr1.6_eta20",
+          "set": {
+            "local_epochs": 1,
+            "lr": 1.6,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.025_eta80",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.025,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.025_eta20",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.025,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.1_eta80",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.1,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.1_eta20",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.1,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.4_eta80",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.4,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.4_eta20",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.4,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr1.6_eta80",
+          "set": {
+            "local_epochs": 4,
+            "lr": 1.6,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr1.6_eta20",
+          "set": {
+            "local_epochs": 4,
+            "lr": 1.6,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.025_eta80",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.025,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.025_eta20",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.025,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.1_eta80",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.1,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.1_eta20",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.1,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.4_eta80",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.4,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.4_eta20",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.4,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr1.6_eta80",
+          "set": {
+            "local_epochs": 16,
+            "lr": 1.6,
+            "lr_eta": 80
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr1.6_eta20",
+          "set": {
+            "local_epochs": 16,
+            "lr": 1.6,
+            "lr_eta": 20
+          },
+          "item_aggregation": "mean"
+        }
+      ]
+    },
+    "adaptive_sum": {
+      "method": "adaptive",
+      "fixed": {
+        "fusion_init": "sum"
+      },
+      "id_format": "k{local_epochs}_lr{lr:g}_{item_aggregation}",
+      "points": [
+        {
+          "id": "k1_lr0.005_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.02_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.08_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.32_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.005_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.02_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.08_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.32_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.005_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.02_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.08_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.32_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        }
+      ]
+    },
+    "adaptive_module": {
+      "method": "adaptive",
+      "fixed": {
+        "fusion_init": "module"
+      },
+      "id_format": "k{local_epochs}_lr{lr:g}_{item_aggregation}",
+      "points": [
+        {
+          "id": "k1_lr0.005_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.02_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.08_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k1_lr0.32_mean",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k1_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 1,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.005_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.02_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.08_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k4_lr0.32_mean",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k4_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 4,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.005_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.005_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.005
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.02_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.02_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.02
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.08_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.08_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.08
+          },
+          "item_aggregation": "rowwise"
+        },
+        {
+          "id": "k16_lr0.32_mean",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "mean"
+        },
+        {
+          "id": "k16_lr0.32_rowwise",
+          "set": {
+            "local_epochs": 16,
+            "lr": 0.32
+          },
+          "item_aggregation": "rowwise"
+        }
+      ]
+    }
+  }
+}

@@ -71,6 +71,8 @@ wandb/
 # Per-user embedding caches — regenerated each run; some dirs are multi-GB (a single
 # adaptive run cache hit 14GB). NEVER commit; a blind `git add -A` would brick the repo.
 .embedding_cache/
+# Protocol v2 Flower app: per-user private states of a run (large; stay on the machine that trained)
+.private_state/
 
 # Loose run/debug logs at repo root (large). Per-module .bug-investigation/*.log already ignored.
 /*.log
