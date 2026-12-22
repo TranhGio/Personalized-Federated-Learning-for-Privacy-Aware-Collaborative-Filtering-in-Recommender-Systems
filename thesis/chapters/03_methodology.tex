@@ -150,8 +150,10 @@ proximal term and weights each sampled client by its number of positives; the it
 are aggregated by one of the two rules of Section~\ref{sec:method-personalized}. The user table
 is always averaged over all clients of the round, as the all-global placement prescribes. Since
 only the owner changes its row, the row moves by the owner's aggregation weight times its local
-change, a small fraction of that change when \RevClientsPerRound{} clients share a round; how
-much user-specific signal the rows accumulate at the selected learning rate was not measured.
+change, a small fraction of that change when \RevClientsPerRound{} clients share a round; how far
+the rows moved at the selected configuration, and what their deviation from the mean row
+contributes to the ranking, are reported by a diagnostic registered after the test results were
+known (Section~\ref{sec:res-main}).
 This placement is the reference without a private part: its user vectors are averaged with
 copies that other clients never trained.
 

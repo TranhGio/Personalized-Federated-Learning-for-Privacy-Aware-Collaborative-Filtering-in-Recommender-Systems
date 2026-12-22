@@ -36,7 +36,11 @@ All code, result files and this document live in one repository:
         (\code{README.md}), its filled result file (\code{RESULT.md}), the plan of the fifteen runs
         (\code{PLAN.json}), one directory per run, \path{runs/<configuration>/seed<S>/}, with the
         result file and the per-user table of both executions of the run, and the analysis in
-        \path{analysis/}.
+        \path{analysis/};
+  \item \path{results/federated_v2/baseline_user_rows/}: the registration of the diagnostic on
+        the user rows of the Baseline (\code{README.md}), its filled result file
+        (\code{RESULT.md}) and its two outputs (\code{ANALYSIS.json}, \path{PER_USER.csv.gz}); its
+        tool is \path{scripts/thesis/v2_baseline_user_rows.py}.
 \end{itemize}
 
 \section{Runs and Registrations}
@@ -174,7 +178,14 @@ names a new directory under the copy; the statistics of Level~1 then take their 
 
 For the final runs of the revised protocol, the shared state of every round and the private
 state of every user at the end of each run are kept on the training machine, with a checksum
-file per run; no re-scoring of these models is reported in this thesis.
+file per run. The only re-scoring of these models reported in this thesis is the diagnostic on
+the user rows of the Baseline (Section~\ref{sec:res-main}). It reads the shared states of rounds
+1 and 100 of the three Baseline runs and refuses to run unless their hashes equal the recorded
+ones and the unchanged model reproduces the recorded rank of every user. It is run with the
+command of section 12 of its registration
+(\path{results/federated_v2/baseline_user_rows/README.md}), and it ran on the training machine
+with the library versions of the final runs (Python \RevSoftPython, PyTorch \RevSoftTorch, NumPy
+\RevSoftNumpy), as recorded in its \path{ANALYSIS.json}.
 
 \section{Software Versions}
 

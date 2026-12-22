@@ -704,3 +704,27 @@
 \newcommand{\CollInitScale}{0.019947}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].xavier_mean_abs (same in the four files)
 \newcommand{\CollBaselineUserBest}{0.015691}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[user_embeddings.weight].mean_abs
 \newcommand{\CollBaselineUserInit}{0.015676}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[user_embeddings.weight].xavier_mean_abs
+\newcommand{\RevRowsDSOne}{\mbox{-0.0109}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_bar (S1 - OWN, test, all users)
+\newcommand{\RevRowsCiSOne}{\mbox{[-0.0133, -0.0084]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.low / high
+\newcommand{\RevRowsDSOnePerSeed}{\mbox{-0.0114}, \mbox{-0.0095}, \mbox{-0.0117}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_seed (seeds 42, 43, 44)
+\newcommand{\RevRowsOwn}{0.2354}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.own_test_all_mean_over_seeds
+\newcommand{\RevRowsDSOneSparse}{+0.0006}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.sparse.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneSparse}{\mbox{[-0.0018, +0.0031]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.sparse.ci95_bind_low / high
+\newcommand{\RevRowsDSOneMedium}{\mbox{-0.0033}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.medium.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneMedium}{\mbox{[-0.0049, -0.0018]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.medium.ci95_bind_low / high
+\newcommand{\RevRowsDSOneDense}{\mbox{-0.0201}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.dense.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneDense}{\mbox{[-0.0248, -0.0153]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.dense.ci95_bind_low / high
+\newcommand{\RevRowsRankChanged}{0.6189}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.rank_change.all.share_changed.mean_over_seeds
+\newcommand{\RevRowsRMedian}{0.3681}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.r_median
+\newcommand{\RevRowsRMedianSparse}{0.0698}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.sparse.r_median
+\newcommand{\RevRowsRMedianMedium}{0.1928}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.medium.r_median
+\newcommand{\RevRowsRMedianDense}{1.0385}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.dense.r_median
+\newcommand{\RevRowsShareAboveOne}{0.2481}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.share_r_above_1
+\newcommand{\RevRowsNormRatioMedian}{1.0620}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.norm_ratio_median
+\newcommand{\RevRowsMeanAbsRatio}{1.5604}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.mean_abs_ratio
+\newcommand{\RevRowsMeanAbsRatioLight}{1.2945}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.mean_abs_ratio_light
+\newcommand{\RevRowsHeavyUsers}{364}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.users_heavy
+\newcommand{\RevRowsPredictionsTotal}{8}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions: number of registered predictions
+\newcommand{\RevRowsPredictionsHeld}{6}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == true
+\newcommand{\RevRowsPredictionsRefuted}{0}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == false
+\newcommand{\RevRowsPredictionsIndistinguishable}{2}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == indistinguishable

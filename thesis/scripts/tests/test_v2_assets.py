@@ -556,6 +556,38 @@ def test_matched_grid_macros(committed):
         v2_assets.matched_tuning_differences(committed, "baseline", "pfedrec")
 
 
+def test_user_rows_macros(committed):
+    values = dict((m[0], m[1]) for m in v2_assets.v2_macros(committed))
+    # RESULT.md of the diagnostic: case (iii), S1 - OWN on the test list, all users
+    assert values["RevRowsDSOne"] == r"\mbox{-0.0109}"
+    assert values["RevRowsCiSOne"] == r"\mbox{[-0.0133, -0.0084]}"
+    assert values["RevRowsDSOnePerSeed"] == r"\mbox{-0.0114}, \mbox{-0.0095}, \mbox{-0.0117}"
+    assert values["RevRowsOwn"] == values["RevNdcgBaseline"] == "0.2354"
+    assert values["RevRowsDSOneSparse"] == "+0.0006" and values["RevRowsDSOneDense"] == r"\mbox{-0.0201}"
+    assert values["RevRowsCiSOneDense"] == r"\mbox{[-0.0248, -0.0153]}"
+    assert values["RevRowsRankChanged"] == "0.6189"
+    assert values["RevRowsRMedian"] == "0.3681" and values["RevRowsRMedianDense"] == "1.0385"
+    assert values["RevRowsShareAboveOne"] == "0.2481" and values["RevRowsHeavyUsers"] == "364"
+    assert values["RevRowsMeanAbsRatio"] == "1.5604" and values["RevRowsMeanAbsRatioLight"] == "1.2945"
+    assert (values["RevRowsPredictionsTotal"], values["RevRowsPredictionsHeld"],
+            values["RevRowsPredictionsRefuted"], values["RevRowsPredictionsIndistinguishable"]) == ("8", "6", "0", "2")
+
+
+def test_user_rows_macros_refuse_another_case(committed, tmp_path):
+    import copy, dataclasses, json
+    record = json.loads((ROOT / v2_assets.USER_ROWS_ANALYSIS).read_text(encoding="utf-8"))
+    for mutate, match in ((lambda r: r["reporting"].update(case="i"), "case"),
+                          (lambda r: r["trust_checks"]["T3"].update(status="fail"), "trust checks")):
+        changed = copy.deepcopy(record)
+        mutate(changed)
+        target = tmp_path / match.replace(" ", "_") / v2_assets.USER_ROWS_ANALYSIS
+        target.parent.mkdir(parents=True)
+        target.write_text(json.dumps(changed), encoding="utf-8")
+        other = dataclasses.replace(committed, root=tmp_path / match.replace(" ", "_"))
+        with pytest.raises(v2_assets.V2IntegrityError, match=match):
+            v2_assets.user_rows_macros(other)
+
+
 def test_tuning_refuted_count_is_read_from_the_record():
     text = (ROOT / "results/federated_v2/tuning_seed7/RESULT.md").read_text(encoding="utf-8")
     assert v2_assets.tuning_predictions_refuted(text) == ["D2", "D4b", "D5", "D8"]

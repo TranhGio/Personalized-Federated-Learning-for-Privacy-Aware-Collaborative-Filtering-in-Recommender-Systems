@@ -295,8 +295,10 @@ What is shared differs between the methods. The Baseline sends its shared tables
 user row and user bias, and the server averages the user table over all clients of the round, whatever item
 rule was selected: in each participation a user's row moves by only that client's weight in the
 round (about $1/\RevClientsPerRound$ for a user with an average number of positives) times its
-local change. How much user-specific signal the rows accumulate at the selected learning rate
-(\RevSelBaselineLr) was not measured. PFedRec shares its item table and the
+local change. How far the rows moved at the selected configuration, and what their deviation
+from the mean row contributes to the ranking, are reported by a diagnostic registered after the
+test results were known (Section~\ref{sec:res-main}); it is descriptive and changes no verdict.
+PFedRec shares its item table and the
 bias of its head and keeps the weights of the head private. The number of local epochs, the
 learning rate and the item rule or the item-rate factor are those selected on the validation
 item (Section~\ref{sec:setup-tuning}); Appendix~\ref{app:config} lists the values.
@@ -475,8 +477,8 @@ architecture.
 \label{sec:setup-prereg}
 
 From November 2026 new experiments were registered before they were run. In this thesis these
-are the post-tuning experiment and the two registrations of the retraining under the revised
-protocol, whereas the original-protocol runs, the counterfactual heads and their paired tests
+are the post-tuning experiment, the two registrations of the retraining under the revised
+protocol and a diagnostic on the user rows of the Baseline, whereas the original-protocol runs, the counterfactual heads and their paired tests
 predate this practice or fall outside it. A registration is a document stored with the results
 that fixes the inputs with their hashes, the protocol, the grid, the statistics, the integrity
 checks that abort the run, numeric predictions, and the rule by which the result will be
@@ -507,6 +509,15 @@ interval: the runs were started once and ran in the registered order, each was c
 at its first attempt, and the decision rules had been fixed before any result of the tuning had
 been seen. The author did see the last-round validation numbers, which the registration allowed to
 be shown while the runs were in progress.
+
+The registration of the diagnostic on the user rows of the Baseline (Section~\ref{sec:res-main})
+was written after the test results of the comparison were known and after an external review of
+this thesis, so the diagnostic is descriptive and can change no verdict. It fixes the saved states
+by their hashes, the quantities, the checks that must pass before any quantity is computed (among
+them that the re-scoring of the unchanged rows reproduces the recorded rank of every user), the
+sentence by which each possible outcome is reported, and \RevRowsPredictionsTotal{} predictions,
+of which \RevRowsPredictionsHeld{} held and \RevRowsPredictionsIndistinguishable{} were
+indistinguishable under their rules. It was run once.
 
 \section{Compute}
 \label{sec:setup-compute}

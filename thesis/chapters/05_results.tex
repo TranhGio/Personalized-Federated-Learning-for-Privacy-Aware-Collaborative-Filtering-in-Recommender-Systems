@@ -135,11 +135,39 @@ Personalized is higher than the Baseline on all users (difference \RevDPersonali
 The Baseline's user table is averaged over all clients of a round, so the Baseline has almost no
 user-specific part: H2 compares a private user vector with a model that is almost not
 personalised, not with a learned shared vector.
-The premise of this sentence, that a user's row hardly moves because the server averages it over
-all clients of a round, was argued for a small learning rate; the tuning registration itself notes
-that at a large learning rate the row of a dense user can move, as an upper bound, by more than
-its initial scale in one participation, and how far the rows moved at the Baseline's selected
-learning rate of \RevSelBaselineLr{} was not measured.
+% reg:ROWS-case
+A diagnostic registered after the test results were known (descriptive): at the selected
+configuration of the Baseline ($K=\RevSelBaselineK$, lr $=\RevSelBaselineLr$, row-wise item
+aggregation), on MovieLens 1M, three seeds, the measurement does not tell whether the contribution
+of the deviation from the mean row (the item table was trained with these rows) is smaller or
+larger than 0.01 \ndcg: \RevRowsDSOne{} (\RevRowsCiSOne; the interval excludes 0; per seed
+\RevRowsDSOnePerSeed; OWN \RevRowsOwn).
+% reg:ROWS-groups
+By group (descriptive): sparse \RevRowsDSOneSparse{} \RevRowsCiSOneSparse, medium
+\RevRowsDSOneMedium{} \RevRowsCiSOneMedium, dense \RevRowsDSOneDense{} \RevRowsCiSOneDense; the rank
+of the test item changes for \RevRowsRankChanged{} of the users.
+% reg:ROWS-displacement
+After 100 rounds the user rows had moved from their initialisation by a median of
+\RevRowsRMedian{} of their initial norm (sparse \RevRowsRMedianSparse, medium
+\RevRowsRMedianMedium, dense \RevRowsRMedianDense; \RevRowsShareAboveOne{} of the users by more
+than their initial norm); the median ratio $\lVert\pu^{100}\rVert / \lVert\pu^{0}\rVert$ is
+\RevRowsNormRatioMedian; the mean absolute entry of the user table is \RevRowsMeanAbsRatio{} times
+its initial value (\RevRowsMeanAbsRatioLight{} without the \RevRowsHeavyUsers{} users with more
+than 512 training items).
+In these three sentences OWN is the Baseline of the final runs re-scored from its saved state of
+the last round, which reproduces the recorded rank of every user, and the mean row is the mean of
+the \RevUsers{} rows of that state's user table; replacing every row by it therefore gives an
+order of the items that does not depend on the user. Each printed difference is the test \ndcg{}
+with the mean row minus that of OWN, on all users in the first sentence and per group in the
+second, with the interval of Section~\ref{sec:setup-stats}. The contribution of the deviation from
+the mean row is minus this difference, so a negative difference means that the users' own rows
+give the higher \ndcg. Medians, ratios and shares are means over the three seeds of the per-seed
+values; shares are fractions of the users; the superscripts 0 and 100 denote the initial state and
+the state after the last round.
+The premise of the registered sentence on H2, that a user's row hardly moves because the server
+averages it over all clients of a round, was argued for a small learning rate; the tuning
+registration itself notes that at a large learning rate the row of a dense user can move, as an
+upper bound, by more than its initial scale in one participation.
 % reg:H2-groups
 By group (reported; this does not change the verdict on H2; Holm over the three groups)
 Personalized is higher than the Baseline in all three groups: sparse (the \RevNSparse{} users with

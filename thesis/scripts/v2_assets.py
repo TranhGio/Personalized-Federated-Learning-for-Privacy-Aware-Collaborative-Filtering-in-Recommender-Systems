@@ -846,6 +846,87 @@ def v2_macros(data: V2Data) -> List[Tuple[str, str, str]]:
         f"{_phase0_path('baseline_best')} tensors[user_embeddings.weight].mean_abs")
     add("CollBaselineUserInit", f"{float(u['xavier_mean_abs']):.6f}",
         f"{_phase0_path('baseline_best')} tensors[user_embeddings.weight].xavier_mean_abs")
+    for name, value, comment in user_rows_macros(data):
+        add(name, value, comment)
+    return out
+
+
+USER_ROWS_ANALYSIS = "results/federated_v2/baseline_user_rows/ANALYSIS.json"
+USER_ROWS_CASE = "iii"   # the registered sentence the thesis prints (README section 5 of that diagnostic)
+
+
+def user_rows_macros(data: V2Data) -> List[Tuple[str, str, str]]:
+    """Macros of the registered diagnostic on the Baseline's user rows.
+
+    The diagnostic (``results/federated_v2/baseline_user_rows/README.md``) was registered and run after
+    the test results of the comparison were known; it is descriptive and changes no verdict. The thesis
+    prints the fixed sentence of the case the record selected, so the case is checked here: another
+    case needs another sentence in the sources, not only other numbers.
+
+    Parameters
+    ----------
+    data : V2Data
+        The checked files (its repository root locates ``ANALYSIS.json`` of the diagnostic).
+
+    Returns
+    -------
+    List[Tuple[str, str, str]]
+        ``(name, value, comment)`` of the ``RevRows*`` macros, numbers with four decimals as the
+        registration prescribes.
+    """
+    record = _read_json(_root(data) / USER_ROWS_ANALYSIS)
+    checks = record["trust_checks"]
+    failed = [k for k in ("T1", "T2", "T3", "T4", "T5") if checks.get(k, {}).get("status") != "pass"]
+    if failed:
+        raise V2IntegrityError(f"{USER_ROWS_ANALYSIS}: trust checks not passed: {failed}")
+    reporting = record["reporting"]
+    if reporting["case"] != USER_ROWS_CASE:
+        raise V2IntegrityError(f"{USER_ROWS_ANALYSIS}: the record selects case {reporting['case']!r}, the "
+                               f"thesis prints the sentence of case {USER_ROWS_CASE!r}")
+    s1 = record["block_b"]["comparisons"]["S1_test"]
+    if abs(float(s1["all"]["mean_diff_ndcg"]) - float(reporting["d_bar"])) > 1e-15:
+        raise V2IntegrityError(f"{USER_ROWS_ANALYSIS}: reporting.d_bar differs from the S1_test comparison")
+    out: List[Tuple[str, str, str]] = []
+    src = USER_ROWS_ANALYSIS
+
+    def put(name: str, value: str, key: str) -> None:
+        out.append((name, value, f"{src} {key}"))
+
+    put("RevRowsDSOne", signed(float(reporting["d_bar"])), "reporting.d_bar (S1 - OWN, test, all users)")
+    put("RevRowsCiSOne", ci(float(reporting["low"]), float(reporting["high"])), "reporting.low / high")
+    put("RevRowsDSOnePerSeed", ", ".join(signed(float(d)) for d in reporting["d_seed"]),
+        "reporting.d_seed (seeds 42, 43, 44)")
+    put("RevRowsOwn", f4(float(reporting["own_test_all_mean_over_seeds"])),
+        "reporting.own_test_all_mean_over_seeds")
+    for g in ("sparse", "medium", "dense"):
+        row = s1[g]
+        put(f"RevRowsDSOne{GROUP_SUFFIX[g]}", signed(float(row["mean_diff_ndcg"])),
+            f"block_b.comparisons.S1_test.{g}.mean_diff_ndcg")
+        put(f"RevRowsCiSOne{GROUP_SUFFIX[g]}", ci(float(row["ci95_bind_low"]), float(row["ci95_bind_high"])),
+            f"block_b.comparisons.S1_test.{g}.ci95_bind_low / high")
+    put("RevRowsRankChanged", f4(float(record["block_b"]["rank_change"]["all"]["share_changed"]["mean_over_seeds"])),
+        "block_b.rank_change.all.share_changed.mean_over_seeds")
+    groups = record["block_a"]["mean_over_seeds"]["groups"]
+    put("RevRowsRMedian", f4(float(groups["all"]["r_median"])), "block_a.mean_over_seeds.groups.all.r_median")
+    for g in ("sparse", "medium", "dense"):
+        put(f"RevRowsRMedian{GROUP_SUFFIX[g]}", f4(float(groups[g]["r_median"])),
+            f"block_a.mean_over_seeds.groups.{g}.r_median")
+    put("RevRowsShareAboveOne", f4(float(groups["all"]["share_r_above_1"])),
+        "block_a.mean_over_seeds.groups.all.share_r_above_1")
+    put("RevRowsNormRatioMedian", f4(float(groups["all"]["norm_ratio_median"])),
+        "block_a.mean_over_seeds.groups.all.norm_ratio_median")
+    table = record["block_a"]["mean_over_seeds"]["table"]
+    put("RevRowsMeanAbsRatio", f4(float(table["mean_abs_ratio"])), "block_a.mean_over_seeds.table.mean_abs_ratio")
+    put("RevRowsMeanAbsRatioLight", f4(float(table["mean_abs_ratio_light"])),
+        "block_a.mean_over_seeds.table.mean_abs_ratio_light")
+    put("RevRowsHeavyUsers", str(int(table["users_heavy"])), "block_a.mean_over_seeds.table.users_heavy")
+    verdicts = [str(v.get("verdict")) for v in record["predictions"].values()]
+    unknown = sorted(set(verdicts) - {"true", "false", "indistinguishable"})
+    if unknown:
+        raise V2IntegrityError(f"{USER_ROWS_ANALYSIS}: unknown prediction verdicts {unknown}")
+    put("RevRowsPredictionsTotal", str(len(verdicts)), "predictions: number of registered predictions")
+    for word, suffix in (("true", "Held"), ("false", "Refuted"), ("indistinguishable", "Indistinguishable")):
+        put(f"RevRowsPredictions{suffix}", str(verdicts.count(word)), f"predictions.*.verdict == {word}")
     return out
 
 

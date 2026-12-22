@@ -45,10 +45,12 @@ verdicts on H1, H2 and the placement below.
         with the design of the Baseline, whose user table is averaged over all clients of a
         round (Section~\ref{sec:method-baseline}), the registered reading of the verdict is that
         it compares a private user vector with a model that has almost no user-specific part;
-        this premise was argued for a small learning rate and was not measured at the Baseline's
-        selected learning rate (Section~\ref{sec:res-main}). The verdict therefore does not show
-        that a private vector beats a learned shared user representation: whether the Baseline
-        provides one at its selected learning rate was not measured. The difference is a mean
+        this premise was argued for a small learning rate, and a diagnostic registered after the
+        test results were known reports the measurement at the Baseline's selected configuration
+        (Section~\ref{sec:res-main}). The verdict therefore does not show
+        that a private vector beats a learned shared user representation; what the deviation of
+        the Baseline's user rows from their mean row contributes at its selected configuration,
+        on all users and by group, is reported by that diagnostic. The difference is a mean
         advantage at separately selected configurations and is not attributable to the placement
         alone, since the two methods
         also differ in their separately selected hyper-parameters and in one implementation
@@ -269,10 +271,9 @@ implementation detail: Personalized draws one dropout mask for the user vector p
 the Baseline one per example (Section~\ref{sec:method-personalized}). This is the pair closest to
 a comparison of the placement alone, but averaging the user vector over the
 \RevClientsPerRound{} clients of a round moves a user's row in each participation by only that
-client's weight times its local change (Section~\ref{sec:method-baseline}); how much
-user-specific signal the rows accumulate at the selected learning rate was not measured, so the
-pair may compare a private user vector with nearly none rather than with a learned shared one
-(Section~\ref{sec:disc-hypotheses}). As a description added after the results were known, the
+client's weight times its local change (Section~\ref{sec:method-baseline}); what the deviation
+of the rows from their mean row contributes at the selected configuration is reported by the
+diagnostic of Section~\ref{sec:res-main} (see also Section~\ref{sec:disc-hypotheses}). As a description added after the results were known, the
 tuning grid shows how far the comparison depends on the configuration: on the validation item of
 the tuning seed, Personalized scores higher than the Baseline at \RevMatchedPersonalizedHigher{}
 of the \RevMatchedGridPoints{} grid points that the two share (same $K$, learning rate and
@@ -437,8 +438,9 @@ Baseline rose over the rounds, from \RevBaselineLossFirst{} at round~1 to betwee
 analysed. The thesis therefore reads the Baseline as being at about the level of the popularity
 reference on all users, not as firmly below it. For H2 this means that Personalized is compared
 with a model at about the level of popularity on all users, so the support of H2 cannot be read
-as a result about a private vector against a learned shared user representation: whether the
-averaged rows of the Baseline amount to one was not measured. For the placement comparison it means that the
+as a result about a private vector against a learned shared user representation (what the
+deviation of the Baseline's user rows from their mean row contributes at its selected
+configuration is reported by the diagnostic of Section~\ref{sec:res-main}). For the placement comparison it means that the
 difference between PFedRec and the Baseline is almost entirely the margin of PFedRec over
 popularity (Table~\ref{tab:rev-floor}).
 Whether the level of the Baseline is a property of the all-global placement at this
