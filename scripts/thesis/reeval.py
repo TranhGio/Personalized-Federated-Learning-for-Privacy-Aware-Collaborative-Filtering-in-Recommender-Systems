@@ -160,8 +160,16 @@ class ReevalConfig:
     lr : float
         Client learning rate — used only by the ``calibrated`` variant.
     weight_decay : float
-        L2 strength for calibration (not serialized in results.json; the
-        client default ``1e-5`` from pyproject is assumed).
+        L2 strength for calibration (``federated_config.weight_decay``; runs
+        made before 2026-12-15 did not record it and the client default
+        ``1e-5`` from pyproject is assumed).
+    legacy_dense_weight_decay : bool
+        Whether the calibration replay gives the weight decay to the
+        optimizer, as the BPR modules did before 2026-12-15
+        (``federated_config.legacy_dense_weight_decay``). A ``results.json``
+        without the key was written before the fix and resolves to True,
+        so that a run is re-scored with the behaviour it was trained with.
+        Always False for PFedRec, which does not use it.
     num_train_negatives : int
         BPR training negatives per positive (calibration replay).
     num_eval_negatives : int
@@ -195,6 +203,7 @@ class ReevalConfig:
     lr_eta: float = 0.0
     loss: str = "bce"
     l2_regularization: float = 0.0
+    legacy_dense_weight_decay: bool = True
     source_config: Dict[str, Any] = field(default_factory=dict)
     manifest_excerpt: Dict[str, Any] = field(default_factory=dict)
 
@@ -330,16 +339,23 @@ def resolve_config(run_dir: Path, calib_epochs: int = 1, module: str = "personal
             lr_eta=float(fed_cfg["lr_eta"]),
             loss=str(fed_cfg.get("loss", "bce")),
             l2_regularization=float(fed_cfg.get("l2_regularization", 0.0)),
+            legacy_dense_weight_decay=False,
             **common,
         )
 
     lr = float(fed_cfg.get("learning_rate", overrides.get("lr", 0.001)))
+    if "legacy_dense_weight_decay" not in fed_cfg:
+        print(
+            "[reeval] results.json has no legacy_dense_weight_decay: the run was made before "
+            "2026-12-15 and is replayed with optimizer-level weight decay, as it was trained"
+        )
     return ReevalConfig(
         model_type=str(fed_cfg.get("model_type", "bpr")),
         embedding_dim=int(fed_cfg.get("embedding_dim", 64)),
         dropout=float(fed_cfg.get("dropout", 0.1)),
         lr=lr,
-        weight_decay=1e-5,
+        weight_decay=float(fed_cfg.get("weight_decay", 1e-5)),
+        legacy_dense_weight_decay=bool(fed_cfg.get("legacy_dense_weight_decay", True)),
         **common,
     )
 
@@ -880,6 +896,7 @@ class PersonalizedAdapter(ModuleAdapter):
             device=device,
             model_type=cfg.model_type,
             weight_decay=cfg.weight_decay,
+            legacy_dense_weight_decay=cfg.legacy_dense_weight_decay,
             num_negatives=cfg.num_train_negatives,
             proximal_mu=0.0,
             run_seed=cfg.run_seed,
@@ -2018,6 +2035,8 @@ def dump_json(
         "num_eval_negatives": cfg.num_eval_negatives,
         "num_train_negatives": cfg.num_train_negatives,
         "calib_epochs": cfg.calib_epochs if variant == "calibrated" else None,
+        "weight_decay": cfg.weight_decay,
+        "legacy_dense_weight_decay": cfg.legacy_dense_weight_decay,
         "lr": cfg.lr,
         "model_type": cfg.model_type,
         "embedding_dim": cfg.embedding_dim,

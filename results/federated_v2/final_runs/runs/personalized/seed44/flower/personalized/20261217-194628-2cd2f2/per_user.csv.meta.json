@@ -1,0 +1,42 @@
+{
+  "bundle_contract": "84c2ce45c7ddd6ce81af1e30cf9324650ae8a38ec421a6c0e3954fc8658c64dd",
+  "columns": [
+    "user_idx",
+    "user_group",
+    "valid_rank",
+    "valid_hr10",
+    "valid_ndcg10",
+    "test_rank",
+    "test_hr10",
+    "test_ndcg10"
+  ],
+  "config": {
+    "device": "cpu",
+    "eval_every": 5,
+    "fraction_train": 0.1,
+    "hparams": {
+      "batch_size": 256,
+      "dropout": 0.1,
+      "embedding_dim": 64,
+      "local_epochs": 16,
+      "lr": 0.08,
+      "num_negatives": 1
+    },
+    "item_aggregation": "rowwise",
+    "method": "personalized",
+    "num_rounds": 100,
+    "run_id": "20261217-194628-2cd2f2",
+    "run_label": "final_runs/personalized/seed44",
+    "run_seed": 44,
+    "save_states": "all",
+    "targets": "both",
+    "transport": "flower",
+    "weight_policy": "num_positives"
+  },
+  "git_commit": "c41e7fa3287f01c159b680ac9ba5dda586a2dc34",
+  "git_dirty": false,
+  "method": "personalized",
+  "num_users": 6040,
+  "run_seed": 44,
+  "source_sha256": "da14a7f60c2397670eaaa8b84d19fdc994a79ac11720e8a1c3aa659c2f8d3f32"
+}

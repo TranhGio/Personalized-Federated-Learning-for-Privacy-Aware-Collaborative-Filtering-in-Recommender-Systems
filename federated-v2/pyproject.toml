@@ -1,0 +1,68 @@
+# Protocol v2 of the thesis experiments as ONE Flower app for the four methods.
+# The protocol lives in scripts/foundation/fedrec_foundation/v2 and the methods in each module's
+# v2_method.py; this app only carries the server loop's calls as Flower messages.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federated-v2"
+version = "1.0.0"
+description = "Protocol v2 (validation item, clean negatives, fixed lists, last-round reporting) over Flower"
+license = "Apache-2.0"
+dependencies = [
+    # Install ../scripts/foundation and the four method modules first (editable); see docs/setup.md
+    "fedrec-foundation",
+    "flwr[simulation]>=1.22.0",
+    "torch>=2.7.1",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "wandb>=0.16.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+
+[tool.flwr.app]
+publisher = "DangVinh"
+
+[tool.flwr.app.components]
+serverapp = "federated_v2.server_app:app"
+clientapp = "federated_v2.client_app:app"
+
+[tool.flwr.app.config]
+method = "personalized"        # baseline | personalized | pfedrec | adaptive
+run-seed = 42
+num-server-rounds = 100
+fraction-train = 0.1           # 604 of 6,040 clients per round
+eval-every = 5                 # cadence of the in-loop scores (1..5)
+weight-policy = ""             # "" = the method's own (PFedRec: uniform; BPR methods: num_positives)
+item-aggregation = "mean"      # mean | rowwise (item-side tables only)
+targets = "valid"              # valid = tuning / pilots; both = registered final runs only
+save-states = "none"           # none | last | all (global state per round)
+hparams = ""                   # overrides of the method's defaults, e.g. "local_epochs=5 lr=0.05"
+torch-threads = 1              # results are reproducible only at a fixed thread count
+run-label = ""                 # free label recorded in results.json
+unpinned = false               # true only in tests: accept a bundle other than the pinned one
+message-timeout = 1800         # seconds to wait for the replies of one exchange; a late client aborts the run
+wandb-enabled = false          # true for registered runs on the workstation: live metrics + [OK]/[CHECK] alert
+wandb-project = "federated-cf-protocol-v2"   # its own project: protocol v2 numbers never share a plot with the old ones
+wandb-entity = ""              # "" = the default entity of the logged-in account
+wandb-run-name = ""            # "" = <method>-seed<seed>-<run id>
+
+[tool.flwr.federations]
+default = "local-simulation"
+
+# One user = one client; CPU only, one core and one thread per client process.
+# The pool is capped at 8 client processes: the server (driver) is the bottleneck, each idle
+# process holds about 0.6 GB, and the training machine is shared.
+[tool.flwr.federations.local-simulation]
+options.num-supernodes = 6040
+options.backend.client-resources.num-cpus = 1
+options.backend.client-resources.num-gpus = 0.0
+options.backend.init-args.num-cpus = 8
+options.backend.init-args.num-gpus = 0

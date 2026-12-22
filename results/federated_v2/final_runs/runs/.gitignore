@@ -1,0 +1,7 @@
+# Final runs of protocol v2 (README sections 11, 7.11): logs (the lean runner prints test
+# numbers), per-round states and the lock stay on the workstation. RUN.json, CROSSCHECK.json,
+# GATE.json, results.json, per_user.csv(.meta.json) and RUNS_SHA256.txt are committed by the queue.
+*.log
+*.npz
+*.pt
+/.lock

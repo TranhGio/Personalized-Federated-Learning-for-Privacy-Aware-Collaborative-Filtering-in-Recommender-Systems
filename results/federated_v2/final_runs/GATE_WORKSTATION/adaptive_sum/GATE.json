@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "methods": [
+      "adaptive"
+    ],
+    "rounds": 3,
+    "fraction_train": 0.02,
+    "seed": 38,
+    "min_repeats": 5,
+    "item_aggregation": "mean",
+    "set": [
+      "fusion_init=sum"
+    ],
+    "flower_config": [],
+    "out": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/adaptive_sum"
+  },
+  "methods": {
+    "adaptive": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/adaptive_sum/lean/adaptive",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/adaptive_sum/flower/adaptive/20261217-083739-a1b3e5",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "734e2770d71016829cd53340a5173cf4cfbe2b8b47566ad4616d9362da7a0bb6",
+        "734e2770d71016829cd53340a5173cf4cfbe2b8b47566ad4616d9362da7a0bb6"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    }
+  },
+  "passed": true
+}

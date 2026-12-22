@@ -83,6 +83,7 @@ from fedrec_foundation.paths import module_run_results_dir, repo_root
 from fedrec_foundation.atomic import atomic_write_json
 from fedrec_foundation.wandb_alerts import send_run_finished_alert
 from fedrec_foundation.rng import server_rng
+from fedrec_foundation.sparse_decay import read_legacy_dense_weight_decay
 from fedrec_foundation.split import load_split_manifest
 from dataclasses import replace as dataclass_replace
 
@@ -381,6 +382,7 @@ def main(grid: Grid, context: Context) -> None:
             "dropout": dropout,
             "lr": lr,
             "weight_decay": context.run_config.get("weight-decay", 1e-5),
+            "legacy_dense_weight_decay": read_legacy_dense_weight_decay(context.run_config),
             "alpha": context.run_config.get("alpha", 0.5),
             "early_stopping_enabled": early_stopping_enabled,
             "early_stopping_patience": early_stopping_patience,
@@ -1041,6 +1043,8 @@ def main(grid: Grid, context: Context) -> None:
             "embedding_dim": embedding_dim,
             "dropout": dropout,
             "learning_rate": lr,
+            "weight_decay": float(context.run_config.get("weight-decay", 1e-5)),
+            "legacy_dense_weight_decay": read_legacy_dense_weight_decay(context.run_config),
             "split_learning": True,
             "global_params": ["item_embeddings.weight", "item_bias.weight", "global_bias"],
             "local_params": ["local_user_row", "local_user_bias"],
