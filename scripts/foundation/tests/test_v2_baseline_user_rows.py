@@ -950,9 +950,16 @@ def test_m1_the_registered_settings_write_only_into_the_registered_folder(base: 
     assert code == 2 and "writes only into" in capsys.readouterr().err
     assert not elsewhere.exists()
     tool.AnalyseConfig(runs_dir=base / "runs", states_root=base / "archive", limit_users=200, no_write=True)
-    registered = tool.AnalyseConfig(runs_dir=base / "runs", states_root=base / "archive",   # accepted; nothing run
-                                    out=_REPO_ROOT / tool.OUT_REL)
-    assert registered.registered() is True
+    registered_out = _REPO_ROOT / tool.OUT_REL
+    if any((registered_out / name).exists() for name in ("ANALYSIS.json", "PER_USER.csv.gz")):
+        # after the registered run of 2026-12-22 the folder holds its outputs: they are never overwritten
+        with pytest.raises(tool.Refused, match="never overwritten") as kept:
+            tool.AnalyseConfig(runs_dir=base / "runs", states_root=base / "archive", out=registered_out)
+        assert kept.value.what == "outputs"
+    else:
+        registered = tool.AnalyseConfig(runs_dir=base / "runs", states_root=base / "archive",   # accepted; nothing run
+                                        out=registered_out)
+        assert registered.registered() is True
     assert tool.AnalyseConfig(runs_dir=base / "runs", states_root=base / "archive", out=tmp_path / "x",
                               preconditions=_here()).registered() is False
 
