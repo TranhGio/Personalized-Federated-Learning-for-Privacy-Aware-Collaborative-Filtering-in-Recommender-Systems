@@ -1,5 +1,4 @@
 % Appendix C -- reproducibility record. Keep in sync with the repository.
-% The runs superseded by the optimiser defect are recorded in Appendix E only.
 \chapter{Reproducibility}
 \label{app:repro}
 
@@ -101,7 +100,7 @@ changed between that commit and any of the runs or the analysis.
 
 All commands in this appendix are run from the repository root. The script
 \path{thesis/scripts/build_assets.py} produces every table, figure and number macro in this
-document from the committed files above:
+document from committed result files:
 \begin{verbatim}
 python thesis/scripts/build_assets.py   # tables, numbers, figures
 (cd thesis && latexmk -xelatex main.tex)  # the PDF

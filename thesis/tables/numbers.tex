@@ -19,9 +19,6 @@
 \newcommand{\GapOfficialToLeakyEOne}{0.0618}  % official-code run NDCG@10 minus the E1 official-code post-tuning row
 \newcommand{\GapLeakyEOneToPublished}{0.0647}  % published 0.4436 minus E1 official-code cell
 \newcommand{\GapSharedToPublished}{0.0989}  % published 0.4436 minus thesis number
-\newcommand{\PrototypeMomentum}{0.9}  % adaptive federated_config.prototype_momentum
-\newcommand{\ProximalMu}{0.01}  % federated_config.proximal_mu of the baseline, personalized and adaptive runs (identical)
-\newcommand{\ContrastiveLambda}{0.1}  % adaptive_config.contrastive_lambda
 \newcommand{\AlphaMin}{0.1}  % adaptive_config.alpha_min
 \newcommand{\AlphaMax}{0.95}  % adaptive_config.alpha_max
 \newcommand{\DsRatings}{1,000,209}  % data/ml-1m/ratings.dat
@@ -36,67 +33,27 @@
 \newcommand{\DsNSparse}{809}  % users in group sparse by training interactions
 \newcommand{\DsNMedium}{2,322}  % users in group medium by training interactions
 \newcommand{\DsNDense}{2,909}  % users in group dense by training interactions
-\newcommand{\RunBaselineId}{20260725-093704-e81518}  % run id
-\newcommand{\RunBaselineShort}{e81518}  % run id suffix
-\newcommand{\RunBaselineCommit}{7e0f9b2}  % _manifest.git_commit
-\newcommand{\RunBaselineBestRound}{83}  % final_metrics.best_round
-\newcommand{\RunBaselineHours}{22}  % wall-clock hours from run-id timestamp to results timestamp
-\newcommand{\RunPersonalizedId}{20260610-064423-f18e64}  % run id
-\newcommand{\RunPersonalizedShort}{f18e64}  % run id suffix
-\newcommand{\RunPersonalizedCommit}{9ce092d}  % _manifest.git_commit
-\newcommand{\RunPersonalizedBestRound}{33}  % final_metrics.best_round
-\newcommand{\RunPersonalizedHours}{41}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\RunPfedrecId}{20260726-083121-cf72e0}  % run id
 \newcommand{\RunPfedrecShort}{cf72e0}  % run id suffix
 \newcommand{\RunPfedrecCommit}{62961dc}  % _manifest.git_commit
 \newcommand{\RunPfedrecBestRound}{83}  % final_metrics.best_round
 \newcommand{\RunPfedrecHours}{15}  % wall-clock hours from run-id timestamp to results timestamp
-\newcommand{\RunAdaptiveId}{20260613-152226-869730}  % run id
-\newcommand{\RunAdaptiveShort}{869730}  % run id suffix
-\newcommand{\RunAdaptiveCommit}{bb67cff}  % _manifest.git_commit
-\newcommand{\RunAdaptiveBestRound}{83}  % final_metrics.best_round
-\newcommand{\RunAdaptiveHours}{23}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\RunPfedrecNocalShort}{ef41ab}  % run id suffix
 \newcommand{\RunPfedrecNocalId}{20260608-071106-ef41ab}  % run id
 \newcommand{\RunPfedrecNocalCommit}{01d8b72}  % _manifest.git_commit
 \newcommand{\RunPfedrecNocalBestRound}{100}  % final_metrics.best_round
 \newcommand{\RunPfedrecNocalHours}{41}  % wall-clock hours from run-id timestamp to results timestamp
-\newcommand{\NdcgBaseline}{0.1882}  % e81518 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgBaselineSparse}{0.2469}  % e81518 sampled_ndcg@10/sparse
-\newcommand{\NdcgBaselineMedium}{0.1994}  % e81518 sampled_ndcg@10/medium
-\newcommand{\NdcgBaselineDense}{0.1629}  % e81518 sampled_ndcg@10/dense
-\newcommand{\HrBaseline}{0.3258}  % e81518 sampled_hr@10
-\newcommand{\HrBaselineSparse}{0.4005}  % e81518 sampled_hr@10/sparse
-\newcommand{\NdcgPersonalized}{0.2275}  % f18e64 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgPersonalizedSparse}{0.2726}  % f18e64 sampled_ndcg@10/sparse
-\newcommand{\NdcgPersonalizedMedium}{0.2451}  % f18e64 sampled_ndcg@10/medium
-\newcommand{\NdcgPersonalizedDense}{0.2009}  % f18e64 sampled_ndcg@10/dense
-\newcommand{\HrPersonalized}{0.4197}  % f18e64 sampled_hr@10
-\newcommand{\HrPersonalizedSparse}{0.4920}  % f18e64 sampled_hr@10/sparse
 \newcommand{\NdcgPfedrec}{0.3447}  % cf72e0 final_metrics.best sampled_ndcg@10
 \newcommand{\NdcgPfedrecSparse}{0.4270}  % cf72e0 sampled_ndcg@10/sparse
 \newcommand{\NdcgPfedrecMedium}{0.3802}  % cf72e0 sampled_ndcg@10/medium
 \newcommand{\NdcgPfedrecDense}{0.2935}  % cf72e0 sampled_ndcg@10/dense
 \newcommand{\HrPfedrec}{0.6111}  % cf72e0 sampled_hr@10
 \newcommand{\HrPfedrecSparse}{0.7058}  % cf72e0 sampled_hr@10/sparse
-\newcommand{\NdcgAdaptive}{0.2144}  % 869730 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgAdaptiveSparse}{0.2355}  % 869730 sampled_ndcg@10/sparse
-\newcommand{\NdcgAdaptiveMedium}{0.2264}  % 869730 sampled_ndcg@10/medium
-\newcommand{\NdcgAdaptiveDense}{0.1989}  % 869730 sampled_ndcg@10/dense
-\newcommand{\HrAdaptive}{0.3868}  % 869730 sampled_hr@10
-\newcommand{\HrAdaptiveSparse}{0.4091}  % 869730 sampled_hr@10/sparse
 \newcommand{\NdcgPfedrecNocal}{0.3352}  % ef41ab sampled_ndcg@10
 \newcommand{\HrPfedrecNocal}{0.5924}  % ef41ab sampled_hr@10
 \newcommand{\NdcgPfedrecNocalSparse}{0.4057}  % ef41ab sampled_ndcg@10/sparse
 \newcommand{\NdcgPfedrecNocalMedium}{0.3710}  % ef41ab sampled_ndcg@10/medium
 \newcommand{\NdcgPfedrecNocalDense}{0.2870}  % ef41ab sampled_ndcg@10/dense
-\newcommand{\NdcgCentralBpr}{0.3332}  % results/centralized/bpr_mf_centralized_results.json
-\newcommand{\HrCentralBpr}{0.5901}  % results/centralized/bpr_mf_centralized_results.json
-\newcommand{\CentralBprDim}{128}  % centralized params
-\newcommand{\CentralBprEpochs}{50}  % centralized params
-\newcommand{\CentralBprNeg}{1}  % centralized params
-\newcommand{\GainPersonalizedVsBaselinePct}{20.9}  % (personalized - baseline)/baseline, percent
-\newcommand{\GainPersonalizedVsBaselineSparsePct}{10.4}  % sparse group, percent
 \newcommand{\DeltaInLoopNocalMax}{0.0275}  % max |in-loop NDCG@10(cf72e0) - in-loop NDCG@10(ef41ab)| over common rounds (same client sequence)
 \newcommand{\DeltaPfedrecCalibration}{+0.0095}  % cf72e0 - ef41ab NDCG@10 (confounded by best round and code version)
 \newcommand{\NdcgEOneClean}{0.3181}  % metrics_by_cell.a0.00_E1_clean
@@ -322,27 +279,13 @@
 \newcommand{\HeadTestGlobalHeadColdSparseDelta}{\mbox{-0.4200}}  % groups.global_head_cold.sparse.mean_delta
 \newcommand{\HeadTestGlobalHeadColdMediumDelta}{\mbox{-0.3667}}  % groups.global_head_cold.medium.mean_delta
 \newcommand{\HeadTestGlobalHeadColdDenseDelta}{\mbox{-0.2751}}  % groups.global_head_cold.dense.mean_delta
-\newcommand{\BytesUploadBaseline}{2,475}  % Baseline (all-global BPR-MF): uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadPersonalized}{941}  % Personalized (private user vector): uploaded parameters x 4 bytes, KiB
 \newcommand{\BytesUploadPfedrec}{463}  % PFedRec: uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadAdaptive}{941}  % Adaptive (dual-level): uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadRatioBaselinePfedrec}{5.3}  % baseline upload / pfedrec upload
 \newcommand{\DsMedianInteractionsSparse}{23}  % median n_interactions of sparse users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionSparse}{8,593}  % PersonalMLP parameters / median interactions, sparse
 \newcommand{\DsMedianInteractionsMedium}{54}  % median n_interactions of medium users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionMedium}{3,660}  % PersonalMLP parameters / median interactions, medium
 \newcommand{\DsMedianInteractionsDense}{212}  % median n_interactions of dense users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionDense}{932}  % PersonalMLP parameters / median interactions, dense
-\newcommand{\ParamsBaselineGlobal}{633,491}  % derived: (U+I)d + U + I + 1
-\newcommand{\ParamsSplitGlobal}{240,891}  % derived: I d + I + 1
 \newcommand{\ParamsPfedrecGlobal}{118,593}  % derived: I d + 1
 \newcommand{\ParamsPfedrecLocal}{32}  % derived: d
-\newcommand{\ParamsAdaptiveLocal}{197,701}  % derived: user row + bias + PersonalMLP + fusion
-\newcommand{\ParamsPersonalMlp}{197,633}  % derived: MLP 64->512->256->128->1
-\newcommand{\ParamsAdaptiveUploadExtra}{64}  % p_u sent as prototype contribution (floats)
-\newcommand{\DimMf}{64}  % embedding_dim of baseline/personalized/adaptive
 \newcommand{\DimPfedrec}{32}  % latent_dim of pfedrec
-\newcommand{\MlpHidden}{512--256--128}  % mlp_hidden_dims
 \newcommand{\StaleMedian}{6}  % reeval_cached_best_per_user.csv staleness_at_best median
 \newcommand{\StaleMean}{8.8}  % staleness_at_best mean
 \newcommand{\StalePNinety}{21}  % staleness_at_best 90th percentile
@@ -361,19 +304,9 @@
 \newcommand{\RunPfedrecColdId}{20260527-085237-573e19}  % run id
 \newcommand{\RunPfedrecColdCommit}{0c3f060}  % _manifest.git_commit
 \newcommand{\CacheMissesPfedrec}{0}  % pfedrec final_metrics.best.d06_cache_misses
-\newcommand{\CacheMissesAdaptive}{0}  % adaptive final_metrics.best.d06_cache_misses
-\newcommand{\PeakToTailBaseline}{5.5}  % baseline results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
-\newcommand{\PeakToTailPersonalized}{2.9}  % personalized results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
 \newcommand{\PeakToTailPfedrec}{1.9}  % pfedrec results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
-\newcommand{\PeakToTailAdaptive}{2.1}  % adaptive results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
 \newcommand{\StaleAfterBestPct}{83.7}  % percent of users whose last participation in the whole run is after the best round (selected_clients_per_round)
 \newcommand{\StaleInLoopAtBest}{0.3562}  % in-loop NDCG@10 of the 604 clients of the best round (eval_metrics_history)
-\newcommand{\AfterBestUsersPersonalized}{6,037}  % personalized: users whose last participation is after the best round
-\newcommand{\AfterBestPctPersonalized}{100.0}  % personalized: percent of users whose last participation is after the best round
-\newcommand{\BeforeBestUsersPersonalized}{3}  % personalized: users whose last participation is before the best round
-\newcommand{\AfterBestUsersAdaptive}{5,057}  % adaptive: users whose last participation is after the best round
-\newcommand{\AfterBestPctAdaptive}{83.7}  % adaptive: percent of users whose last participation is after the best round
-\newcommand{\BeforeBestUsersAdaptive}{889}  % adaptive: users whose last participation is before the best round
 \newcommand{\StaleBucketZeroN}{604}  % users with staleness_at_best in 0 (clients of the best round) (cf72e0 cached per-user CSV)
 \newcommand{\StaleBucketZeroNdcg}{0.3581}  % mean sampled_ndcg@10 of users with staleness_at_best in 0 (clients of the best round)
 \newcommand{\StaleBucketZeroCi}{\mbox{[0.3303, 0.3864]}}  % percentile bootstrap 95% CI of the bucket mean (10000 resamples, seed 42)
@@ -413,13 +346,6 @@
 \newcommand{\DsSparseMinInteractions}{19}  % min training interactions in the sparse group
 \newcommand{\DsSparseMaxInteractions}{29}  % max training interactions in the sparse group
 \newcommand{\PtRegisteredCeiling}{0.394}  % posttune/README.md section 8, prediction A5: half of the gap to the published number
-\newcommand{\TrainLossLastBaseline}{0.693}  % e81518 train_metrics_history[last round].train_loss
-\newcommand{\TrainLossLastPersonalized}{0.680}  % f18e64 train_metrics_history[last round].train_loss
-\newcommand{\TrainLossLastAdaptive}{0.684}  % 869730 train_metrics_history[last round].train_loss
-\newcommand{\ColdStartRatePersonalizedRecorded}{1.0}  % f18e64 results.json cold_starts.cold_start_rate (spurious: probe path bug)
-\newcommand{\RunManifestTrainNegatives}{4}  % manifest.json num_train_negatives (mode-profile value, same in the four manifests; the BPR clients used 1)
-\newcommand{\RunFinalEvalRound}{101}  % manifest.json final_eval_round_index (same in the four manifests; the baseline server did not send it)
-\newcommand{\DeltaAdaptiveVsBaselineSparse}{0.0114}  % e81518 - 869730, sampled_ndcg@10/sparse (observed means, no uncertainty estimate)
 \newcommand{\SoftNumpyPosttune}{2.2.6}  % posttune/stats_wilcoxon.json numpy_version
 \newcommand{\SoftScipyPosttune}{1.16.2}  % posttune/stats_wilcoxon.json scipy_version
 \newcommand{\SoftNumpyHead}{2.4.1}  % stats_head_counterfactuals.json method.software.numpy
@@ -693,17 +619,6 @@
 \newcommand{\RevSoftScipyAnalysis}{1.18.1}  % ANALYSIS.json scipy_version
 \newcommand{\RevSoftNumpyAnalysis}{2.4.1}  % ANALYSIS.json numpy_version
 \newcommand{\RevSoftPandasAnalysis}{3.0.0}  % ANALYSIS.json pandas_version
-\newcommand{\CollRatioBaselineBest}{0.0216}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].ratio_to_xavier
-\newcommand{\CollMeanAbsBaselineBest}{0.000431}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].mean_abs
-\newcommand{\CollRatioBaselineLast}{0.0260}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_last.json tensors[item_embeddings.weight].ratio_to_xavier
-\newcommand{\CollMeanAbsBaselineLast}{0.000520}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_last.json tensors[item_embeddings.weight].mean_abs
-\newcommand{\CollRatioAdaptiveBest}{0.0562}  % results/federated/adaptive/20260613-152226-869730/phase0/global_state_scale_best.json tensors[item_embeddings.weight].ratio_to_xavier
-\newcommand{\CollMeanAbsAdaptiveBest}{0.001121}  % results/federated/adaptive/20260613-152226-869730/phase0/global_state_scale_best.json tensors[item_embeddings.weight].mean_abs
-\newcommand{\CollRatioAdaptiveLast}{0.0804}  % results/federated/adaptive/20260613-152226-869730/phase0/global_state_scale_last.json tensors[item_embeddings.weight].ratio_to_xavier
-\newcommand{\CollMeanAbsAdaptiveLast}{0.001604}  % results/federated/adaptive/20260613-152226-869730/phase0/global_state_scale_last.json tensors[item_embeddings.weight].mean_abs
-\newcommand{\CollInitScale}{0.019947}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[item_embeddings.weight].xavier_mean_abs (same in the four files)
-\newcommand{\CollBaselineUserBest}{0.015691}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[user_embeddings.weight].mean_abs
-\newcommand{\CollBaselineUserInit}{0.015676}  % results/federated/baseline/20260725-093704-e81518/phase0/global_state_scale_best.json tensors[user_embeddings.weight].xavier_mean_abs
 \newcommand{\RevRowsDSOne}{\mbox{-0.0109}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_bar (S1 - OWN, test, all users)
 \newcommand{\RevRowsCiSOne}{\mbox{[-0.0133, -0.0084]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.low / high
 \newcommand{\RevRowsDSOnePerSeed}{\mbox{-0.0114}, \mbox{-0.0095}, \mbox{-0.0117}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_seed (seeds 42, 43, 44)

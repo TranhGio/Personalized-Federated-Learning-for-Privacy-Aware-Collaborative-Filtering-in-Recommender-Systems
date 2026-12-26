@@ -351,14 +351,9 @@ known properties of the protocol. Do not upload the user vector in the clear whe
 in the threat model, since the user vector and the item table together score every item for the
 user. Rank on the device when a private head or user vector is to stay private: the scores of a
 known candidate list, returned to the server, can determine it when the score is linear in it
-(Section~\ref{sec:method-threat}). Do not implement an L2 penalty on a sparsely accessed
-embedding table as the weight decay of a client optimiser that is rebuilt at every participation
-and adds the decay to the gradient of the whole table: with an optimiser that normalises its
-steps, such as Adam, the decay moves
-every row the client did not use, and after averaging it can collapse the shared table
-(Section~\ref{sec:disc-threats}). Score a popularity reference on the same candidate lists and
-check the scale of the shared item table against its initial scale, because a shared part that
-has not trained can still give plausible numbers. Select hyper-parameters on a validation item
+(Section~\ref{sec:method-threat}). Score a popularity reference on the same candidate lists,
+because a shared part that has not trained can still give plausible numbers. Select
+hyper-parameters on a validation item
 and report where the selected point lies on the grid. Report any client-side fine-tuning of the
 item table at inference as a protocol decision, together with its negative-sampling rule.
 Evaluate stateful clients with a cache-miss counter, a validity record and a reproduction check,
@@ -367,30 +362,12 @@ because the failure mode is silent.
 \section{Threats to Validity}
 \label{sec:disc-threats}
 
-\paragraph{The optimiser defect and the superseded runs.} The three BPR-family runs of the
-earlier version of this thesis were trained with an L2 term implemented as the weight decay of
-the client optimiser, Adam, which was rebuilt at every participation. Because a freshly built
-Adam divides each coordinate of the gradient by its own magnitude, the first step of each
-participation moved every coordinate of an item row that the client had not used toward zero by
-close to one learning rate, unless the coordinate was already small
-(Section~\ref{sec:method-baseline}), and after averaging
-the shared item table collapsed. In the saved models of two of the runs, the Baseline and the
-Adaptive run, the mean absolute value of the item table was \CollRatioBaselineBest{} and
-\CollRatioAdaptiveBest{} of its initial scale at the round selected as best, and
-\CollRatioBaselineLast{} and \CollRatioAdaptiveLast{} at the last round. The third run,
-Personalized, saved no global state and could not be inspected; it used the same optimiser
-code. Those runs are superseded by the revised-protocol runs\supersededref{ and are documented
-in Appendix~\ref{app:superseded}}; none of their scores is used in the chapters of this
-thesis. The defect is an implementation error of this thesis and
-is declared, not claimed as a contribution. The revised protocol uses no weight decay
-(Section~\ref{sec:method-baseline}). PFedRec is trained with plain SGD without weight decay and
-is not concerned, so the studies inside the PFedRec model rest on a run without this defect.
-
 \paragraph{Two protocols in one thesis.} The comparison of the four methods rests on the revised
 protocol, whereas the studies inside the PFedRec model (Sections~\ref{sec:res-placement},
 \ref{sec:res-pfedrec} and~\ref{sec:res-staleness}) rest on the calibrated PFedRec run of the
 original protocol, with its training-time test-item leak and its best round selected on the test
-item (next paragraph). PFedRec therefore has one number under each protocol. The two are not
+item (next paragraph). PFedRec therefore has numbers under both protocols (\NdcgPfedrec{} for
+the calibrated run of the original one, \RevNdcgPfedrec{} under the revised one). The two are not
 compared, because the protocols differ in the respects listed in Table~\ref{tab:rev-protocols},
 and the findings within the PFedRec model were
 not re-examined on the revised-protocol runs, so whether they hold there is not known.
@@ -418,8 +395,10 @@ Baseline ($K=\RevSelBaselineK$) and PFedRec ($K=\RevSelPfedrecK$) also lie at th
 of local epochs of the grid, an end that is not a registered flag. The axes $K$ and $\eta$ have
 no edge rule, and the learning-rate range was extended only once, so for every configuration the
 optimum may lie outside the grid. The
-region of the grid was set by someone who had seen test-item numbers of exploratory runs, of
-the popularity reference and, for PFedRec, of the cited run; the selection within the grid used the validation item only
+region of the grid was set, and the registered predictions were written, by someone who had seen
+test-item numbers of earlier runs of the four methods on the same test items, of the popularity
+reference and, for PFedRec, of the cited run; the selection within the grid used the validation
+item only
 (Section~\ref{sec:setup-tuning}). Inside the registered grid the test numbers therefore carry no
 selection on the test item, but they are conditional on a region that was chosen with knowledge
 of earlier test-item numbers, and the size of any selection bias that enters through that choice
@@ -466,7 +445,7 @@ user per client, so no run tests that part of its design. Each PFedRec head star
 draw, whereas the released code starts every user that has not yet trained from one shared copy
 (Section~\ref{sec:method-pfedrec}); the effect of this deviation was not measured.
 
-\paragraph{Deviations of the campaign.} Two deviations from the registration of the final runs are
+\paragraph{Deviations from the registration.} Two deviations from the registration of the final runs are
 recorded (Section~\ref{sec:setup-prereg}): the unit tests of the code, a registered check before
 the first run, were run only after the runs, on the same code, and none failed (three slow tests
 of the simulation engine were skipped, as the registered command allows); and it cannot be

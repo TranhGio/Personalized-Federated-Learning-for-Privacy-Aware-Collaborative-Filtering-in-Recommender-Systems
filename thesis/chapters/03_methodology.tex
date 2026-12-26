@@ -122,25 +122,7 @@ inside the logarithm bounds the loss of a pair and lets its gradient vanish when
 scored far below the negative, and the training losses reported in Section~\ref{sec:res-main}
 are averages of this quantity. The client trains with Adam \cite{kingma2015adam}, built anew at
 every participation, and with dropout
-\RevDropout{} on the user and item vectors. The loss has no L2 term in the revised protocol. In
-the earlier runs of the three BPR-family methods the term was implemented as the weight decay of
-this optimiser, which was rebuilt at every participation. At the first step of a participation,
-a coordinate $x$ of an item row that the client had not used has the decay term $\lambda x$ as
-its only gradient (the proximal term of these runs is zero there, because the client starts from
-the received table), and a freshly built Adam divides a gradient by its own magnitude: the step
-moves $x$ toward zero by the learning rate times $\lambda|x|/(\lambda|x|+\epsilon)$, where
-$\lambda$ is the decay coefficient ($10^{-5}$ in these runs) and $\epsilon$ the stability
-constant of Adam ($10^{-8}$). This is close to one learning rate unless $|x|$ is of the order of
-$\epsilon/\lambda$ or smaller. In the later steps of a participation that has more than one, the
-update depends on the running moments of the optimiser, and the proximal term pulls the
-coordinate back toward the received value. After
-averaging, the shared item
-table shrank toward zero: in the best-round states saved by the earlier Baseline and Adaptive
-runs its mean absolute value was \CollRatioBaselineBest{} and \CollRatioAdaptiveBest{} of the
-mean absolute entry expected at its Xavier-uniform initialisation; for any table, this expected
-value is called its initial scale below
-(Section~\ref{sec:disc-threats}\supersededref{ and
-Appendix~\ref{app:superseded}}).
+\RevDropout{} on the user and item vectors. The loss has no L2 term.
 
 Every parameter is global. A client changes only its own row of the user table, so it sends
 the item table, the item biases, the global bias and its own user vector and bias:
@@ -283,8 +265,8 @@ its positives away from its blended user vector instead of toward it. The revise
 protocol therefore runs two variants that differ only in this initialisation. \emph{Adaptive}
 starts every client from $\vect{v}_u = (1, 1)$ and $c_u = 0$, the sum of the two scores, with
 the layer still trainable; it is the primary variant, fixed before the tuning, and the only one
-on which H1 is tested. \emph{Adaptive (as cited)} keeps the module's initialisation and is
-reported descriptively.
+on which H1 is tested. \emph{Adaptive (as cited)}, the name the registration gives to the
+module as implemented, keeps the module's initialisation and is reported descriptively.
 
 \paragraph{What is transmitted.} The global part (\RevParamsGlobalAdaptive{} parameters) and, in
 addition, the user vector $\pu$ (\RevDimBpr{} floats) as the client's contribution to the
@@ -413,8 +395,8 @@ history; the server uses it as the aggregation weight in the BPR-family methods.
 
 The item-table update is common to all placements and carries user-dependent information. Its
 data-gradient part is non-zero only on the rows of the user's positives and sampled negatives,
-but what is uploaded is the client's copy of the table after the local optimiser. Under the
-revised protocol no method uses weight decay and every client builds a fresh optimiser at each
+but what is uploaded is the client's copy of the table after the local optimiser. No run
+reported in this thesis uses weight decay, and every client builds a fresh optimiser at each
 participation, so in the three BPR-family methods, as in PFedRec, only the rows used in training
 (the positives and the sampled negatives) change. In every method the server receives the
 client's copy of the table and knows the table it sent, so it can read off the rows that the

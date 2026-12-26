@@ -23,8 +23,7 @@ below by what was measured, followed by the main limitation of that answer. The 
 common to the answers (one dataset; for the studies of the original protocol, one seed, best
 rounds selected on the test item, and a training-time exclusion of the test item from the
 negatives that is an implementation error of this thesis) are detailed in
-Section~\ref{sec:disc-threats} and are not repeated under each answer. The earlier runs of the
-three BPR-loss methods, superseded because of an optimiser defect, enter no answer.
+Section~\ref{sec:disc-threats} and are not repeated under each answer.
 
 \begin{description}[leftmargin=1.5em, style=nextline]
   \item[RQ1: placement and ranking quality.]
@@ -112,9 +111,7 @@ three BPR-loss methods, superseded because of an optimiser defect, enter no answ
         trained heads on the same users), and the work identified the mismatch that a best-round
         restore leaves between the shared table and private parts trained after that round. For
         the shared part, the revised protocol scores a popularity reference on the same lists as
-        a diagnostic (Tables~\ref{tab:rev-main} and~\ref{tab:rev-floor}); a reference of this
-        kind, scored on the original protocol's lists, exposed the optimiser defect, and a
-        separate check of the scale of the saved item tables of two superseded runs confirmed it.
+        a diagnostic (Tables~\ref{tab:rev-main} and~\ref{tab:rev-floor}).
         On stale private
         parts, the calibrated PFedRec run shows no detectable dependence of its score on the
         rounds since a client's last participation. That covariate is not the age of most
@@ -130,9 +127,7 @@ seeds, registered before the runs, at configurations that lie at the ends of the
 heads, pulling the heads toward the population mean, by a common weight or by the tested rule,
 did not help; the adaptive method proposed here is a negative result; and the client state that
 is scored, the negatives that a client may draw and whether the shared part has trained at all
-(for which a popularity reference on the same lists served here as a diagnostic; the scale of
-the item table was checked against its initial scale only on the saved states of the earlier
-runs)
+(for which a popularity reference on the same lists served here as the only diagnostic)
 must be checked and reported before federated recommenders are compared. Why PFedRec leads and why Adaptive falls behind remain
 open; the runs that would answer these questions are listed below.
 

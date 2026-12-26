@@ -24,7 +24,7 @@ line `% reg:<id>`; `thesis/scripts/lint_tex.py` checks the tags against this tab
 - Readings declared (each differs from how the record itself places or prints the sentence):
   1. p values below 10⁻¹⁰ are printed as that bound in the prose (house style of the thesis); the
      Holm-adjusted values of the record, without that bound (Wilcoxon, normal approximation), are in a table
-     of Appendix F.
+     of Appendix E.
   2. `FLOOR-above` compresses the eight registered sentences (one per configuration and group, each with its
      numbers) into one sentence; the eight differences and intervals are in the table of the floor comparisons.
   3. `H2-groups` is composed from the three reported rows of the record's H2 table; the record has no fixed
@@ -34,6 +34,13 @@ line `% reg:<id>`; `thesis/scripts/lint_tex.py` checks the tags against this tab
      thesis states them once, as follows.
   6. Where `H2-short` and `FLOOR-baseline-short` stand together (Sections 1.6 and 6.1) they are fused into one
      sentence that carries every element of both once; each tag stays before the part it marks.
+  7. `OLDNEW` stands under a table that lists the five differences of protocol and, of the seven differences of
+     training of the record (final-runs README 7.9), the three that concern PFedRec (final calibration epoch,
+     hyper-parameters, seeds): PFedRec is the one method whose numbers under both protocols are reported in the
+     thesis (author's decision of 2026-12-22, recorded in the final-runs RESULT.md, section 12). The other four
+     (weight decay, proximal term, initial user vectors of Personalized, client weights of the Baseline) concern
+     runs that are not reported and are not printed. The row on ties also states that the original evaluation
+     ranks PFedRec's float32 sigmoid output; the record states this in the design of the protocol, not in 7.9.
 - Reading declared: the five flag sentences are stated once, directly before the verdicts of Section 5.1,
   with the statement that they accompany every verdict of the section; a verdict restated in another section
   (short form) says that the flags of Section 5.1 apply to it.

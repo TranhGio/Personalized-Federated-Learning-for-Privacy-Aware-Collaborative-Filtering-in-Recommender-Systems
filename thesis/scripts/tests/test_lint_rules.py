@@ -5,7 +5,7 @@ Run from the repository root::
     python3 -m pytest thesis/scripts/tests -q -p no:cacheprovider
 
 Every test writes a few small ``.tex`` files under ``tmp_path``; the rules are path-suffix based
-(``appendices/E_superseded_runs.tex``, ``chapters/...``), so the temporary tree mirrors ``thesis/``.
+(``chapters/...``, ``appendices/...``), so the temporary tree mirrors ``thesis/``.
 """
 from __future__ import annotations
 
@@ -38,18 +38,17 @@ def _notes(root: Path, rows: List[str]) -> Path:
 # ----------------------------------------------------------------------------------------
 # superseded numbers (Review Focus 3, 4)
 # ----------------------------------------------------------------------------------------
-def test_superseded_macro_outside_appendix_fails(tmp_path):
+def test_superseded_macro_fails_in_any_file(tmp_path):
     ch = _write(tmp_path, "chapters/05_results.tex", "Baseline reached \\NdcgBaseline{} at its best round.\n")
+    app = _write(tmp_path, "appendices/E_registered_tables.tex", "Old: \\NdcgBaseline{} (\\RunBaselineId).\n")
     errors: List[str] = []
-    lint_tex.check_superseded([ch], SUPERSEDED, errors)
-    assert len(errors) == 1 and "NdcgBaseline" in errors[0] and "05_results.tex:1" in errors[0]
-    # non-strict mode: the use is collected, not an error
-    errors, uses = [], []
-    lint_tex.check_superseded([ch], SUPERSEDED, errors, uses)
-    assert errors == [] and len(uses) == 1
+    lint_tex.check_superseded([ch, app], SUPERSEDED, errors)
+    assert len(errors) == 3
+    assert "NdcgBaseline" in errors[0] and "05_results.tex:1" in errors[0]
+    assert all("E_registered_tables.tex:1" in e for e in errors[1:])
 
 
-def test_superseded_tables_and_figures_outside_appendix_fail(tmp_path):
+def test_superseded_tables_and_figures_fail(tmp_path):
     ch = _write(tmp_path, "chapters/04_experimental_setup.tex",
                 "\\fittable{\\input{tables/tab_runs_superseded}}\n"
                 "\\includegraphics[width=\\linewidth]{figures/fig_group_bars.pdf}\n"
@@ -60,42 +59,21 @@ def test_superseded_tables_and_figures_outside_appendix_fail(tmp_path):
     assert any("tab_runs_superseded" in e for e in errors) and any("fig_group_bars" in e for e in errors)
 
 
-def test_superseded_macro_inside_appendix_passes(tmp_path):
-    app = _write(tmp_path, "appendices/E_superseded_runs.tex",
-                 "Old: \\NdcgBaseline{} (\\RunBaselineId).\n\\input{tables/tab_main}\n"
-                 "\\includegraphics{figures/fig_group_bars.pdf}\n")
+def test_comments_and_longer_macro_names_are_not_uses(tmp_path):
     ch = _write(tmp_path, "chapters/05_results.tex",
                 "% \\NdcgBaseline in a comment is not a use\n\\NdcgBaselineSparse{} is another macro.\n")
     errors: List[str] = []
-    lint_tex.check_superseded([app, ch], SUPERSEDED, errors)
+    lint_tex.check_superseded([ch], SUPERSEDED, errors)
     assert errors == []
 
 
-def test_reference_to_appendix_e_needs_guard(tmp_path):
-    bad = _write(tmp_path, "chapters/06_discussion.tex", "See Appendix~\\ref{app:superseded-defect}.\n")
-    good = _write(tmp_path, "chapters/03_methodology.tex",
-                  "The defect\\supersededref{ (Appendix~\\ref{app:superseded}, Table~\\ref{tab:collapse})} "
-                  "is declared.\n")
-    errors: List[str] = []
-    lint_tex.check_superseded([bad, good], SUPERSEDED, errors, [])     # unguarded refs are errors in any mode
-    assert len(errors) == 1 and "06_discussion.tex" in errors[0] and "supersededref" in errors[0]
-
-
-def test_guarded_text_is_removed_when_the_appendix_is_off():
-    text = "A\\supersededref{ (Appendix~\\ref{app:superseded}, {nested})} B"
-    assert lint_tex.strip_guarded(text) == "A B"
-
-
-def test_no_superseded_switch_skips_appendix_e(tmp_path, monkeypatch):
-    main = _write(tmp_path, "main.tex", "\\ifsupersededappendix \\input{appendices/E_superseded_runs} \\fi\n"
-                                        "\\input{appendices/F_registered_tables}\n")
-    _write(tmp_path, "appendices/E_superseded_runs.tex", "E\n")
-    _write(tmp_path, "appendices/F_registered_tables.tex", "F\n")
-    monkeypatch.delenv("THESIS_NO_SUPERSEDED", raising=False)
-    assert [p.name for p in lint_tex.collect_files(main)] == ["main.tex", "E_superseded_runs.tex",
-                                                               "F_registered_tables.tex"]
-    monkeypatch.setenv("THESIS_NO_SUPERSEDED", "1")
-    assert [p.name for p in lint_tex.collect_files(main)] == ["main.tex", "F_registered_tables.tex"]
+def test_collect_files_follows_inputs(tmp_path):
+    main = _write(tmp_path, "main.tex", "\\input{chapters/01_introduction}\n"
+                                        "\\input{appendices/E_registered_tables}\n")
+    _write(tmp_path, "chapters/01_introduction.tex", "one\n")
+    _write(tmp_path, "appendices/E_registered_tables.tex", "E\n")
+    assert [p.name for p in lint_tex.collect_files(main)] == ["main.tex", "01_introduction.tex",
+                                                               "E_registered_tables.tex"]
 
 
 # ----------------------------------------------------------------------------------------

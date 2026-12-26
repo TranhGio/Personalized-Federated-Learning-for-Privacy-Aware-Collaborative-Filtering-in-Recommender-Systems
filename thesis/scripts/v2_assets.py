@@ -11,7 +11,9 @@ Reads the committed, registered analysis of the fifteen final runs and the tunin
   adaptive/20260613-152226-869730}/phase0/global_state_scale_{best,last}.json``,
 
 refuses on any integrity failure (:class:`V2IntegrityError`) and returns the ``Rev*`` / ``Coll*``
-macros, the ``tab_rev_*`` tables, ``tab_collapse.tex`` and the learning-curve figure. It is
+macros, the ``tab_rev_*`` tables, ``tab_collapse.tex`` and the learning-curve figure. The
+``Coll*`` macros and ``tab_collapse.tex`` describe runs that are not part of the thesis: they are
+on the list of :func:`superseded` and ``build_assets.main()`` does not write them. It is
 self-contained (no import from ``build_assets.py``); ``build_assets.main()`` writes its output.
 Its number formats are those of ``build_assets.py``: a negative number is ``\\mbox{-0.0211}``,
 a positive difference ``+0.0752``, an interval ``\\mbox{[-0.0281, -0.0142]}``, p values by
@@ -83,7 +85,8 @@ SUPERSEDED_RUN_IDS = ("e81518", "f18e64", "869730")
 # would also catch PublishedCentralMfNdcg (the PFedRec paper's centralised MF, a literature value).
 CENTRALIZED_MARKERS = ("results/centralized", "centralized params")
 SUPERSEDED_TABLES = ("tab_main.tex", "tab_main_groups.tex", "tab_last_round.tex", "tab_hyperparams.tex",
-                     "tab_asymmetries.tex", "tab_runs_superseded.tex")
+                     "tab_asymmetries.tex", "tab_runs_superseded.tex", "tab_collapse.tex",
+                     "tab_params_comm.tex")
 SUPERSEDED_FIGURES = ("fig_training_curves.pdf", "fig_group_bars.pdf")
 # Reading rule of Phase 0, fixed before the check (campaign design Section 8, Phase 0): a ratio of the
 # item table's mean absolute value to its initial scale of at most 0.25 reads "collapsed".
@@ -1511,39 +1514,34 @@ def _table_protocols(data: V2Data) -> Tuple[str, str, str]:
         _section(3, "Protocol (five differences)"),
         r"Candidate lists & 99 negatives redrawn at every round & one fixed list per user (held-out item and "
         r"99 negatives), shared by every method and seed \\",
-        r"Ties in the ranking & held-out item ranked first among equal scores & held-out item at a seeded "
-        r"random position among equal scores \\",
+        r"Ties in the ranking & held-out item ranked first among equal scores; PFedRec ranked by the float32 "
+        r"output of its sigmoid, which is exactly 1 above a logit of about 17 & held-out item at a seeded "
+        r"random position among equal scores; scores taken before any squashing function \\",
         r"Training interactions per user & all but the test item & all but the test and the validation item "
         r"(one fewer) \\",
         r"Scored round & best round, chosen on the test items of the sampled clients & last round, each client "
         r"with the private state it holds then \\",
         r"Training negatives & never the user's test item (a leak) & any item outside the user's training set \\",
         r"\midrule",
-        _section(3, "Training (seven differences)"),
-        r"Weight decay & $10^{-5}$ in the optimiser of the BPR-family methods, rebuilt at every participation "
-        r"& none \\",
-        r"Proximal coefficient $\mu$ & 0.01 (BPR-family methods) & 0 \\",
-        r"Final calibration epoch & the calibrated PFedRec run and Adaptive & none \\",
-        r"Initial user vectors & Personalized about ten times larger than the other two BPR-family methods & "
-        r"one shared initialisation for the three BPR-family methods \\",
-        r"Hyper-parameters & as cited (module defaults; PFedRec: the configuration of its paper) & local epochs, "
-        r"learning rate and item aggregation selected on the validation item (PFedRec: local epochs, learning "
-        r"rate, $\eta$) \\",
-        r"Client weights & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.70\linewidth}@{}}{Baseline: uniform "
-        r"$\to$ by number of positives; Personalized, Adaptive: proportional to positives in both; PFedRec: "
-        r"uniform in both} \\",
-        rf"Seeds & one run; client sampling, training negatives and candidate lists seeded; initialisation, "
-        rf"dropout and data order not seeded & three runs, seeds {seeds} (tuning seed {tseed}); every random "
+        _section(3, "Training of PFedRec (three differences)"),
+        r"Final calibration epoch & the calibrated PFedRec run & none \\",
+        r"Hyper-parameters & the configuration of the PFedRec paper & local epochs, learning rate and $\eta$ "
+        r"selected on the validation item \\",
+        rf"Seeds & one seed per run; client sampling, training negatives and candidate lists seeded; initialisation "
+        rf"and data order not seeded & three runs, seeds {seeds} (tuning seed {tseed}); every random "
         rf"draw of training derived from the run seed \\",
         r"\midrule",
-        rf"Adaptive: users under the $n<20$ penalty & {PENALTY_USERS_ORIGINAL} & {PENALTY_USERS} \\",
+        rf"Hierarchical-conditional rule: users under the $n<20$ penalty & {PENALTY_USERS_ORIGINAL} & "
+        rf"{PENALTY_USERS} \\",
     ]
     body = _tabular(spec, r"Aspect & Original protocol & Revised protocol", rows)
     return ("tab_rev_protocols.tex", body,
-            f"{GEN}: the five protocol and seven training differences of results/federated_v2/final_runs/README.md "
-            "section 7.9, worded after docs/superpowers/specs/2026-12-15-clean-retraining-campaign-design.md "
-            "Section 6; client weights as corrected by final_runs/RESULT.md section 13 row 8; weight decay 1e-5 "
-            "and the n < 20 counts 86 / 177 from the design Section 6; seeds from PLAN.json and SELECTED.json")
+            f"{GEN}: the differences of results/federated_v2/final_runs/README.md section 7.9 that concern the "
+            "PFedRec runs, the one method whose runs under both protocols are reported in the thesis (five of "
+            "protocol; of the seven of training, the three that are not specific to the BPR-family runs), worded "
+            "after docs/superpowers/specs/2026-12-15-clean-retraining-campaign-design.md Section 6 (ranking on the "
+            "float32 sigmoid output: the same section and federated-pfedrec/federated_pfedrec/task.py); the n < 20 "
+            "counts 86 / 177 from the design Section 6; seeds from PLAN.json and SELECTED.json")
 
 
 def _unique(values: Sequence[Any], what: str) -> Any:
@@ -1999,16 +1997,16 @@ def v2_figure(data: V2Data, path: Path, metadata: Dict[str, None]) -> None:
 # ----------------------------------------------------------------------------
 def superseded(numbers: Sequence[Tuple[str, str, str]],
                extra: Sequence[str] = SUPERSEDED_EXTRA) -> Dict[str, List[str]]:
-    """The superseded macros, tables and figures (allowed in Appendix E only).
+    """The macros, tables and figures of the runs that are not part of the thesis.
+
+    ``build_assets.main()`` writes none of them, and the lint refuses any use.
 
     A macro is superseded when its comment names one of the runs ``e81518``, ``f18e64``,
     ``869730`` or the centralised reference (its result file ``results/centralized/...`` or
     ``centralized params``; a bare "centralized" would also catch the PFedRec paper's centralised
     MF, a literature value), or when its value is such a run identifier (``RunBaselineId``,
-    ``RunBaselineShort``). The macros of this module (``Rev*``,
-    ``Coll*``) are never superseded: the ``Coll*`` comments name Phase 0 files kept in the
-    directory of a superseded run, but they are the evidence of the defect and are cited outside
-    Appendix E.
+    ``RunBaselineShort``), or when it is a ``Coll*`` macro (the scale of the saved item tables of
+    two of those runs). The ``Rev*`` macros are never superseded.
 
     The union with ``extra`` (``SUPERSEDED_EXTRA``: macros of the three runs whose comment does not
     name them) is returned in the order of ``numbers``; a name of ``extra`` that is not a macro of
@@ -2038,9 +2036,9 @@ def superseded(numbers: Sequence[Tuple[str, str, str]],
     wanted = set(extra)
     macros = []
     for name, value, comment in numbers:
-        if name.startswith(V2_PREFIXES):
+        if name.startswith("Rev"):
             continue
         run = any(r in comment or r in value for r in SUPERSEDED_RUN_IDS)
-        if run or any(m in comment for m in CENTRALIZED_MARKERS) or name in wanted:
+        if name.startswith("Coll") or run or any(m in comment for m in CENTRALIZED_MARKERS) or name in wanted:
             macros.append(name)
     return {"macros": macros, "tables": list(SUPERSEDED_TABLES), "figures": list(SUPERSEDED_FIGURES)}

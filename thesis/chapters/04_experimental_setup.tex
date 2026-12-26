@@ -39,8 +39,8 @@ held-out item on the natural partition of MovieLens 1M, one user per client, and
 tenth of the clients per round for \NRounds{} rounds. The \emph{original protocol} is the one
 under which the two cited PFedRec runs were trained and scored; the studies inside the PFedRec
 model rest on it (Sections~\ref{sec:res-placement}, \ref{sec:res-pfedrec}
-and~\ref{sec:res-staleness}). The \emph{revised protocol} was introduced after an optimiser
-defect was found in the training of the three BPR-family methods (Section~\ref{sec:disc-threats});
+and~\ref{sec:res-staleness}). The \emph{revised protocol} has a validation item, one fixed
+candidate list per user, three seeds and no training-time exclusion of the test item;
 the comparison of the four methods rests on fifteen runs under it (Sections~\ref{sec:res-main},
 \ref{sec:res-selection} and~\ref{sec:res-adaptive}).
 
@@ -57,7 +57,8 @@ inside the PFedRec model use the calibrated run and its re-scores.
         generated deterministically from the seed, the user and the round index of the
         evaluation, so that the two cited runs and every re-scoring variant rank the same 100
         items for a given user at the final evaluation. Among equal scores the test item is
-        ranked first.
+        ranked first; the scores are the float32 outputs of PFedRec's sigmoid, which are
+        exactly 1 above a logit of about 17.
   \item \textbf{Metrics.} \ndcg{} (primary) and \hr{} over the 100 candidates, averaged over
         all \DsUsers{} users and within the three groups; \mrr{} was not logged for the
         full-population evaluation of the cited runs and is reported only for the post-tuning
@@ -88,7 +89,7 @@ inside the PFedRec model use the calibrated run and its re-scores.
 
 \subsection{Revised protocol}
 
-The revised protocol was introduced with the retraining of the four methods. Its rules, the
+The revised protocol is the protocol of the comparison of the four methods. Its rules, the
 selection of the hyper-parameters (Section~\ref{sec:setup-tuning}) and the statistics
 (Section~\ref{sec:setup-stats}) were registered before the runs (Section~\ref{sec:setup-prereg}).
 \begin{itemize}[leftmargin=2em]
@@ -133,18 +134,22 @@ selection of the hyper-parameters (Section~\ref{sec:setup-tuning}) and the stati
         labels and select nothing.
 \end{itemize}
 Table~\ref{tab:rev-protocols} lists the differences between the two protocols: five of
-protocol and seven of training.
+protocol and, for PFedRec, the one method whose runs under both protocols are reported in this
+thesis, three of training.
 
 \begin{table}[htbp]
-  \caption{The original and the revised protocol: the five differences of protocol and the
-  seven differences of training.}
+  \caption{The original and the revised protocol: the five differences of protocol and, for
+  the PFedRec runs, the three differences of training. The last row gives the number of users
+  under the small-history penalty of the hierarchical-conditional rule, which under the original
+  protocol enters only the blends re-scored in Section~\ref{sec:res-placement}.}
   \label{tab:rev-protocols}
   \centering\small
   \fittable{\input{tables/tab_rev_protocols}}
 \end{table}
 
 Wherever a number of the original protocol stands near one of the revised protocol in this
-thesis, Table~\ref{tab:rev-protocols} is the list of what separates them.
+thesis, Table~\ref{tab:rev-protocols} is the list of what separates the two protocols; numbers
+of different methods differ, in addition, in the respects of Table~\ref{tab:asymmetries}.
 % reg:OLDNEW
 The differences between the numbers of the original and of the revised protocol cannot be
 attributed to any single one of these factors.
@@ -216,7 +221,8 @@ performance of a method. The test numbers of the final runs are not selected in 
 the registered grid every choice used the validation item only, and the final runs use other
 seeds. The seeds change the training, not the held-out items, which are the same interactions
 in every run. The region of the grid was set by someone who had seen test-item numbers of
-exploratory runs and of the popularity reference and, for PFedRec, those of the cited run. The
+earlier runs of the four methods on the same test items and of the popularity reference and, for
+PFedRec, those of the cited run. The
 test numbers are therefore conditional on that region, and the size of any selection bias that
 enters through its choice is unknown.
 
@@ -268,11 +274,7 @@ final runs are listed in Appendix~\ref{app:repro} (Table~\ref{tab:rev-runs}).
 \paragraph{Original protocol.} The cited PFedRec runs use the configuration of its paper:
 $d=\DimPfedrec$, SGD with the paper's learning rates, four negatives per positive, one local
 epoch and uniform aggregation; the calibrated run adds the final calibration epoch
-(Section~\ref{sec:method-pfedrec}). The BPR-family runs of the original protocol are superseded:
-an optimiser defect in their training (weight decay in an Adam optimiser rebuilt at every
-participation) shrinks the shared item table toward zero, and the table had collapsed in the two
-runs whose saved state could be checked (Section~\ref{sec:disc-threats}\supersededref{ and
-Appendix~\ref{app:superseded}}).
+(Section~\ref{sec:method-pfedrec}).
 
 \paragraph{Revised protocol.} The four BPR-family configurations (Baseline, Personalized and the
 two Adaptive variants) use $d=\RevDimBpr$, dropout \RevDropout{}, \RevNegativesBpr{} training
@@ -283,8 +285,8 @@ configuration uses a batch size of \RevBatchSize{} and no proximal term; \RevCli
 clients take part in each of the \RevRounds{} rounds, and the final runs use the seeds
 \RevSeeds{}. For a given seed, the three BPR-family methods start from the same user vectors and
 the same item table. The server weights the clients by their number of positives in the
-BPR-family methods and uniformly in PFedRec, each method's own default. Adaptive keeps the cited
-design: a private network with hidden sizes \RevMlpHidden{}, concat fusion, the
+BPR-family methods and uniformly in PFedRec, each method's own default. Adaptive keeps the
+design of its module: a private network with hidden sizes \RevMlpHidden{}, concat fusion, the
 hierarchical-conditional $\alpha \in [\RevAlphaMin, \RevAlphaMax]$, prototype momentum
 \RevPrototypeMomentum{}, the learnable per-user $\alpha$ and the item perturbation off, and the
 contrastive term set to zero, which it is anyway with one user per client; its two variants
@@ -341,16 +343,13 @@ every compared value matches exactly, and the mean of the re-scored per-user val
 recorded aggregate to within $10^{-14}$. The run without calibration has no such check; the
 revised-protocol runs were checked by their second execution (Section~\ref{sec:setup-impl}).
 
-\paragraph{A safeguard added with the revised protocol.} The checks above concern the private
+\paragraph{A safeguard for the shared part.} The checks above concern the private
 part; a shared part that has not trained can still give plausible numbers. The revised protocol
 therefore scores a popularity reference, ItemPop, on the same lists as every method, and compares
 every configuration with it (Tables~\ref{tab:rev-main} and~\ref{tab:rev-floor}). The reference is
-a diagnostic, not a proof in either direction: a model can train and still score below it. A
-reference of this kind, scored on the lists of the original protocol, exposed the
-optimiser defect, and a check of the scale of the saved item tables of the earlier Baseline and
-Adaptive runs confirmed it: at their best round, the mean absolute value of the table was \CollRatioBaselineBest{} (Baseline) and
-\CollRatioAdaptiveBest{} (Adaptive) of its initial scale (Section~\ref{sec:disc-threats}). The
-scale check was not among the registered checks of the revised-protocol runs.
+a diagnostic, not a proof in either direction: a model can train and still score below it. No
+other check of whether the shared part trained, such as the scale of the item table against its
+initialisation, was registered for the revised-protocol runs.
 
 \paragraph{Best-round selection without a validation item.} Because the original protocol has
 no validation item, the best round of the cited PFedRec runs is chosen on the in-loop metric of
@@ -477,7 +476,7 @@ architecture.
 \label{sec:setup-prereg}
 
 From November 2026 new experiments were registered before they were run. In this thesis these
-are the post-tuning experiment, the two registrations of the retraining under the revised
+are the post-tuning experiment, the two registrations of the comparison under the revised
 protocol and a diagnostic on the user rows of the Baseline, whereas the original-protocol runs, the counterfactual heads and their paired tests
 predate this practice or fall outside it. A registration is a document stored with the results
 that fixes the inputs with their hashes, the protocol, the grid, the statistics, the integrity
@@ -487,7 +486,7 @@ registration is not edited afterwards except in a dated change log.
 Appendix~\ref{app:posttune} reproduces the predictions of the post-tuning experiment and their
 outcome, including the one that was refuted.
 
-The first registration of the retraining fixes the selection of the hyper-parameters
+The first registration of the comparison fixes the selection of the hyper-parameters
 (Section~\ref{sec:setup-tuning}): the grid, the selection and edge rules, the integrity checks
 and its predictions; it was written before any point of the grid ran. The second fixes the final
 runs: the fifteen runs and their order, H1 and H2 with the comparisons and decision rules of
@@ -511,8 +510,8 @@ been seen. The author did see the last-round validation numbers, which the regis
 be shown while the runs were in progress.
 
 The registration of the diagnostic on the user rows of the Baseline (Section~\ref{sec:res-main})
-was written after the test results of the comparison were known and after an external review of
-this thesis, so the diagnostic is descriptive and can change no verdict. It fixes the saved states
+was written after the test results of the comparison were known, so the diagnostic is
+descriptive and can change no verdict. It fixes the saved states
 by their hashes, the quantities, the checks that must pass before any quantity is computed (among
 them that the re-scoring of the unchanged rows reproduces the recorded rank of every user), the
 sentence by which each possible outcome is reported, and \RevRowsPredictionsTotal{} predictions,

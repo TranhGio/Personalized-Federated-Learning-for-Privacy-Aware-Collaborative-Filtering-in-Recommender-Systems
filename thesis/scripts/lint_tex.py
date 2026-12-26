@@ -11,9 +11,8 @@ Checks, over every ``.tex`` reachable from ``main.tex`` through ``\\input``:
 * every macro ``\\Name`` used in the prose and defined nowhere in the preamble is
   defined in ``tables/numbers.tex`` (catches a renamed macro before the TeX run);
 * a summary of ``\\pending`` and ``\\decision`` placeholders per file;
-* superseded numbers (``tables/superseded.json``: macros, tables, figures of the runs whose item
-  table collapsed, and the centralised reference) appear only in ``appendices/E_superseded_runs.tex``,
-  and a reference to Appendix E from another file sits inside ``\\supersededref{}``;
+* the macros, tables and figures of the runs that are not part of the thesis
+  (``tables/superseded.json``) are used nowhere;
 * registered sentences: every ``% reg:<id>`` tag has a row in ``notes/registered_sentences.md``,
   sits in a file listed for it, and a ``full`` sentence is tagged at most once;
 * no infrastructure term (workstation, CPU, lean runner, wrapper, W&B) in a chapter, an appendix
@@ -21,10 +20,6 @@ Checks, over every ``.tex`` reachable from ``main.tex`` through ``\\input``:
 
 Environment switches:
 
-* ``THESIS_NO_SUPERSEDED=1``  lint the build without Appendix E (``\\NoSupersededAppendix``): the
-  appendix is skipped and the text inside ``\\supersededref{}`` is ignored;
-* ``THESIS_SUPERSEDED_STRICT``  a superseded use outside Appendix E is an error (the default since
-  the chapters were rewritten); set it to ``0`` to list and count such uses only;
 * ``THESIS_REG_STRICT``  a registered sentence that is tagged nowhere is an error (the default); set
   it to ``0`` to get a warning instead.
 
@@ -44,8 +39,6 @@ THESIS = HERE.parent
 MAIN = THESIS / "main.tex"
 NOTES = THESIS / "notes" / "registered_sentences.md"
 SUPERSEDED_JSON = THESIS / "tables" / "superseded.json"
-APPENDIX_E = "appendices/E_superseded_runs.tex"
-GUARD = "\\supersededref{"
 # Terms of the infrastructure that thesis text must not use (final-runs README 7.8; plan, Global
 # Constraints). Matched case-insensitively on whole words, comments excluded.
 BANNED_TERMS: Tuple[Tuple[str, str], ...] = (
@@ -82,10 +75,6 @@ def strip_comments(text: str) -> str:
     return "\n".join(out)
 
 
-def _is_appendix_e(path: Path) -> bool:
-    return path.as_posix().endswith(APPENDIX_E)
-
-
 def _rel(path: Path) -> str:
     try:
         return path.resolve().relative_to(THESIS).as_posix()
@@ -94,11 +83,9 @@ def _rel(path: Path) -> str:
 
 
 def collect_files(main: Path) -> List[Path]:
-    """Every ``.tex`` reachable from ``main`` through ``\\input`` (Appendix E skipped when
-    ``THESIS_NO_SUPERSEDED=1``)."""
+    """Every ``.tex`` reachable from ``main`` through ``\\input``."""
     seen: List[Path] = []
     base = main.parent
-    skip_e = os.environ.get("THESIS_NO_SUPERSEDED") == "1"
 
     def walk(path: Path) -> None:
         if path in seen:
@@ -109,8 +96,6 @@ def collect_files(main: Path) -> List[Path]:
             target = base / m.group(1)
             if target.suffix != ".tex":
                 target = target.with_suffix(".tex")
-            if skip_e and _is_appendix_e(target):
-                continue
             if target.exists():
                 walk(target)
 
@@ -118,41 +103,8 @@ def collect_files(main: Path) -> List[Path]:
     return seen
 
 
-def guarded_spans(text: str) -> List[Tuple[int, int]]:
-    """Character spans of every ``\\supersededref{...}`` (brace-matched, including the command)."""
-    spans = []
-    start = text.find(GUARD)
-    while start >= 0:
-        depth, i = 0, start + len(GUARD) - 1
-        while i < len(text):
-            if text[i] == "\\":
-                i += 2
-                continue
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        spans.append((start, i + 1))
-        start = text.find(GUARD, i + 1)
-    return spans
-
-
-def strip_guarded(text: str) -> str:
-    """The text without its ``\\supersededref{...}`` parts (what LaTeX keeps when Appendix E is off)."""
-    out, last = [], 0
-    for a, b in guarded_spans(text):
-        out.append(text[last:a])
-        last = b
-    out.append(text[last:])
-    return "".join(out)
-
-
-def check_superseded(files: List[Path], superseded: Dict[str, List[str]], errors: List[str],
-                     uses: Optional[List[str]] = None) -> None:
-    """Superseded macros, tables and figures outside Appendix E; unguarded references to Appendix E.
+def check_superseded(files: List[Path], superseded: Dict[str, List[str]], errors: List[str]) -> None:
+    """Uses of the macros, tables and figures of the runs that are not part of the thesis.
 
     Parameters
     ----------
@@ -161,44 +113,25 @@ def check_superseded(files: List[Path], superseded: Dict[str, List[str]], errors
     superseded : Dict[str, List[str]]
         ``tables/superseded.json``: ``macros``, ``tables`` (file names) and ``figures``.
     errors : List[str]
-        Receives an unguarded reference to Appendix E (always), and every superseded use when
-        ``uses`` is None.
-    uses : List[str], optional
-        Receives the superseded uses instead of ``errors`` (non-strict mode).
+        Receives one line per use.
     """
     macros = set(superseded.get("macros", []))
     tables = {Path(t).stem for t in superseded.get("tables", [])}
     figures = {Path(f).stem for f in superseded.get("figures", [])}
-    sink = errors if uses is None else uses
-    e_labels: Set[str] = set()
     for path in files:
-        if _is_appendix_e(path):
-            e_labels |= set(re.findall(r"\\label\{([^}]+)\}", strip_comments(path.read_text(encoding="utf-8"))))
-    for path in files:
-        if _is_appendix_e(path):
-            continue
         text = strip_comments(path.read_text(encoding="utf-8"))
         rel = _rel(path)
-        lines = text.splitlines()
-        for ln, line in enumerate(lines, 1):
+        for ln, line in enumerate(text.splitlines(), 1):
             if path.name != "numbers.tex":
                 for m in re.finditer(r"\\([A-Za-z]+)", line):
                     if m.group(1) in macros:
-                        sink.append(f"{rel}:{ln}: superseded macro \\{m.group(1)}")
+                        errors.append(f"{rel}:{ln}: superseded macro \\{m.group(1)}")
             for m in re.finditer(r"\\input\{tables/([^}]+)\}", line):
                 if Path(m.group(1)).stem in tables:
-                    sink.append(f"{rel}:{ln}: superseded table {Path(m.group(1)).stem}.tex")
+                    errors.append(f"{rel}:{ln}: superseded table {Path(m.group(1)).stem}.tex")
             for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", line):
                 if Path(m.group(1)).stem in figures:
-                    sink.append(f"{rel}:{ln}: superseded figure {Path(m.group(1)).name}")
-        spans = guarded_spans(text)
-        for m in re.finditer(r"\\(?:ref|autoref|pageref|nameref|cref|Cref)\{([^}]+)\}", text):
-            label = m.group(1)
-            if not (label.startswith("app:superseded") or label in e_labels):
-                continue
-            if not any(a <= m.start() < b for a, b in spans):
-                ln = text.count("\n", 0, m.start()) + 1
-                errors.append(f"{rel}:{ln}: \\ref{{{label}}} points into Appendix E outside \\supersededref{{}}")
+                    errors.append(f"{rel}:{ln}: superseded figure {Path(m.group(1)).name}")
 
 
 def read_registered_rows(notes: Path, errors: Optional[List[str]] = None) -> List[Dict[str, object]]:
@@ -332,11 +265,8 @@ def check_envs(path: Path, text: str, errors: List[str]) -> None:
 
 def main() -> int:
     errors: List[str] = []
-    no_e = os.environ.get("THESIS_NO_SUPERSEDED") == "1"
     files = collect_files(MAIN)
     texts: Dict[Path, str] = {p: strip_comments(p.read_text(encoding="utf-8")) for p in files}
-    if no_e:
-        texts = {p: strip_guarded(t) for p, t in texts.items()}
 
     labels: Set[str] = set()
     refs: List[Tuple[Path, str]] = []
@@ -386,8 +316,7 @@ def main() -> int:
     defined |= set(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", sty))
     defined |= set(re.findall(r"\\newcommand\*?\{\\([A-Za-z]+)\}", strip_comments(MAIN.read_text(encoding="utf-8"))))
     latex_builtin = {"NeedsTeXFormat", "ProvidesPackage", "RequirePackage", "DeclareMathOperator",
-                     "MakeUppercase", "Large", "LARGE", "Huge", "Stealth", "Delta",
-                     "NoSupersededAppendix"}  # build switch, defined on the command line (main.tex)
+                     "MakeUppercase", "Large", "LARGE", "Huge", "Stealth", "Delta"}
     for name in sorted(used_macros):
         if name not in defined and name not in latex_builtin:
             errors.append(f"macro \\{name} used but not defined in tables/numbers.tex")
@@ -396,12 +325,10 @@ def main() -> int:
     sup_uses: List[str] = []
     if SUPERSEDED_JSON.is_file():
         superseded = json.loads(SUPERSEDED_JSON.read_text(encoding="utf-8"))
-        check_superseded(files, superseded, errors, sup_uses)
+        check_superseded(files, superseded, sup_uses)
     else:
         errors.append("tables/superseded.json missing: run thesis/scripts/build_assets.py")
-    sup_strict = os.environ.get("THESIS_SUPERSEDED_STRICT", "1") == "1"
-    if sup_strict:
-        errors.extend(sup_uses)
+    errors.extend(sup_uses)
     reg_warnings: List[str] = []
     n_tags = 0
     if NOTES.is_file():
@@ -412,10 +339,8 @@ def main() -> int:
     check_banned_terms(files, errors)
 
     print(f"files checked: {len(files)}; labels: {len(labels)}; refs: {len(refs)}; cites: {len(cites)}; "
-          f"number macros used: {len(used_macros)}" + ("; Appendix E skipped (THESIS_NO_SUPERSEDED=1)" if no_e else ""))
-    print(f"superseded uses outside Appendix E: {len(sup_uses)}"
-          + (" (errors: THESIS_SUPERSEDED_STRICT=1)" if sup_strict else " (listed only; THESIS_SUPERSEDED_STRICT=1 "
-             "makes them errors)"))
+          f"number macros used: {len(used_macros)}")
+    print(f"uses of runs that are not part of the thesis: {len(sup_uses)}")
     for use in sup_uses:
         print("  " + use)
     print(f"registered-sentence tags: {n_tags}; warnings: {len(reg_warnings)}")

@@ -342,9 +342,11 @@ def test_registered_verdict_words_only(committed):
         assert code not in comp
     assert "PFedRec higher" in comp and "below ItemPop" in comp and "above ItemPop" in comp
     assert "Adaptive (as cited; descriptive)" in tables["tab_rev_main.tex"]
+    # the protocols table lists only what separates the PFedRec runs of the two protocols
     protocols = tables["tab_rev_protocols.tex"]
-    assert ("Baseline: uniform $\\to$ by number of positives; Personalized, Adaptive: proportional to "
-            "positives in both; PFedRec: uniform in both") in protocols
+    for absent in ("Weight decay", "Proximal", "Initial user vectors", "Client weights", "BPR-family"):
+        assert absent not in protocols, absent
+    assert "Training of PFedRec (three differences)" in protocols
 
 
 def test_no_banned_terms_in_tables(committed):
@@ -360,6 +362,7 @@ def test_superseded_lists_old_bpr_macros():
                                 ("NdcgPfedrec", "0.3447", "cf72e0 final_metrics.best")], extra=())
     assert got["macros"] == ["NdcgBaseline"]
     assert "tab_runs_superseded.tex" in got["tables"] and "tab_main.tex" in got["tables"]
+    assert "tab_collapse.tex" in got["tables"]
     assert got["figures"] == ["fig_training_curves.pdf", "fig_group_bars.pdf"]
     more = v2_assets.superseded([
         ("RunBaselineId", "20260725-093704-e81518", "run id"),                       # id in the value
@@ -369,7 +372,7 @@ def test_superseded_lists_old_bpr_macros():
         ("CentralBprDim", "128", "centralized params"),
         ("PublishedCentralMfNdcg", "0.4137", "PFedRec paper Table 2, centralized MF on ML-1M"),  # literature
         ("RevNdcgBaseline", "0.2354", "MAIN_TABLE.csv")], extra=())
-    assert more["macros"] == ["RunBaselineId", "NdcgCentralBpr", "CentralBprDim"]
+    assert more["macros"] == ["RunBaselineId", "NdcgCentralBpr", "CollRatioBaselineBest", "CentralBprDim"]
 
 
 def test_generation_is_deterministic(committed, tmp_path):
@@ -390,16 +393,22 @@ def _numbers_tex() -> List[tuple]:
     return [(n, v, c) for n, v, c in re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{(.*?)\}  % (.*)", text)]
 
 
-def test_superseded_extra_names_exist_and_are_listed():
-    numbers = _numbers_tex()
-    got = v2_assets.superseded(numbers)
-    names = {n for n, _, _ in numbers}
-    assert set(v2_assets.SUPERSEDED_EXTRA) <= names
-    assert set(v2_assets.SUPERSEDED_EXTRA) <= set(got["macros"])
-    assert len(got["macros"]) == len(set(got["macros"]))
+def test_superseded_names_are_listed_and_not_written():
+    # tables/superseded.json lists what build_assets.main() did not write into the thesis
+    listed = json.loads((ROOT / "thesis" / "tables" / "superseded.json").read_text(encoding="utf-8"))
+    defined = {n for n, _, _ in _numbers_tex()}
+    macros = listed["macros"]
+    assert set(v2_assets.SUPERSEDED_EXTRA) <= set(macros)
+    assert len(macros) == len(set(macros))
+    assert not set(macros) & defined
+    assert any(m.startswith("Coll") for m in macros) and not any(m.startswith("Rev") for m in macros)
+    for name in listed["tables"]:
+        assert not (ROOT / "thesis" / "tables" / name).exists(), name
+    for name in listed["figures"]:
+        assert not (ROOT / "thesis" / "figures" / name).exists(), name
     for kept in ("PeakToTailPfedrec", "CacheMissesPfedrec", "StaleAfterBestPct", "BytesUploadPfedrec",
                  "ParamsPfedrecGlobal", "ParamsPfedrecLocal", "DimPfedrec", "NdcgPfedrec"):
-        assert kept not in got["macros"], kept
+        assert kept not in macros and kept in defined, kept
 
 
 def test_superseded_refuses_a_stale_extra_name():
@@ -493,7 +502,7 @@ def test_protocols_seed_row_states_what_was_seeded(committed):
     body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_protocols.tex"]
     row = next(ln for ln in body.splitlines() if ln.startswith("Seeds"))
     assert "client sampling, training negatives and candidate lists seeded" in row
-    assert "initialisation, dropout and data order not seeded" in row
+    assert "initialisation and data order not seeded" in row
     assert "seeds 42, 43, 44" in row and "every random draw of training derived from the run seed" in row
 
 
@@ -510,7 +519,7 @@ def test_nocal_run_hours_macro():
 def test_protocols_calibration_row_names_the_calibrated_pfedrec_run(committed):
     body = dict((n, b) for n, b, _ in v2_assets.v2_tables(committed))["tab_rev_protocols.tex"]
     row = next(ln for ln in body.splitlines() if ln.startswith("Final calibration epoch"))
-    assert row == r"Final calibration epoch & the calibrated PFedRec run and Adaptive & none \\"
+    assert row == r"Final calibration epoch & the calibrated PFedRec run & none \\"
 
 
 def test_asymmetries_item_table_and_negatives_rows(committed):

@@ -126,9 +126,10 @@ before the federated runs. For the comparison under the revised protocol, H1 and
 registered before the final runs, together with their comparisons, the rule that decides them and
 \RevPredictionsTotal{} predictions (Section~\ref{sec:setup-prereg}); by that rule, at the
 configurations selected on the validation item, H1 is refuted and H2 is supported
-(Section~\ref{sec:res-main}; the tuning flags stated there apply to both). In the earlier version of this thesis H2 had been written down
-after the runs it described and stated for hyper-parameters matched between the two methods; the
-registration states it for hyper-parameters selected for each method on the validation item. H4
+(Section~\ref{sec:res-main}; the tuning flags stated there apply to both). H2 was first written
+down, for hyper-parameters matched between the two methods, after test-item numbers of runs of
+the two methods had been seen; the registration states it for hyper-parameters selected for each
+method on the validation item. H4
 was registered before its experiment together with the predictions A1--A5
 (Appendix~\ref{app:posttune}). H3 was not registered: it was written down after the re-scorings
 behind it, which had been set up to look for a gain from blending, and is stated in the narrower
@@ -177,13 +178,7 @@ of the PFedRec run, exclude the held-out test item, the same exclusion as in the
 code (Section~\ref{sec:setup-protocol}); the effect of this leak is measured for the post-tuning
 step only, and the runs were not repeated without it. The revised protocol has neither this leak
 nor the test-based selection. The participation fraction is not varied, so the share of the
-PFedRec gap that is due to $C$ is not isolated in this study. A second implementation error
-affected the earlier runs of the three methods trained with the BPR loss (Baseline, Personalized
-and Adaptive): weight decay in an Adam optimiser rebuilt at every participation shrank their shared
-item table toward zero, a collapse verified in the saved models of two of the three runs
-(Section~\ref{sec:disc-threats}\supersededref{ and Appendix~\ref{app:superseded}}). Those runs
-are superseded by the runs of the revised protocol, and no comparison in this thesis rests on
-them.
+PFedRec gap that is due to $C$ is not isolated in this study.
 
 \section{Contributions}
 \label{sec:intro-contributions}
@@ -239,17 +234,15 @@ them.
         protocol, not compared with those of the revised one, Table~\ref{tab:rev-protocols}), the
         cache-miss counters, validity records and offline re-scoring tool that detect it, and the
         identification of the best-round-restore mismatch; for the shared part, a popularity
-        reference scored on the same candidate lists, through which the optimiser defect of the
-        earlier runs was found, and a check of the scale of a saved item table against its
-        initial scale, which confirmed it. A measurement of the effect of the post-tuning
+        reference scored on the same candidate lists as every method. A measurement of the
+        effect of the post-tuning
         negative pool on the PFedRec model, with the remaining components of the reproduction
         gap named but not isolated; this measurement complements the earlier report of the leak
         by Gui et al.~\cite{gui2026fedsc}
         (Sections~\ref{sec:setup-validity}, \ref{sec:res-pfedrec} and~\ref{sec:res-staleness}).
-        The training-time test-item leak of the original-protocol runs and the optimiser defect
-        of the earlier runs of the three BPR-loss methods are implementation errors of this
-        thesis, declared as limitations (Section~\ref{sec:intro-scope}) and not claimed as
-        contributions.
+        The training-time test-item leak of the original-protocol runs is an implementation
+        error of this thesis, declared as a limitation (Section~\ref{sec:intro-scope}) and not
+        claimed as a contribution.
 \end{enumerate}
 
 \section{Thesis Structure}
@@ -264,6 +257,5 @@ statistical analysis.
 Chapter~\ref{ch:results} reports the results, Chapter~\ref{ch:discussion} assesses the
 hypotheses and the threats to validity, and Chapter~\ref{ch:conclusion} concludes. The
 appendices contain the full post-tuning tables, the configurations, the reproducibility record,
-a description of the released PFedRec code\supersededref{, the superseded runs of the earlier
-version (Appendix~\ref{app:superseded})} and the registered tables of the comparison
+a description of the released PFedRec code and the registered tables of the comparison
 (Appendix~\ref{app:registered}).

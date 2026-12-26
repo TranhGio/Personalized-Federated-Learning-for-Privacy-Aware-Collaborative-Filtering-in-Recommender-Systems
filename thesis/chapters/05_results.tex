@@ -14,7 +14,7 @@ This section compares the four methods on the fifteen runs of the revised protoc
 (Section~\ref{sec:setup-protocol}): five configurations, each at the hyper-parameters selected
 for it on the validation item (Section~\ref{sec:res-selection}), with three seeds each. Adaptive
 is the variant with the corrected fusion initialisation and the only one that tests H1; Adaptive
-(as cited), with the fusion initialisation of the module as cited, is a descriptive row. PFedRec
+(as cited), with the module's own fusion initialisation, is a descriptive row. PFedRec
 is scored with the shared item table, without the client-side post-tuning of its released code
 (Section~\ref{sec:method-pfedrec}).
 Table~\ref{tab:rev-main} gives the test metrics, Table~\ref{tab:rev-comparisons} the registered
@@ -39,7 +39,7 @@ methods.
   list of the test item and 99 negatives, common to all methods and seeds; mean $\pm$ standard
   deviation over three seeds (\RevSeeds); hyper-parameters selected on the validation item with
   seed \RevTuningSeed{} from a registered grid. Adaptive: corrected fusion initialisation;
-  Adaptive (as cited): fusion initialisation of the module as cited, descriptive. ItemPop:
+  Adaptive (as cited): the module's own fusion initialisation, descriptive. ItemPop:
   popularity reference on the same lists (no seed). Groups: \RevNSparse{} sparse users
   (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users), \RevNMedium{} medium and
   \RevNDense{} dense users.}
@@ -167,7 +167,7 @@ the state after the last round.
 The premise of the registered sentence on H2, that a user's row hardly moves because the server
 averages it over all clients of a round, was argued for a small learning rate; the tuning
 registration itself notes that at a large learning rate the row of a dense user can move, as an
-upper bound, by more than its initial scale in one participation.
+upper bound, by more than the scale of its initial entries in one participation.
 % reg:H2-groups
 By group (reported; this does not change the verdict on H2; Holm over the three groups)
 Personalized is higher than the Baseline in all three groups: sparse (the \RevNSparse{} users with
@@ -258,7 +258,9 @@ The methods differ in more than the placement of their private part: Table~\ref{
 lists what the revised protocol equalises and what still differs between them
 (Section~\ref{sec:disc-fairness}). Appendix~\ref{app:registered} gives the per-seed, validation,
 bootstrap, group and seed-level tables of these runs. Of the \RevPredictionsTotal{} predictions
-registered before the final runs, \RevPredictionsHeld{} held and \RevPredictionsIndistinguishable{} was
+registered before the final runs (and written with test-item numbers of earlier runs of the
+four methods known; Section~\ref{sec:disc-threats}), \RevPredictionsHeld{} held and
+\RevPredictionsIndistinguishable{} was
 indistinguishable, the prediction on sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not
 cold-start users) discussed in Section~\ref{sec:res-adaptive}
 (Table~\ref{tab:rev-predictions}).
@@ -273,7 +275,7 @@ flags of Section~\ref{sec:res-main} come. The validation numbers serve the selec
 come from one seed, their standard errors are over users, and the hyper-parameters were selected
 to do well on these very items. They are not a comparison of the methods, which
 Section~\ref{sec:res-main} makes on the test item with three other seeds. The whole grid is in
-Table~\ref{tab:rev-tuning-grid}; the region of the grid was set after test numbers of exploratory
+Table~\ref{tab:rev-tuning-grid}; the region of the grid was set after test numbers of earlier
 runs had been seen (Section~\ref{sec:disc-threats}).
 
 \begin{table}[htbp]
@@ -623,7 +625,7 @@ client the global state, which for the Baseline includes the whole user table
 \paragraph{What the server learns.} Under the threat model of Section~\ref{sec:method-threat}
 the server receives, for every method, the item-table update of each participating client. Its
 data-gradient part is non-zero only on the rows of the client's positives and sampled negatives
-\cite{chai2021fedmf}. Under the revised protocol no method uses weight decay, so in the BPR-family
+\cite{chai2021fedmf}. No run reported in this thesis uses weight decay, so in the BPR-family
 methods, as in PFedRec, only the rows used in training change: those of the client's positives and
 sampled negatives. The update therefore carries user-dependent information in every method, but
 how accurately the interaction set can be recovered from it is not quantified here. The server

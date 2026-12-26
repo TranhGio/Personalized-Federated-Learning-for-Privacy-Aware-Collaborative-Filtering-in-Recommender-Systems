@@ -73,7 +73,18 @@
     "ColdStartRatePersonalizedRecorded",
     "RunManifestTrainNegatives",
     "RunFinalEvalRound",
-    "DeltaAdaptiveVsBaselineSparse"
+    "DeltaAdaptiveVsBaselineSparse",
+    "CollRatioBaselineBest",
+    "CollMeanAbsBaselineBest",
+    "CollRatioBaselineLast",
+    "CollMeanAbsBaselineLast",
+    "CollRatioAdaptiveBest",
+    "CollMeanAbsAdaptiveBest",
+    "CollRatioAdaptiveLast",
+    "CollMeanAbsAdaptiveLast",
+    "CollInitScale",
+    "CollBaselineUserBest",
+    "CollBaselineUserInit"
   ],
   "tables": [
     "tab_main.tex",
@@ -81,7 +92,9 @@
     "tab_last_round.tex",
     "tab_hyperparams.tex",
     "tab_asymmetries.tex",
-    "tab_runs_superseded.tex"
+    "tab_runs_superseded.tex",
+    "tab_collapse.tex",
+    "tab_params_comm.tex"
   ],
   "figures": [
     "fig_training_curves.pdf",
