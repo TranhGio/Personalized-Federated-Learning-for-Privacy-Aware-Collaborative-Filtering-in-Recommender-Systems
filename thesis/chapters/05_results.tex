@@ -1,107 +1,342 @@
 % Chapter 5 -- Results
-% Status (2026-11-29): all sections revised after the advisor's comments; every number is a
-% macro or an \input table; no placeholder left in this chapter.
+% Status (2026-12-21): Sections 5.1, 5.2, 5.5 and 5.6 rewritten on the fifteen runs of the
+% revised protocol (results/federated_v2/final_runs/RESULT.md); Sections 5.3, 5.4 and 5.7 keep the
+% numbers of the cited PFedRec run under the original protocol. Every number is a macro or an
+% \input table; a registered sentence is preceded by its % reg:<id> line
+% (thesis/notes/registered_sentences.md).
 \chapter{Results}
 \label{ch:results}
 
-\section{Main Comparison of the Four Placements}
+\section{Main Comparison under the Revised Protocol}
 \label{sec:res-main}
 
-Table~\ref{tab:main} reports the full-population metrics of the four methods at their best
-round, and Figure~\ref{fig:group-bars} the \ndcg{} by user group. Three observations carry
-through the rest of the chapter.
+This section compares the four methods on the fifteen runs of the revised protocol
+(Section~\ref{sec:setup-protocol}): five configurations, each at the hyper-parameters selected
+for it on the validation item (Section~\ref{sec:res-selection}), with three seeds each. Adaptive
+is the variant with the corrected fusion initialisation and the only one that tests H1; Adaptive
+(as cited), with the module's own fusion initialisation, is a descriptive row. PFedRec
+is scored with the shared item table, without the client-side post-tuning of its released code
+(Section~\ref{sec:method-pfedrec}).
+Table~\ref{tab:rev-main} gives the test metrics, Table~\ref{tab:rev-comparisons} the registered
+paired comparisons of H1, H2 and the placement, Table~\ref{tab:rev-floor} each configuration
+against the popularity reference ItemPop, scored on the same candidate lists, and
+Figure~\ref{fig:rev-curves} the validation metric over the rounds. In these tables and in the
+text, $p$ values below $10^{-10}$ are printed as that bound; the values without the bound are in
+Appendix~\ref{app:registered}. All of them are Wilcoxon signed-rank $p$ values from the normal
+approximation (Section~\ref{sec:setup-stats}). In the means of Table~\ref{tab:rev-main} (descriptive) the order
+PFedRec, Personalized, Adaptive, Adaptive (as cited) holds in every column, and the Baseline and
+ItemPop take the last two places in every column; only the comparisons listed in
+Tables~\ref{tab:rev-comparisons} and~\ref{tab:rev-floor} are decided, and every other difference
+in the table is descriptive, among them all differences in \hr{} and MRR, those in the medium and
+dense groups other than H2 by group, and those between the as-cited variant and the other
+methods.
 
 \begin{table}[htbp]
-  \caption{Main comparison on MovieLens 1M, $N=\NClients$, $C=\ParticipationC$, $R=\NRounds$,
-  full-population scoring at the restored best round. $^{\ddagger}$Centralised BPR-MF with the
-  same leave-one-out and 99-negative protocol but an untuned configuration ($d=\CentralBprDim$,
-  \CentralBprEpochs{} epochs, \CentralBprNeg{} negative); the PFedRec paper reports
-  \PublishedCentralMfNdcg{} for a tuned centralised MF, so ``federated beats centralised'' is not
-  claimed. Differences between methods are differences of means from one seed; no paired test
-  is available between methods. The baseline is scored on another draw of the candidate lists
-  than the three other methods (Section~\ref{sec:setup-protocol}).}
-  \label{tab:main}
+  % reg:CAPTION
+  \caption[Main comparison under the revised protocol]{Revised protocol: \RevUsers{} clients (one
+  user = one client), \RevClientsPerRound{} clients per round, \RevRounds{} rounds; every user is
+  scored at the last round with the private state they hold at that time; each user has one fixed
+  list of the test item and 99 negatives, common to all methods and seeds; mean $\pm$ standard
+  deviation over three seeds (\RevSeeds); hyper-parameters selected on the validation item with
+  seed \RevTuningSeed{} from a registered grid. Adaptive: corrected fusion initialisation;
+  Adaptive (as cited): the module's own fusion initialisation, descriptive. ItemPop:
+  popularity reference on the same lists (no seed). Groups: \RevNSparse{} sparse users
+  (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users), \RevNMedium{} medium and
+  \RevNDense{} dense users.}
+  \label{tab:rev-main}
   \centering\small
-  \fittable{\input{tables/tab_main}}
+  \fittable{\input{tables/tab_rev_main}}
 \end{table}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.9\linewidth]{figures/fig_group_bars.pdf}
-  \caption{\ndcg{} of the four placements overall and by user group (best round, full
-  population; means from one seed).}
-  \label{fig:group-bars}
-\end{figure}
-
-First, under matched BPR hyper-parameters (the same loss, dimension, optimiser, learning rate,
-number of negatives and seed, on the same data split and client sequence), Personalized reaches
-\NdcgPersonalized{} \ndcg{} against \NdcgBaseline{} for the baseline (+\GainPersonalizedVsBaselinePct\%),
-and +\GainPersonalizedVsBaselineSparsePct\% on sparse users, in these runs. The difference
-cannot be attributed to the placement alone. Both runs exclude the test item from the training
-negatives (Section~\ref{sec:setup-protocol}), but the two modules differ in implementation. The
-baseline module does not pass the round index to its clients, so a baseline client redraws the
-same sequence of training negatives at every participation, while a Personalized client draws
-fresh ones. The baseline therefore trains on fewer distinct negatives and is less affected by
-the exclusion of the test item, two differences that plausibly favour Personalized. A baseline
-client is also scored on the candidate lists of the first round instead of those of the final
-evaluation round. The baseline run weighted the sampled clients uniformly, Personalized by
-their number of training examples. The two modules initialise the user vector on scales about
-ten times apart. Finally, only Personalized scores private vectors that are ahead of the
-restored table (Section~\ref{sec:setup-validity}). None of these effects was measured; the code
-revisions of the two runs differ only in result-saving and checking code
-(Appendix~\ref{app:repro}). Second, the private-head configuration scores
-highest, \NdcgPfedrec{} against at most \NdcgPersonalized{} for the three BPR-based methods, and
-it is the highest in every user group. It is PFedRec at its authors' configuration plus a final
-calibration. This configuration differs from the BPR methods in loss, number of training
-negatives, optimiser and dimension (Table~\ref{tab:asymmetries}), and for ranking its head
-plays the role of a user vector (Section~\ref{sec:method-taxonomy}); the margin is therefore a
-difference of means from one seed between configurations, not an effect of the placement alone
-(Section~\ref{sec:disc-fairness}). Third,
-the adaptive blend is below the plain private user vector overall (\NdcgAdaptive{} against
-\NdcgPersonalized) and on the sparse group it was designed for (\NdcgAdaptiveSparse{} against
-\NdcgPersonalizedSparse). On that group it scored \NdcgAdaptiveSparse{} against
-\NdcgBaselineSparse{} for the all-global baseline, an observed difference of
-\DeltaAdaptiveVsBaselineSparse. These two runs kept no per-user scores, so the uncertainty of
-this difference cannot be estimated, and the baseline was scored on another candidate draw. The
-original hypothesis H1 is refuted on this run.
-
-Per-user scores exist for the PFedRec run only (Section~\ref{sec:setup-stats}), so the
-differences between the four methods in Table~\ref{tab:main} are comparisons of means from one
-seed, without a paired test; the paired tests of this chapter concern re-scorings of the PFedRec
-run.
-
-\section{Best Round versus Last Round}
-\label{sec:res-last-round}
-
-Table~\ref{tab:last-round} places the in-loop metric at the selected best round and at round
-\NRounds{} next to the full-population number. The ordering of the methods is the same at round
-\NRounds{} as at the best round. The Personalized run peaks early (round
-\RunPersonalizedBestRound) and the other three at round \RunPfedrecBestRound; from the peak to
-the mean of the last ten rounds the in-loop metric falls by \PeakToTailPfedrec{} points for
-PFedRec, \PeakToTailAdaptive{} for Adaptive and \PeakToTailPersonalized{} for Personalized,
-against \PeakToTailBaseline{} for the Baseline (Section~\ref{sec:setup-validity}).
+\paragraph{Rule, scope and tuning flags.} Each comparison is decided by the rule registered before
+the runs (Section~\ref{sec:setup-stats}) on the per-user \ndcg{} averaged over the three seeds. A
+direction is decided only when three conditions agree: the Wilcoxon signed-rank $p$ for that
+direction (one-sided for H1 and H2, two-sided for the placement and the floor), Holm-adjusted
+within its family, is below 0.05; the registered decision interval (nominal 95\%), which includes the variation
+between the seeds, lies on that side of zero; and the difference has that sign in all three
+seeds. Otherwise the comparison has no conclusion. Throughout this section ``all users'' and
+``sparse users'' name the population over which a mean is taken: a lower mean does not imply a
+lower score for every user of that population. Every verdict below holds at the configuration
+selected on the validation item (seed \RevTuningSeed) from the registered grid, on MovieLens 1M.
+Each of the five configurations carries one registered flag of the tuning
+(Section~\ref{sec:res-selection}); the five flag sentences of the registration are stated once
+here and accompany every verdict of this section:
+\begin{itemize}
+% reg:FLAG-baseline
+  \item The hyper-parameters of the Baseline lie at the upper edge of the range of learning rates
+  tried; the optimum may lie outside the range.
+% reg:FLAG-personalized
+  \item The hyper-parameters of Personalized lie at $K=\RevSelPersonalizedK$; the optimum may lie
+  outside the range.
+% reg:FLAG-pfedrec
+  \item The hyper-parameters of PFedRec lie at an item-rate factor of \RevSelPfedrecLrEta; the
+  optimum may lie outside the range.
+% reg:FLAG-adaptive
+  \item The hyper-parameters of Adaptive (corrected fusion initialisation) lie at
+  $K=\RevSelAdaptiveK$; the optimum may lie outside the range.
+% reg:FLAG-adaptive-cited
+  \item The hyper-parameters of Adaptive (as cited) lie at $K=\RevSelAdaptiveCitedK$; the optimum
+  may lie outside the range.
+\end{itemize}
 
 \begin{table}[htbp]
-  \caption{Best-round and last-round \ndcg{} (one seed). In-loop columns are computed on the
-  \ClientsPerRound{} clients sampled in that round; no full-population re-score at round
-  \NRounds{} was made. The in-loop value at the best round is the maximum of the run's in-loop
-  curve, on which that round was selected.}
-  \label{tab:last-round}
-  \centering\scriptsize
-  \fittable{\input{tables/tab_last_round}}
+  \caption[Registered paired comparisons under the revised protocol]{Registered paired comparisons
+  on the test item (revised protocol). Difference: mean over users of the per-user difference of
+  \ndcg{}, each user's score averaged over the three seeds (first method minus second). 95\%
+  interval: the registered decision interval (nominal 95\%; Section~\ref{sec:setup-stats}), which
+  includes the variation between the seeds as well as between the users. $p$ (Holm): Wilcoxon signed-rank $p$ in the direction of the verdict,
+  Holm-adjusted within the family named above the rows (H2 on all users is a family of one and is
+  not adjusted); one-sided for H1 and H2, two-sided for the placement. $r$: matched-pairs
+  rank-biserial effect size. Signs by seed: sign of the difference in the seeds \RevSeeds.
+  Verdict: by the registered rule (Section~\ref{sec:setup-stats}).}
+  \label{tab:rev-comparisons}
+  \centering\small
+  \fittable{\input{tables/tab_rev_comparisons}}
 \end{table}
+
+\paragraph{H1: Adaptive against the three other methods.}
+% reg:H1-overall
+H1 as a whole is refuted: of its six comparisons, \RevHOneSupported{} are supported and
+\RevHOneRefuted{} are refuted.
+% reg:H1-personalized-all
+H1 is refuted at the configuration selected on the validation item (seed \RevTuningSeed) from the
+registered grid, on MovieLens 1M: Adaptive (corrected fusion initialisation) is below Personalized
+on all \RevUsers{} users (difference \RevDAdaptiveVsPersonalized{} \RevCiAdaptiveVsPersonalized,
+Holm-adjusted $p$~\RevPAdaptiveVsPersonalized, negative in all three seeds).
+% reg:H1-personalized-sparse
+H1 is refuted at the configuration selected on the validation item (seed \RevTuningSeed) from the
+registered grid, on MovieLens 1M: Adaptive (corrected fusion initialisation) is below Personalized
+on the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) (difference
+\RevDAdaptiveVsPersonalizedSparse{} \RevCiAdaptiveVsPersonalizedSparse, Holm-adjusted
+$p$~\RevPAdaptiveVsPersonalizedSparse, negative in all three seeds).
+% reg:H1-pfedrec-all
+H1 is refuted at the configuration selected on the validation item (seed \RevTuningSeed) from the
+registered grid, on MovieLens 1M: Adaptive (corrected fusion initialisation) is below PFedRec on
+all \RevUsers{} users (difference \RevDAdaptiveVsPfedrec{} \RevCiAdaptiveVsPfedrec, Holm-adjusted
+$p$~\RevPAdaptiveVsPfedrec, negative in all three seeds).
+% reg:H1-pfedrec-sparse
+H1 is refuted at the configuration selected on the validation item (seed \RevTuningSeed) from the
+registered grid, on MovieLens 1M: Adaptive (corrected fusion initialisation) is below PFedRec on
+the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) (difference
+\RevDAdaptiveVsPfedrecSparse{} \RevCiAdaptiveVsPfedrecSparse, Holm-adjusted
+$p$~\RevPAdaptiveVsPfedrecSparse, negative in all three seeds).
+The two comparisons of H1 with the Baseline are supported (the first two rows of
+Table~\ref{tab:rev-comparisons}).
+% reg:H1-sparse-floor
+On the \RevNSparse{} sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) ItemPop reaches
+\RevNdcgItempopSparse; Adaptive is above this reference (difference \RevDAdaptiveVsItempopSparse{}
+\RevCiAdaptiveVsItempopSparse).
+
+\paragraph{H2: Personalized against the Baseline.}
+% reg:H2
+Personalized is higher than the Baseline on all users (difference \RevDPersonalizedVsBaseline{}
+\RevCiPersonalizedVsBaseline, $p$~\RevPPersonalizedVsBaseline).
+% reg:H2-consequence
+The Baseline's user table is averaged over all clients of a round, so the Baseline has almost no
+user-specific part: H2 compares a private user vector with a model that is almost not
+personalised, not with a learned shared vector.
+% reg:ROWS-case
+A diagnostic registered after the test results were known (descriptive): at the selected
+configuration of the Baseline ($K=\RevSelBaselineK$, lr $=\RevSelBaselineLr$, row-wise item
+aggregation), on MovieLens 1M, three seeds, the measurement does not tell whether the contribution
+of the deviation from the mean row (the item table was trained with these rows) is smaller or
+larger than 0.01 \ndcg: \RevRowsDSOne{} (\RevRowsCiSOne; the interval excludes 0; per seed
+\RevRowsDSOnePerSeed; OWN \RevRowsOwn).
+% reg:ROWS-groups
+By group (descriptive): sparse \RevRowsDSOneSparse{} \RevRowsCiSOneSparse, medium
+\RevRowsDSOneMedium{} \RevRowsCiSOneMedium, dense \RevRowsDSOneDense{} \RevRowsCiSOneDense; the rank
+of the test item changes for \RevRowsRankChanged{} of the users.
+% reg:ROWS-displacement
+After 100 rounds the user rows had moved from their initialisation by a median of
+\RevRowsRMedian{} of their initial norm (sparse \RevRowsRMedianSparse, medium
+\RevRowsRMedianMedium, dense \RevRowsRMedianDense; \RevRowsShareAboveOne{} of the users by more
+than their initial norm); the median ratio $\lVert\pu^{100}\rVert / \lVert\pu^{0}\rVert$ is
+\RevRowsNormRatioMedian; the mean absolute entry of the user table is \RevRowsMeanAbsRatio{} times
+its initial value (\RevRowsMeanAbsRatioLight{} without the \RevRowsHeavyUsers{} users with more
+than 512 training items).
+In these three sentences OWN is the Baseline of the final runs re-scored from its saved state of
+the last round, which reproduces the recorded rank of every user, and the mean row is the mean of
+the \RevUsers{} rows of that state's user table; replacing every row by it therefore gives an
+order of the items that does not depend on the user. Each printed difference is the test \ndcg{}
+with the mean row minus that of OWN, on all users in the first sentence and per group in the
+second, with the interval of Section~\ref{sec:setup-stats}. The contribution of the deviation from
+the mean row is minus this difference, so a negative difference means that the users' own rows
+give the higher \ndcg. Medians, ratios and shares are means over the three seeds of the per-seed
+values; shares are fractions of the users; the superscripts 0 and 100 denote the initial state and
+the state after the last round.
+The premise of the registered sentence on H2, that a user's row hardly moves because the server
+averages it over all clients of a round, was argued for a small learning rate; the tuning
+registration itself notes that at a large learning rate the row of a dense user can move, as an
+upper bound, by more than the scale of its initial entries in one participation.
+% reg:H2-groups
+By group (reported; this does not change the verdict on H2; Holm over the three groups)
+Personalized is higher than the Baseline in all three groups: sparse (the \RevNSparse{} users with
+\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users)
+\RevDPersonalizedVsBaselineSparse{} \RevCiPersonalizedVsBaselineSparse, medium
+\RevDPersonalizedVsBaselineMedium{} \RevCiPersonalizedVsBaselineMedium, dense
+\RevDPersonalizedVsBaselineDense{} \RevCiPersonalizedVsBaselineDense; all three are supported.
+H2 is tested here at the hyper-parameters selected for each configuration on the validation item,
+not, as in its earlier formulation, at hyper-parameters matched between the two methods
+(Section~\ref{sec:intro-rq}).
+
+\paragraph{Placement: PFedRec against Personalized and the Baseline.}
+% reg:PLACE-personalized
+At the default design of each method (architecture, loss, number of training negatives, embedding
+dimension and optimiser differ; only three axes were tuned), PFedRec is higher than Personalized
+on all users (difference \RevDPfedrecVsPersonalized{} \RevCiPfedrecVsPersonalized, Holm-adjusted
+$p$~\RevPPfedrecVsPersonalized); this difference cannot be attributed to the placement of the
+private part alone.
+% reg:PLACE-baseline
+At the default design of each method (architecture, loss, number of training negatives, embedding
+dimension and optimiser differ; only three axes were tuned), PFedRec is higher than the Baseline
+on all users (difference \RevDPfedrecVsBaseline{} \RevCiPfedrecVsBaseline, Holm-adjusted
+$p$~\RevPPfedrecVsBaseline); this difference cannot be attributed to the placement of the private
+part alone.
+
+\begin{table}[htbp]
+  \caption[Each configuration against the popularity reference]{Each configuration minus ItemPop
+  on the test item (revised protocol), on all users and on the \RevNSparse{} sparse users
+  (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users). Columns as in Table~\ref{tab:rev-comparisons}; $\Delta$HR@10: mean difference of \hr{}
+  (descriptive); $p$ two-sided, Holm-adjusted over the five configurations of each group.
+  $^{\ast}$: the difference is smaller than 0.01 \ndcg{} (the wording margin of the
+  registration).}
+  \label{tab:rev-floor}
+  \centering\small
+  \fittable{\input{tables/tab_rev_floor}}
+\end{table}
+
+\paragraph{The popularity reference.}
+% reg:FLOOR-baseline-all
+The Baseline is below the ItemPop reference on the test item, all users (difference
+\RevDBaselineVsItempop{} \RevCiBaselineVsItempop, Holm-adjusted $p$~\RevPBaselineVsItempop,
+negative in all three seeds) (the difference is smaller than 0.01 \ndcg{}).
+The verdict follows the registered rule; three facts qualify its margin. The upper end of the
+interval \RevCiBaselineVsItempop{} lies just below zero. On \hr{} the difference between the Baseline
+and ItemPop has the opposite sign (\RevHrDBaselineVsItempop, bootstrap interval over users
+\RevHrCiBaselineVsItempop, which includes zero; descriptive). And
+the training loss of the Baseline rose over the rounds, from \RevBaselineLossFirst{} at round~1
+(mean over the seeds) to between \RevBaselineLossLastMin{} and \RevBaselineLossLastMax{} at round
+\RevRounds{} in the three seeds; this rise was not analysed.
+% reg:FLOOR-baseline-sparse
+The Baseline is below the ItemPop reference on the test item, the \RevNSparse{} sparse users
+(\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) (difference \RevDBaselineVsItempopSparse{}
+\RevCiBaselineVsItempopSparse, Holm-adjusted $p$~\RevPBaselineVsItempopSparse, negative in all
+three seeds).
+% reg:FLOOR-above
+Personalized, PFedRec, Adaptive (corrected fusion initialisation) and Adaptive (as cited) are
+above the ItemPop reference on the test item, on all users and on the \RevNSparse{} sparse users
+(\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users); the eight differences and their intervals are in
+the table of the floor comparisons (Table~\ref{tab:rev-floor}).
+Figure~\ref{fig:rev-curves} gives the in-loop view on the validation item: the curve of the
+Baseline stays below or close to the popularity curve of the same clients, while the curves of
+the other four configurations rise above it within the first half of the rounds.
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.9\linewidth]{figures/fig_training_curves.pdf}
-  \caption{In-loop \ndcg{} of the sampled clients per round; the marker is the selected best
-  round of each run.}
-  \label{fig:training-curves}
+  \includegraphics[width=0.85\linewidth]{figures/fig_rev_curves.pdf}
+  \caption[Validation curves under the revised protocol]{In-loop validation \ndcg{} of the
+  \RevClientsPerRound{} clients sampled in each evaluated round, mean over the three seeds, and
+  the score of ItemPop on the same clients (dotted; a round samples the same clients in every
+  configuration of a seed). Revised protocol; validation item only; descriptive: the
+  hyper-parameters were selected on these items (Section~\ref{sec:res-selection}).}
+  \label{fig:rev-curves}
 \end{figure}
+
+\paragraph{The as-cited variant and the scope of the verdicts.}
+% reg:VARIANT
+With the fusion initialisation of the module as cited, \ndcg{} on the test item is
+\RevNdcgAdaptiveCited{} $\pm$ \RevSdNdcgAdaptiveCited{} (difference to the primary variant
+\RevDAdaptiveVsAdaptiveCited{} \RevCiAdaptiveVsAdaptiveCited, primary minus as cited); this is a
+description, not a test.
+% reg:SCOPE
+The per-user tests measure the variation between users given these three seeds and this client
+sampling; the variation between training runs is only described, by the interval that includes
+the three seeds and by the sign per seed; no statement is made about another dataset, other
+hyper-parameters or another architecture.
+
+The methods differ in more than the placement of their private part: Table~\ref{tab:asymmetries}
+lists what the revised protocol equalises and what still differs between them
+(Section~\ref{sec:disc-fairness}). Appendix~\ref{app:registered} gives the per-seed, validation,
+bootstrap, group and seed-level tables of these runs. Of the \RevPredictionsTotal{} predictions
+registered before the final runs (and written with test-item numbers of earlier runs of the
+four methods known; Section~\ref{sec:disc-threats}), \RevPredictionsHeld{} held and
+\RevPredictionsIndistinguishable{} was
+indistinguishable, the prediction on sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not
+cold-start users) discussed in Section~\ref{sec:res-adaptive}
+(Table~\ref{tab:rev-predictions}).
+
+\section{Selection of the Configurations}
+\label{sec:res-selection}
+
+The configurations of Section~\ref{sec:res-main} are the points selected on the tuning grid of
+Section~\ref{sec:setup-tuning}. Table~\ref{tab:rev-selected} gives the selected point of each
+configuration, its validation metrics and the ends of the grid at which it lies, from which the
+flags of Section~\ref{sec:res-main} come. The validation numbers serve the selection only: they
+come from one seed, their standard errors are over users, and the hyper-parameters were selected
+to do well on these very items. They are not a comparison of the methods, which
+Section~\ref{sec:res-main} makes on the test item with three other seeds. The whole grid is in
+Table~\ref{tab:rev-tuning-grid}; the region of the grid was set after test numbers of earlier
+runs had been seen (Section~\ref{sec:disc-threats}).
+
+\begin{table}[htbp]
+  % reg:TUNE-CAPTION
+  \caption[Selected configurations of the revised protocol]{Federated learning simulated in a
+  single process, with the same training and aggregation code as the Flower version; one seed
+  (\RevTuningSeed); validation item only; per-user standard errors (without the variation due to
+  the seed, the initialisation or the client sampling); used to select the hyper-parameters, not a
+  result of a comparison of the methods. $K$: local epochs; lr: learning rate; Agg.: aggregation
+  of the item table (row-wise: each row averaged over the clients that changed it; mean: weighted
+  mean over all clients of the round); $\eta$: item-rate factor of PFedRec. \ndcg{}, \hr{} and the
+  groups: validation metrics, with the standard error in parentheses; vs.\ ItemPop: paired
+  difference to the popularity reference and its standard error. At a grid end: the axes on which
+  the point lies at an end of the grid; the registered flags are the upper end of the learning
+  rate for the Baseline, the largest $K$ for Personalized and both Adaptive variants and the
+  smallest $\eta$ for PFedRec, while the smallest $K$ is not a registered flag.}
+  \label{tab:rev-selected}
+  \centering\small
+  \fittable{\input{tables/tab_rev_selected}}
+\end{table}
+
+% reg:TUNE-baseline-itempop
+The Baseline cannot be distinguished from ItemPop on the validation item: its selected point
+scores \RevTuneValidNdcgBaseline{} against \RevTuneItempopValid{} for ItemPop, and their paired
+difference is smaller than twice its standard error. The edge rule fired once
+(Section~\ref{sec:setup-tuning}); on the extended table the Baseline selected another point and
+the four other configurations kept theirs.
+% reg:TUNE-baseline-edge
+The selected point of the Baseline lies at the edge of the learning-rate range extended once; the
+optimum may lie outside the range tried.
+% reg:TUNE-K16
+The selected points of Personalized, Adaptive and Adaptive (as cited) are at the largest number of
+local epochs of the grid ($K=\RevGridKMax$); larger $K$ was not tried.
+% reg:TUNE-eta20
+The selected point of PFedRec is at the smallest item-rate factor of the grid
+($\eta=\RevGridLrEtaMin$); smaller $\eta$ was not tried.
+
+Of the predictions registered with the tuning, \RevTuningPredictionsRefuted{} were refuted.
+Row-wise aggregation was predicted to help at a single local epoch and the two smallest learning
+rates, and in most of these comparisons it scored below the plain mean. The corrected fusion
+initialisation was predicted to make a visible difference to Adaptive at the lowest learning
+rate, and there the mean difference between the two variants stayed below the registered
+threshold. The registered range of learning rates was predicted to be high enough, and the
+Baseline selected its highest value, scoring more than the registered margin above its best
+point at a lower learning rate, so the edge rule extended the range. And every BPR-family
+configuration was predicted to select one of the two larger numbers of local epochs of the grid
+(\RevGridK): on the final table, which is the one this prediction was read on, the Baseline
+selected $K=\RevSelBaselineK$ and scored more than the margin above its best point with more
+local epochs, while on the registered grid before the extension its selected point had the
+largest number of local epochs and the prediction would have held (the registration does not say
+which of the two tables decides it).
 
 \section{Counterfactual Heads on the PFedRec Model}
 \label{sec:res-placement}
 
+This section, like Sections~\ref{sec:res-pfedrec} and~\ref{sec:res-staleness}, rests on the cited
+PFedRec run under the original protocol (Section~\ref{sec:setup-protocol}). Its numbers are not
+compared with those of PFedRec under the revised protocol (Section~\ref{sec:res-main}); the two
+protocols differ in the ways listed in Table~\ref{tab:rev-protocols}, and the differences between
+their numbers cannot be attributed to any single one of those factors
+(Section~\ref{sec:setup-protocol}).
 Table~\ref{tab:head-counterfactuals} and Figure~\ref{fig:head-counterfactuals} re-score the
 PFedRec run with the item table, the bias and the 100 candidates per user held fixed and only
 the head replaced (Section~\ref{sec:method-reeval}).
@@ -184,12 +419,14 @@ dense users).
 \section{PFedRec: the Reproduction Gap and Post-tuning}
 \label{sec:res-pfedrec}
 
-The PFedRec paper reports \PublishedPfedrecNdcg{} \ndcg{} and \PublishedPfedrecHr{} \hr{} on
-ML-1M; the reproduction under the thesis protocol gives \NdcgPfedrec{} and \HrPfedrec. The
+This section rests on the same cited PFedRec run under the original protocol
+(Section~\ref{sec:setup-protocol}). The PFedRec paper reports \PublishedPfedrecNdcg{} \ndcg{} and
+\PublishedPfedrecHr{} \hr{} on ML-1M; the reproduction under the original protocol gives
+\NdcgPfedrec{} and \HrPfedrec. The
 official code run on the same machine and data gives \OfficialCodeNdcg{} and \OfficialCodeHr{}
 (launched from the released code with its default arguments, among them $C=1$ and 100 rounds;
-Appendix~\ref{app:official-code} records its rules and the two result lines), so the gap is not
-a machine or data artefact. Two protocol differences can contribute to it: the participation
+Appendix~\ref{app:official-code} records its rules and the two result lines), so the machine and
+the dataset file do not explain the gap. Two protocol differences can contribute to it: the participation
 fraction ($C=\ParticipationC$ here, $C=1$ in the released code) and the inference protocol (the
 official code scores with a client-side post-tuned item table). An approximation of the second
 (Table~\ref{tab:posttune-deviations}) was measured with the registered experiment of
@@ -280,11 +517,13 @@ of its two sentences (Appendix~\ref{app:posttune}); the thesis words it more cau
 Relative to a clean post-tuned table, the exclusion of the test item from the post-tuning
 negatives is worth \PtContrastEOne{} \ndcg{} and \emph{can contribute} that much to the gap to
 the published number. Relative to the reported shared-table number, the post-tuning variant
-with official-code negatives closes \PtDeltaEOneLeaky{} of the \GapSharedToPublished{} gap, and
+with official-code negatives narrows the numerical gap of \GapSharedToPublished{} by
+\PtDeltaEOneLeaky{} in this frozen-head re-score, and
 \GapLeakyEOneToPublished{} remains, a residue not separated between $C$, the deviations K1--K3
 and K6 of Table~\ref{tab:posttune-deviations} and the remaining implementation differences. The
 effect was measured on this thesis's model and restored table; the effect of the same leak
-during training is not measured. The released code and this thesis's runs both have that leak,
+during training is not measured. The released code and the original-protocol runs of this
+thesis both have that leak,
 but at different participation fractions, so its effect need not be equal in the two, and a
 difference between them would be part of the same residue. In
 this variant (item rows only, head frozen), post-tuning with clean negatives does not close the
@@ -294,10 +533,10 @@ round and the training negatives are drawn once \cite{gui2026fedsc}. A leak of t
 reported earlier by Gui et al.~\cite{gui2026fedsc} from reading the released code; the contrast
 here measures its effect within the post-tuning step on this model. Gui et al.\ also reproduced
 PFedRec, with a validation item, Adam and training negatives drawn once, and report \FedscPfedrecNdcg{} \ndcg{} on ML-1M at
-\FedscParticipation\% participation: close to the \NdcgPfedrec{} of this thesis at
+\FedscParticipation\% participation: close to the \NdcgPfedrec{} of the cited run at
 $C=\ParticipationC$ under a different protocol, and far from the published
-\PublishedPfedrecNdcg. The two reproductions were made independently and neither confirms the
-other. The $E=3$ condition with official-code negatives exceeds the published
+\PublishedPfedrecNdcg. The two reproductions were made independently and neither is a check of
+the other. The $E=3$ condition with official-code negatives exceeds the published
 \PublishedPfedrecNdcg{} already at $C=\ParticipationC$; it refuted prediction A5 and appears
 only in Appendix~\ref{app:posttune} and in the threats to validity
 (Section~\ref{sec:disc-threats}), as a diagnostic of the evaluation protocol and not as a
@@ -306,89 +545,121 @@ result of the method.
 \section{The Adaptive Method as a Negative Result}
 \label{sec:res-adaptive}
 
-The adaptive method ranks third overall; on sparse users its mean is below those of
-Personalized and PFedRec and not above that of the baseline (Table~\ref{tab:main}; means
-from one seed, Section~\ref{sec:res-main}). Two plausible explanations of its low accuracy are stated below, one supported
-indirectly on the PFedRec head and one a capacity count; neither was tested by an ablation on
-the adaptive run. The adaptive run also differs from Personalized in respects that neither
-explanation covers: it trains a client's first participation, after the first round, with
-$\alpha_u=0$ (the prototype only), it restores its private state together with the table, and
-it ends with a final local pass (Table~\ref{tab:asymmetries}). Its configured contrastive term
-is not one of them: it was zero under this protocol (Section~\ref{sec:method-adaptive}). A
-third point, the upload of the
-user vector, is a privacy drawback of the design rather than an explanation of its accuracy
-(Section~\ref{sec:res-privacy}).
+% reg:H1-short
+Under the revised protocol, at the configurations selected on the validation item, H1 is refuted:
+Adaptive is below Personalized and below PFedRec, on all users and on the \RevNSparse{} sparse
+users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) (Section~\ref{sec:res-main}).
+The tuning flags stated in Section~\ref{sec:res-main} apply to this verdict. In the means of
+Table~\ref{tab:rev-main} (descriptive; only the comparisons of Section~\ref{sec:res-main} are
+decided) both variants of Adaptive lie between the Baseline and Personalized in every column. The
+corrected fusion initialisation minus the as-cited one is \RevDAdaptiveVsAdaptiveCitedSparse{}
+\RevCiAdaptiveVsAdaptiveCitedSparse{} on sparse users, \RevDAdaptiveVsAdaptiveCitedMedium{}
+\RevCiAdaptiveVsAdaptiveCitedMedium{} on medium users and \RevDAdaptiveVsAdaptiveCitedDense{}
+\RevCiAdaptiveVsAdaptiveCitedDense{} on dense users (Table~\ref{tab:rev-variants}; descriptive,
+not a test). On sparse users the mean of Adaptive is \RevNdcgAdaptiveSparse{}, against
+\RevNdcgItempopSparse{} for ItemPop and \RevNdcgPersonalizedSparse{} for Personalized; the
+registered comparisons on this group are those of Section~\ref{sec:res-main}.
 
-\paragraph{Explanation 1: the blending weight pulls taste toward the mean.} The counterfactual of
-Section~\ref{sec:res-placement} applies the same hierarchical-conditional rule to the PFedRec
-head and loses \AbsDeltaHeadAlphaPolicyHc{} \ndcg{}, more on sparse and medium users than on
-dense users, and the rule assigns sparse users the lowest $\alpha_u$ on average (mean
-\HeadAlphaMeanSparse{} against \HeadAlphaMean{} overall). On the grid, the best single weight
-is the fully local one. This is indirect evidence, measured on the PFedRec head rather
-than on the adaptive run's user vector; a direct measurement on the adaptive run (the distance
-of the blended vector to the prototype and to $\pu$ by group, and a re-score with $\alpha_u=1$)
-needs support for its model in the offline re-scoring tool, which does not exist, and is left
-to future work.
+The registration also predicted that Adaptive would fare better, relative to Personalized, on
+sparse users (\RevSparseMinTrain--\RevSparseMaxTrain{} training items; not cold-start users) than on dense
+users. Its argument was that the rule gives these users the smallest $\alpha_u$ on average, so
+that their scores rely most on the population prototype; prediction F10 therefore stated that the
+difference Adaptive minus Personalized on these users, minus the same difference on dense users,
+is positive (true if it exceeds twice its standard error, false if it falls below minus twice its
+standard error). It is \RevFTenDelta{} with a standard error, which includes the variation
+between the seeds, of \RevFTenSe{}, within two standard errors of zero, so the prediction is
+indistinguishable (Table~\ref{tab:rev-predictions}): the runs do not separate a relative
+advantage of Adaptive on these users from a relative disadvantage.
 
-\paragraph{Explanation 2: the per-user network may be too large for the data.} The PersonalMLP has
-\ParamsPersonalMlp{} private parameters per client, trained on a median of \DsMedianTrainInteractions{}
-interactions and on about \ExpectedParticipations{} participations in expectation, each of
-one local epoch: \ParamsPerInteractionSparse{} parameters per training interaction for the
-median sparse user (\DsMedianInteractionsSparse{} interactions), \ParamsPerInteractionMedium{}
-for the median medium user and \ParamsPerInteractionDense{} for the median dense user. These
-ratios are a capacity count: they make overfitting plausible but do not show it. A
-re-score with the network branch disabled would separate its cost from that of the blend; it
-needs the same tool support and is left to future work.
-
-\paragraph{Design limitation: the upload of the user vector.} This is a privacy drawback, not
-an explanation of the low accuracy (Section~\ref{sec:res-privacy}).
+As a fact about the design, not an explanation, the private network of Adaptive has
+\RevParamsPersonalMlp{} parameters per user (widths \RevDimBpr--\RevMlpHidden--1), trained only on
+that user's training items. Two explanations of the lower accuracy of Adaptive, that its blending
+weight pulls a user's taste toward the population mean and that its private network is too large
+for the data of one user, are hypotheses that the revised-protocol runs do not test;
+Section~\ref{sec:disc-adaptive} discusses them. Adaptive also differs from Personalized in a rule
+that neither explanation covers: on a client's first participation from the second round on, it
+trains with $\alpha_u=0$, so that the user's own vector takes no part in that participation
+(Section~\ref{sec:method-adaptive}). The upload of the user vector is a privacy
+drawback of the design, not an explanation of its accuracy (Section~\ref{sec:res-privacy}).
 
 \section{Privacy and Communication}
 \label{sec:res-privacy}
 
-Table~\ref{tab:params-comm} gives the parameters each placement aggregates, keeps private and
-uploads per participation, derived from the architectures, and the upload in bytes at four bytes
-per parameter. The private-head placement uploads the least (\ParamsPfedrecGlobal{} parameters,
-\BytesUploadPfedrec{} KiB per participation). Personalized and Adaptive upload the same item
-table and biases, about twice as much. The all-global baseline uploads
-\ParamsBaselineGlobal{} parameters (\BytesUploadBaseline{} KiB,
-\BytesUploadRatioBaselinePfedrec{} times the private head), including the whole user table. The
-adaptive method uploads the global part plus the \ParamsAdaptiveUploadExtra{} floats of $\pu$.
-These are architectural counts; the Flower messages add serialisation overhead that was not
-measured.
+Table~\ref{tab:rev-params-comm} gives, for the four methods as trained under the revised protocol,
+the parameters the server aggregates, those each client keeps private and those it uploads per
+participation, counted from the code of the four methods, and the upload in KiB at four bytes per
+parameter. PFedRec uploads the least: its item table and the shared bias of its head
+(\RevParamsUploadPfedrec{} parameters, \RevBytesUploadPfedrec{} KiB per participation), with an
+item dimension of \RevDimPfedrec{} against \RevDimBpr{} in the three BPR-family methods.
+Personalized uploads its item table with the item biases and the global bias
+(\RevParamsUploadPersonalized{} parameters, \RevBytesUploadPersonalized{} KiB). The Baseline
+uploads the same, its own row of the user table (\RevDimBpr{} values) and its user bias
+(\RevParamsUploadBaseline{} parameters in all); the
+server holds and averages the whole user table, so the Baseline aggregates
+\RevParamsGlobalBaseline{} parameters. Adaptive uploads the same as Personalized and its user
+vector $\pu$ as its contribution to the prototype (\RevDimBpr{} values, \RevParamsUploadAdaptive{}
+parameters in all), and holds \RevParamsPrivateAdaptive{} parameters on the device that the server never
+overwrites, \RevParamsPersonalMlp{} of them in its private network; the \RevDimBpr{} values of
+$\pu$ are counted in both numbers, since the vector resides on the device and a copy of it is
+uploaded. These are counts from the architectures;
+the Flower messages add serialisation overhead that was not measured. The table counts the model
+values of the upload only. Every training reply also carries the client's identifier, its number
+of training positives and its training loss, and on the way down the server sends each sampled
+client the global state, which for the Baseline includes the whole user table
+(Section~\ref{sec:method-threat}).
 
 \begin{table}[htbp]
-  \caption{Parameters and upload per placement. $^{\dagger}$Counted from the architecture; the
-  byte column assumes float32 and excludes message framing.}
-  \label{tab:params-comm}
+  \caption[Parameters and upload per method under the revised protocol]{Parameters and upload per
+  method under the revised protocol. Global: parameters the server aggregates (for the Baseline
+  including its user table); local: parameters that reside on the device and that the server does not
+  overwrite (for Adaptive they include the \RevDimBpr{} entries of the user vector, a copy of
+  which is uploaded and averaged into the prototype); $^{\dagger}$model values of the training upload, counted from the
+  code of each method (Baseline: the item table, the biases, and the client's own row of the user
+  table with its user bias; Adaptive: also its user vector as prototype contribution). The byte column assumes
+  float32 and excludes message framing, the fields that accompany a reply and the download.}
+  \label{tab:rev-params-comm}
   \centering\small
-  \fittable{\input{tables/tab_params_comm}}
+  \fittable{\input{tables/tab_rev_params_comm}}
 \end{table}
 
 \paragraph{What the server learns.} Under the threat model of Section~\ref{sec:method-threat}
-the server receives, for every placement, the item-table update of each participating client.
-Its data-gradient part is non-zero only on the rows of the client's positives and sampled
-negatives \cite{chai2021fedmf}. In the three BPR runs the weight decay also changes the other
-rows; only in the PFedRec run (plain SGD, no weight decay) is the set of changed rows the set
-of rows used in training. The update carries user-dependent information in every placement, but how
-accurately the interaction set can be recovered from it is not quantified here. Secure
-aggregation \cite{bonawitz2017secagg} would reduce what the server sees to the sum over the
-\ClientsPerRound{} clients of a round. The all-global baseline additionally uploads the whole
-user table, in which only the participating user's row has changed, and the adaptive placement
-uploads $\pu$ as its prototype contribution, which adds this channel relative to Personalized
-and PFedRec, which upload no user vector. With $\pu$ and
-the item table the server can rank all \DsItems{} items for that user, a known consequence of
-uploading a user vector \cite{singhal2021fedrecon} that secure aggregation of the item table
-does not mitigate. Secure aggregation of the prototype contributions would hide an individual
-$\pu$ in the adaptive placement, since the server needs only their weighted sum, but not in the
-baseline, where each user row is changed by one client only
-(Section~\ref{sec:method-threat}). No empirical attack is run in this thesis; the privacy contribution is this
-analysis and Table~\ref{tab:params-comm}.
+the server receives, for every method, the item-table update of each participating client. Its
+data-gradient part is non-zero only on the rows of the client's positives and sampled negatives
+\cite{chai2021fedmf}. No run reported in this thesis uses weight decay, so in the BPR-family
+methods, as in PFedRec, only the rows used in training change: those of the client's positives and
+sampled negatives. The update therefore carries user-dependent information in every method, but
+how accurately the interaction set can be recovered from it is not quantified here. The server
+can read off the rows that a client changed by comparing the uploaded copy with the table it
+sent, and the row-wise aggregation rule of the selected BPR-family configurations computes
+exactly this set.
+Secure aggregation \cite{bonawitz2017secagg} computes sums: with the plain mean it would reduce
+what the server sees to the weighted sum over the \RevClientsPerRound{} clients of a round, the
+row-wise rule also needs the sum of the weights for every row, and under either rule a row that
+a single client of the round changed stays exposed (Section~\ref{sec:method-threat}). The Baseline additionally uploads its own row of the user
+table and its user bias, which no other client changes, and Adaptive uploads $\pu$ as its prototype contribution;
+Personalized and PFedRec upload no user vector. With $\pu$ and the item table the server can
+compute $\pu^\top\qi$ for all \DsItems{} items, a known consequence of uploading a user vector
+\cite{singhal2021fedrecon} that secure aggregation of the item table does not mitigate: for the
+Baseline this gives the model's own ranking for that user, for Adaptive the collaborative-filtering
+term before the blend, the private network and the fusion layer, a proxy that was not
+compared with the client's ranking. Secure
+aggregation of the prototype contributions would hide an individual $\pu$ in Adaptive, since the
+server needs only their weighted sum, but not in the Baseline, where each user row is changed by
+one client only (Section~\ref{sec:method-threat}). The scores that the simulator returns to its
+server for the evaluation are outside this analysis; from them a linear head or a private user
+vector could in general be solved, so a deployment has to rank on the device
+(Section~\ref{sec:method-threat}). No empirical attack is run in this thesis, and no ordering of
+the placements by measured leakage is established: the analysis shows only inclusions between
+the sets of tensors transmitted in training (Adaptive uploads what Personalized uploads and the
+user vector, and its clients also receive the prototype; the Baseline uploads the user vector as
+well, with the user bias, and its clients receive the whole user table). The privacy contribution is this analysis and
+Table~\ref{tab:rev-params-comm}.
 
 \section{Staleness in the Calibrated Run}
 \label{sec:res-staleness}
 
-At the best round of the PFedRec run the median client was \StaleMedian{} rounds stale and
+This section, too, rests on the cited PFedRec run under the original protocol
+(Section~\ref{sec:setup-protocol}). At the best round of the PFedRec run the median client was \StaleMedian{} rounds stale and
 \StaleOverTen\% of the clients more than ten rounds (Figure~\ref{fig:staleness}). The cited run
 calibrates every head for one epoch against the restored item table before scoring; the
 run of the same configuration without calibration (best round \RunPfedrecNocalBestRound;

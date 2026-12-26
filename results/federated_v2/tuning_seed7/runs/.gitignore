@@ -1,0 +1,4 @@
+# per-point run directories and logs stay on the machine that ran them;
+# the tables, the selection, the ranks and the file hashes next to this file are tracked
+/*/
+/.lock

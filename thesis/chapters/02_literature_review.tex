@@ -24,10 +24,9 @@ interaction of each user is held out, 99 unobserved items are sampled as candida
 and \ndcg{} measure where the held-out item ranks among the 100 candidates. Krichene and Rendle
 \cite{krichene2020sampled} show that sampled metrics are inconsistent with their exhaustive
 counterparts and are sensitive to the sampling scheme, which is one reason why numbers from
-different code bases are not directly comparable; this thesis therefore draws the candidates of
-every method with one seeded sampler, so that Personalized, PFedRec, Adaptive and every
-re-scoring rank the same 100 candidates per user (the baseline is scored on another draw,
-Section~\ref{sec:setup-protocol}).
+different code bases are not directly comparable; this thesis therefore scores every method and
+every seed of its comparison on one fixed list of 100 candidates per user, and every re-scoring on
+the candidates of the run it re-scores (Section~\ref{sec:setup-protocol}).
 
 \section{Federated Learning}
 \label{sec:lit-fl}
@@ -40,8 +39,8 @@ drift apart; FedProx \cite{li2020fedprox} adds a proximal term $\frac{\mu}{2}\|\
 with control variates, and adaptive server optimisers \cite{reddi2021adaptive} replace the
 plain average by Adam-like updates. Kairouz et al.\ \cite{kairouz2021advances} distinguish the
 \emph{cross-silo} setting (few, reliable, stateful clients) from the \emph{cross-device} setting
-(many unreliable clients, each participating rarely, stateless or with limited state). The
-protocol of this thesis is cross-device: $N=\NClients$ clients, $C=\ParticipationC$, and
+(many unreliable clients, each participating rarely, stateless or with limited state). Both
+protocols of this thesis are cross-device: $N=\NClients$ clients, $C=\ParticipationC$, and
 client state that persists between participations.
 
 \section{Personalised Federated Learning}
@@ -129,7 +128,8 @@ and by the aggregation rule, which is the organisation adopted in Chapter~\ref{c
   ``test excluded'' = the held-out test item is removed from the training negatives. Numbers are
   as reported in the papers or in their re-runs; n/s = not stated in the paper; $^{c}$ = read from
   the released code, not stated in the paper; $^{d}$ = chronological 80/10/10 split with several
-  test items per user, not leave-one-out, so not comparable with the other rows.}
+  test items per user, not leave-one-out, so not comparable with the other rows. This thesis: the
+  cited PFedRec run of the original protocol (Section~\ref{sec:setup-protocol}).}
   \label{tab:lit-numbers}
   \centering\small
   \fittable{\begin{tabular}{lrrllll}
@@ -158,20 +158,22 @@ training data \cite{zhu2019dlg,melis2019exploiting}. In MF trained on the observ
 alone, the gradient of the item table is non-zero only for the items a user rated, so an
 honest-but-curious server learns the rated set from the sparsity pattern of the upload
 \cite{chai2021fedmf}. With sampled negatives the data gradient also covers the negatives, and
-the upload after local optimisation is a parameter change that can touch more rows still
-(Section~\ref{sec:method-threat}); it carries user-dependent information either way. Uploading the user vector
-is worse: with the item table known to the server, $\pu^\top\Qtab^\top$ ranks every item for the
-user and recovers the preferences directly, which is why Federated Reconstruction never
-transmits nor persists the user vector server-side \cite{singhal2021fedrecon}. Mitigations are
+the upload is the client's copy of the table after local optimisation, in which an optimiser
+with weight decay can change further rows (Section~\ref{sec:method-threat}); it carries user-dependent
+information either way. Uploading the user vector
+is worse: with the item table known to the server, $\pu^\top\Qtab^\top$ scores every item for the
+user, which in plain matrix factorisation is the model's own ranking; Federated Reconstruction
+therefore never transmits nor persists the user vector server-side \cite{singhal2021fedrecon}. Mitigations are
 secure aggregation \cite{bonawitz2017secagg}, which hides individual updates behind the sum,
 local differential privacy and cryptographic aggregation \cite{hu2025p2fedrec}, and binary codes
 that resist inversion \cite{zhang2022lightfr}. GPFedRec and FedRAP apply Laplace or Gaussian
 noise but do not report the resulting $\varepsilon$ \cite{zhang2024gpfedrec,li2024fedrap}. The
 threat model of Section~\ref{sec:method-threat} follows this line: the server is
 honest-but-curious, and the inference that an uploaded user vector makes possible, in the
-all-global baseline and through the adaptive method's prototype contribution $\pu$, is exactly
-this $\pu^\top\Qtab^\top$ ranking, which Section~\ref{sec:res-privacy} states without running an
-attack.
+all-global baseline and through the adaptive method's prototype contribution $\pu$, is this
+$\pu^\top\Qtab^\top$ scoring (in the adaptive method only the collaborative-filtering part, with
+the unblended vector; Section~\ref{sec:method-threat}), which Section~\ref{sec:res-privacy}
+states without running an attack.
 
 \section{Evaluation Pitfalls in Federated Recommendation}
 \label{sec:lit-pitfalls}
@@ -189,8 +191,9 @@ between methods.
         lies outside the studied range.
   \item \textbf{Inference with a client-side item table.} PFedRec and FedRAP score with a
         post-tuned or additive private item table. Whether this helps relative to the shared
-        table depends on the protocol: on this thesis's PFedRec model it raised the score when
-        the test item was excluded from the post-tuning negatives and lowered it with a clean
+        table depends on the protocol: on this thesis's PFedRec model of the original protocol
+        it raised the score when the test item was excluded from the post-tuning negatives and
+        lowered it with a clean
         pool (Section~\ref{sec:res-pfedrec}), so numbers obtained with and without it are not
         comparable.
   \item \textbf{Validation item.} Selecting the best round on the test item biases the result
@@ -211,9 +214,10 @@ between methods.
         of that item can still be pushed down by other clients, but the private part of a client
         is updated only by that client, so the missing test-item negative is not averaged away
         there, and every placement with a private part can be exposed to the leak during
-        training. The runs of this thesis contain the same exclusion through an implementation
-        error (Section~\ref{sec:setup-protocol}); its effect is measured for the post-tuning
-        step only (Section~\ref{sec:res-pfedrec}).
+        training. The original-protocol runs of this thesis contain the same exclusion through an
+        implementation error (Section~\ref{sec:setup-protocol}); its effect is measured for the
+        post-tuning step only (Section~\ref{sec:res-pfedrec}). The revised protocol of this
+        thesis draws the training negatives from all items outside the training set.
 \end{enumerate}
 To these the cross-device setting adds a fifth, specific to stateful clients: the evaluation
 must load each client's trained local state, and a scoring pass that silently uses a cold
@@ -224,14 +228,15 @@ must load each client's trained local state, and a scoring pass that silently us
 \label{sec:lit-positioning}
 
 The methods above each propose a placement and report it under its own protocol. This thesis
-holds the protocol fixed, apart from the departures of the baseline module listed in
-Section~\ref{sec:setup-protocol} (cross-device, $C=\ParticipationC$, one candidate sampler, a shared
-exclusion table that removes the held-out item from the training negatives, declared as an
-error in Section~\ref{sec:setup-protocol}, and no validation item, declared as such) and
-compares the placements, each in the configuration of its own method
+holds the protocol fixed for its comparison (the revised protocol of
+Section~\ref{sec:setup-protocol}: cross-device, $C=\ParticipationC$, one fixed candidate list per
+user, a validation item on which the hyper-parameters of each method are selected, three seeds)
+and compares the placements, each at the default design of its own method
 (Section~\ref{sec:disc-fairness}): all-global, private user vector, private head, and blend
-with population knowledge. It measures, within the post-tuning step on its own PFedRec model,
-the effect of the test-item exclusion whose training-time form Gui et
+with population knowledge. Its studies inside the PFedRec model use the original protocol, which
+has no validation item and whose training negatives exclude the held-out item, an error declared
+in Section~\ref{sec:setup-protocol}. It measures, within the post-tuning step on its own PFedRec
+model, the effect of the test-item exclusion whose training-time form Gui et
 al.~\cite{gui2026fedsc} reported earlier, describes the staleness of private parts at
 $C=\ParticipationC$, and states what each placement uploads under one threat model. The adaptive method of Chapter~\ref{ch:method} is the thesis's own design and is
 reported as a negative result, which is consistent with the CIFAR-10 results of FedTHE, in

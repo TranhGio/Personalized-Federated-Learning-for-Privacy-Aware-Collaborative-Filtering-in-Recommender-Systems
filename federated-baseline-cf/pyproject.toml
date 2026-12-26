@@ -61,7 +61,8 @@ dropout = 0.1       # Dropout rate for regularization
 
 # Training parameters
 lr = 0.005          # Learning rate (Adam optimizer)
-weight-decay = 1e-5 # L2 regularization strength
+weight-decay = 1e-5 # L2 strength, applied to the embedding rows a client uses
+legacy-dense-weight-decay = false # true = optimizer-level decay as before 2026-12-15 (moves every item row toward zero)
 num-negatives = 1   # Number of negative samples per positive (for BPR only)
 
 # Data partitioning

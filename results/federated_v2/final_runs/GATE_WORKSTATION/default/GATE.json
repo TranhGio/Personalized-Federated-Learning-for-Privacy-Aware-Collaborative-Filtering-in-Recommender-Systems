@@ -1,0 +1,109 @@
+{
+  "settings": {
+    "methods": [
+      "baseline",
+      "personalized",
+      "pfedrec",
+      "adaptive"
+    ],
+    "rounds": 3,
+    "fraction_train": 0.02,
+    "seed": 38,
+    "min_repeats": 5,
+    "item_aggregation": "mean",
+    "set": [],
+    "flower_config": [],
+    "out": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default"
+  },
+  "methods": {
+    "baseline": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/lean/baseline",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/flower/baseline/20261217-083254-fef8e6",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "d41369dd6e3d244accbfad34a0bc08f7bdc001eaf24d49c58d59bc5fbbd0b93c",
+        "d41369dd6e3d244accbfad34a0bc08f7bdc001eaf24d49c58d59bc5fbbd0b93c"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "personalized": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/lean/personalized",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/flower/personalized/20261217-083356-361f86",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "e4037d60adb1bc0c7db48fe87d64e42395c13c202236208770efd4072f3a0315",
+        "e4037d60adb1bc0c7db48fe87d64e42395c13c202236208770efd4072f3a0315"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "pfedrec": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/lean/pfedrec",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/flower/pfedrec/20261217-083449-d19922",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "uniform",
+        "uniform"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "273fb91ac0be6756236067b4175f57ffac943f663f8dfa8aff051535341feb7c",
+        "273fb91ac0be6756236067b4175f57ffac943f663f8dfa8aff051535341feb7c"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    },
+    "adaptive": {
+      "lean_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/lean/adaptive",
+      "flower_dir": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/results/federated_v2/final_runs/GATE_WORKSTATION/default/flower/adaptive/20261217-083617-6c2dcc",
+      "different_result_keys": [],
+      "hparams_equal": true,
+      "weight_policy": [
+        "num_positives",
+        "num_positives"
+      ],
+      "torch_threads": [
+        1,
+        1
+      ],
+      "users_trained_more_than_once": 12,
+      "enough_repeat_participations": true,
+      "final_global_sha256": [
+        "cc7396071cf6633f62e316346110d588490bd655e10aaaf328588dcc093d5848",
+        "cc7396071cf6633f62e316346110d588490bd655e10aaaf328588dcc093d5848"
+      ],
+      "per_user_csv_identical": true,
+      "identical": true
+    }
+  },
+  "passed": true
+}

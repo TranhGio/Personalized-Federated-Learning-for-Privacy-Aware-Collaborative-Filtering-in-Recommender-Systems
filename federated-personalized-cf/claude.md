@@ -34,6 +34,7 @@ Defaults: `num-server-rounds=10`, `local-epochs=5`, `embedding-dim=128`, `alpha=
 - Models expose the split-learning interface: `get_global_parameters() / set_global_parameters() / get_local_parameters() / set_local_parameters()`. The aggregation surface is defined by `GLOBAL_PARAM_KEYS` and `LOCAL_PARAM_KEYS` frozensets in `strategy.py`.
 - `set_local_parameters(strict=False)` does partial loads when the user population grows between rounds.
 - `.embedding_cache/` is created at runtime; delete to start fresh.
+- Weight decay is applied only to the embedding rows a client uses (`fedrec_foundation.sparse_decay`). `legacy-dense-weight-decay=true` restores the old optimizer-level decay, which pulled every unused item row toward zero at each participation; all runs before 2026-12-15 were trained with it.
 
 ## Expected (BPR-MF, 10 rounds)
 

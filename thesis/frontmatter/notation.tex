@@ -13,7 +13,7 @@
 $\mathcal{U}$, $u$ & Set of users and one user; in the cross-device protocol one user is one client \\
 $\mathcal{I}$, $i$ & Set of items (films) and one item \\
 $N = |\mathcal{U}|$ & Number of clients (\NClients) \\
-$\mathcal{D}_u$ & Local training data of client $u$: the user's interactions minus the held-out test item \\
+$\mathcal{D}_u$ & Local training data of client $u$: the user's interactions minus the held-out test item (under the revised protocol also minus the validation item) \\
 $t_u$ & Held-out test item of user $u$ (the latest interaction) \\
 $\mathcal{C}_u$ & Candidate set of user $u$ at evaluation: $t_u$ plus 99 sampled unseen items \\
 $R$ & Number of federated rounds (\NRounds) \\
@@ -26,11 +26,12 @@ $\qi$ & Item vector of item $i$; $\Qtab \in \mathbb{R}^{|\mathcal{I}| \times d}$
 $\Qu$ & Client-side copy of the item table after post-tuning on $\mathcal{D}_u$ (PFedRec inference) \\
 $\wu$, $b$ & Private scoring head of user $u$ (PFedRec) and the shared bias \\
 $\bar{\vect{w}}$ & Population-mean head (uniform mean of all $\wu$) \\
-$d$ & Embedding dimension (\DimMf{} for the BPR-based methods, \DimPfedrec{} for PFedRec) \\
+$d$ & Embedding dimension (\RevDimBpr{} for the BPR-based methods, \RevDimPfedrec{} for PFedRec) \\
 $\alpha_u$ & Personalisation level of user $u$ ($\alpha=1$ fully local, $\alpha=0$ fully global) \\
 $\bar{\vect{p}}$ & Global prototype (server-side exponential moving average of uploaded user vectors) \\
-$\mu$ & FedProx proximal strength \\
-$\eta$ & Item-table learning-rate multiplier of PFedRec \\
+$\mu$ & FedProx proximal strength (not used by the runs reported in this thesis) \\
+$\eta_w$ & Learning rate of the PFedRec head \\
+$\eta$ & Item-rate factor of PFedRec: the item table's learning rate is $\eta_w\,|\mathcal{I}|\,\eta$ \\
 $E$ & Post-tuning epochs in the re-scoring experiment \\
 $\hat{s}_{ui}$ & Predicted score of item $i$ for user $u$ \\
 $d_u$ & Per-user paired difference of a metric between two scoring conditions \\

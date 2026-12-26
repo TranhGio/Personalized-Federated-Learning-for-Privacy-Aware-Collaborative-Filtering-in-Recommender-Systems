@@ -1,0 +1,144 @@
+% Appendix E -- the tables that the registrations of the revised protocol assign to an appendix
+% (final-runs README 7.8, tuning README 7.6). Every number comes from thesis/scripts/v2_assets.py.
+% One or two sentences per table: what it holds and how to read it; no interpretation here.
+\chapter{Registered Tables of the Revised Protocol}
+\label{app:registered}
+
+This appendix holds the tables that the registrations of the selection of the hyper-parameters
+and of the final runs assign to an appendix. All numbers are of the revised protocol, and the
+verdicts are those of Section~\ref{sec:res-main}: the tables below either complete the
+registered comparisons stated there or are descriptive. The learning curves of the final runs,
+also assigned to an appendix by the registration, are given in Figure~\ref{fig:rev-curves}.
+
+\section{Per-seed and Validation Numbers}
+\label{app:registered-seeds}
+
+Table~\ref{tab:rev-per-seed} gives the test metrics of each of the fifteen final runs, one row
+per configuration and seed; Table~\ref{tab:rev-main} gives their mean and standard deviation
+over the three seeds of each configuration.
+
+\begin{table}[H]
+  \caption{Test metrics of every final run of the revised protocol, by seed: \ndcg{} of all
+  users and of each group, \hr{} and \mrr{} of all users.}
+  \label{tab:rev-per-seed}
+  \centering\small
+  \fittable{\input{tables/tab_rev_per_seed}}
+\end{table}
+
+Table~\ref{tab:rev-validation} gives the same metrics on the validation item of the same runs.
+The hyper-parameters were selected on these items, with the tuning seed \RevTuningSeed{}, so
+these numbers carry the fit of that selection and are descriptive only. The last column is the
+validation minus the test \ndcg{} of all users, the quantity of prediction F4.
+
+\begin{table}[H]
+  \caption{Validation metrics of the same runs (descriptive): mean over the seeds \RevSeeds{}, with
+  $\pm$ the standard deviation on the line below; last column: validation minus test \ndcg{} of
+  all users. ItemPop is scored on the same validation lists.}
+  \label{tab:rev-validation}
+  \centering\small
+  \fittable{\input{tables/tab_rev_validation}}
+\end{table}
+
+\section{Paired Comparisons}
+\label{app:registered-paired}
+
+Table~\ref{tab:rev-bootstrap} gives, for every registered comparison, the mean difference in
+\ndcg{}, \hr{} and \mrr{} with its percentile bootstrap interval over users (10\,000 resamples).
+These intervals are descriptive: they hold the trained models fixed and lack the between-seed
+term of the interval that decides a comparison, which is given in Tables~\ref{tab:rev-comparisons}
+and~\ref{tab:rev-floor}.
+
+\begin{table}[H]
+  \caption{Bootstrap 95\% intervals over users of the registered comparisons (descriptive).}
+  \label{tab:rev-bootstrap}
+  \centering\small
+  \fittable{\input{tables/tab_rev_bootstrap}}
+\end{table}
+
+Table~\ref{tab:rev-groups} gives the comparisons on user groups that the registration reports as
+descriptive: the comparisons of H1 on the medium and the dense users, the two placement
+comparisons in each group and the popularity floor on the medium and the dense users. Each row
+gives the interval of the registered form, the bootstrap interval and the sign of the difference
+in each seed; the $p$ values are two-sided and not adjusted, and none of these rows enters a
+verdict.
+
+\begin{table}[H]
+  \caption{Comparisons by user group that the registration reports as descriptive (two-sided $p$
+  without Holm adjustment).}
+  \label{tab:rev-groups}
+  \centering\small
+  \fittable{\input{tables/tab_rev_groups}}
+\end{table}
+
+Table~\ref{tab:rev-variants} gives the difference between the two Adaptive variants, Adaptive
+minus Adaptive (as cited), on all users and in each group. It is descriptive and is not a test of
+H1; its $p$ values are two-sided and not adjusted, and its $t$ statistic over the seeds carries
+the caveat of Table~\ref{tab:rev-t-seeds}.
+
+\begin{table}[H]
+  \caption{Adaptive minus Adaptive (as cited), by user group (descriptive, not a test of H1).}
+  \label{tab:rev-variants}
+  \centering\small
+  \fittable{\input{tables/tab_rev_variants}}
+\end{table}
+
+Table~\ref{tab:rev-t-seeds} gives, for every registered comparison, the mean difference over the
+users in each seed ($D_{42}$, $D_{43}$, $D_{44}$) and the paired $t$ statistic over these three
+values, with two degrees of freedom. Three seeds cannot carry a test: the $t$ statistic and its
+$p$ are a description and decide nothing, whereas the sign of the difference in each seed is one
+of the three conditions of a verdict (Section~\ref{sec:setup-stats}). The table also carries the
+Holm-adjusted $p$ value of each registered comparison (one-sided in the direction of the
+verdict for H1 and H2, two-sided for the placement and the floor comparisons), which the text
+prints as a bound when it is below $10^{-10}$. These are $p$ values of the Wilcoxon signed-rank
+test with the normal approximation, not of its exact distribution; the comparison of H2 on all
+users is a family of one and is not adjusted.
+
+\begin{table}[H]
+  \caption{Holm-adjusted Wilcoxon $p$ values of the registered comparisons (normal approximation,
+  printed without the bound of the text), their per-seed
+  differences and the paired $t$ statistic over the seeds (the $t$ statistic and its $p$ are
+  descriptive: three seeds cannot carry a test).}
+  \label{tab:rev-t-seeds}
+  \centering\small
+  \fittable{\input{tables/tab_rev_t_seeds}}
+\end{table}
+
+\section{Predictions}
+\label{app:registered-predictions}
+
+Table~\ref{tab:rev-predictions} lists the \RevPredictionsTotal{} predictions registered before
+the final runs, each with the quantity it decides on, its rule, the observed value and its
+outcome under the rule. \RevPredictionsHeld{} predictions held and
+\RevPredictionsIndistinguishable{}, F10, was indistinguishable under its rule.
+
+\begin{table}[H]
+  \caption{The predictions registered before the final runs, their rule and their outcome.
+  Five values in a cell are in the order Baseline, Personalized, PFedRec, Adaptive, Adaptive (as
+  cited).}
+  \label{tab:rev-predictions}
+  \centering\small
+  \fittable{\input{tables/tab_rev_predictions}}
+\end{table}
+
+\section{Tuning Grid}
+\label{app:registered-grid}
+
+Table~\ref{tab:rev-tuning-grid} lists the \RevTuningPoints{} points of the selection of the
+hyper-parameters, the \RevGridPointsRegistered{} points of the registered grid and the points
+added by the edge rule (Section~\ref{sec:setup-tuning}), with the validation metrics of each
+point at the last round under the tuning seed. Every point gave a valid result. The selected
+point of each configuration is marked; Table~\ref{tab:rev-selected} gives it with its standard
+errors and the ends of the grid at which it lies.
+
+% The grid is a longtable (several pages): not a float and not inside \fittable. Its caption is a
+% \captionof in a minipage (caption package) kept on the page where the table starts.
+\noindent\begin{minipage}{\linewidth}
+  \captionsetup{hypcap=false}
+  \captionof{table}{The \RevTuningPoints{} points of the tuning grid: validation \ndcg{} at round
+  \RevRounds{} (seed \RevTuningSeed), under the conditions stated with
+  Table~\ref{tab:rev-selected}. Agg./$\eta$: item aggregation (BPR-family methods) or item-rate
+  factor (PFedRec); Ext.: point added by the edge rule; $>$ItemPop: above the
+  popularity reference; $\ast$: selected point.}
+  \label{tab:rev-tuning-grid}
+\end{minipage}\par\nopagebreak
+\input{tables/tab_rev_tuning_grid}

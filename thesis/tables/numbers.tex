@@ -19,9 +19,6 @@
 \newcommand{\GapOfficialToLeakyEOne}{0.0618}  % official-code run NDCG@10 minus the E1 official-code post-tuning row
 \newcommand{\GapLeakyEOneToPublished}{0.0647}  % published 0.4436 minus E1 official-code cell
 \newcommand{\GapSharedToPublished}{0.0989}  % published 0.4436 minus thesis number
-\newcommand{\PrototypeMomentum}{0.9}  % adaptive federated_config.prototype_momentum
-\newcommand{\ProximalMu}{0.01}  % federated_config.proximal_mu of the baseline, personalized and adaptive runs (identical)
-\newcommand{\ContrastiveLambda}{0.1}  % adaptive_config.contrastive_lambda
 \newcommand{\AlphaMin}{0.1}  % adaptive_config.alpha_min
 \newcommand{\AlphaMax}{0.95}  % adaptive_config.alpha_max
 \newcommand{\DsRatings}{1,000,209}  % data/ml-1m/ratings.dat
@@ -36,66 +33,27 @@
 \newcommand{\DsNSparse}{809}  % users in group sparse by training interactions
 \newcommand{\DsNMedium}{2,322}  % users in group medium by training interactions
 \newcommand{\DsNDense}{2,909}  % users in group dense by training interactions
-\newcommand{\RunBaselineId}{20260725-093704-e81518}  % run id
-\newcommand{\RunBaselineShort}{e81518}  % run id suffix
-\newcommand{\RunBaselineCommit}{7e0f9b2}  % _manifest.git_commit
-\newcommand{\RunBaselineBestRound}{83}  % final_metrics.best_round
-\newcommand{\RunBaselineHours}{22}  % wall-clock hours from run-id timestamp to results timestamp
-\newcommand{\RunPersonalizedId}{20260610-064423-f18e64}  % run id
-\newcommand{\RunPersonalizedShort}{f18e64}  % run id suffix
-\newcommand{\RunPersonalizedCommit}{9ce092d}  % _manifest.git_commit
-\newcommand{\RunPersonalizedBestRound}{33}  % final_metrics.best_round
-\newcommand{\RunPersonalizedHours}{41}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\RunPfedrecId}{20260726-083121-cf72e0}  % run id
 \newcommand{\RunPfedrecShort}{cf72e0}  % run id suffix
 \newcommand{\RunPfedrecCommit}{62961dc}  % _manifest.git_commit
 \newcommand{\RunPfedrecBestRound}{83}  % final_metrics.best_round
 \newcommand{\RunPfedrecHours}{15}  % wall-clock hours from run-id timestamp to results timestamp
-\newcommand{\RunAdaptiveId}{20260613-152226-869730}  % run id
-\newcommand{\RunAdaptiveShort}{869730}  % run id suffix
-\newcommand{\RunAdaptiveCommit}{bb67cff}  % _manifest.git_commit
-\newcommand{\RunAdaptiveBestRound}{83}  % final_metrics.best_round
-\newcommand{\RunAdaptiveHours}{23}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\RunPfedrecNocalShort}{ef41ab}  % run id suffix
 \newcommand{\RunPfedrecNocalId}{20260608-071106-ef41ab}  % run id
 \newcommand{\RunPfedrecNocalCommit}{01d8b72}  % _manifest.git_commit
 \newcommand{\RunPfedrecNocalBestRound}{100}  % final_metrics.best_round
-\newcommand{\NdcgBaseline}{0.1882}  % e81518 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgBaselineSparse}{0.2469}  % e81518 sampled_ndcg@10/sparse
-\newcommand{\NdcgBaselineMedium}{0.1994}  % e81518 sampled_ndcg@10/medium
-\newcommand{\NdcgBaselineDense}{0.1629}  % e81518 sampled_ndcg@10/dense
-\newcommand{\HrBaseline}{0.3258}  % e81518 sampled_hr@10
-\newcommand{\HrBaselineSparse}{0.4005}  % e81518 sampled_hr@10/sparse
-\newcommand{\NdcgPersonalized}{0.2275}  % f18e64 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgPersonalizedSparse}{0.2726}  % f18e64 sampled_ndcg@10/sparse
-\newcommand{\NdcgPersonalizedMedium}{0.2451}  % f18e64 sampled_ndcg@10/medium
-\newcommand{\NdcgPersonalizedDense}{0.2009}  % f18e64 sampled_ndcg@10/dense
-\newcommand{\HrPersonalized}{0.4197}  % f18e64 sampled_hr@10
-\newcommand{\HrPersonalizedSparse}{0.4920}  % f18e64 sampled_hr@10/sparse
+\newcommand{\RunPfedrecNocalHours}{41}  % wall-clock hours from run-id timestamp to results timestamp
 \newcommand{\NdcgPfedrec}{0.3447}  % cf72e0 final_metrics.best sampled_ndcg@10
 \newcommand{\NdcgPfedrecSparse}{0.4270}  % cf72e0 sampled_ndcg@10/sparse
 \newcommand{\NdcgPfedrecMedium}{0.3802}  % cf72e0 sampled_ndcg@10/medium
 \newcommand{\NdcgPfedrecDense}{0.2935}  % cf72e0 sampled_ndcg@10/dense
 \newcommand{\HrPfedrec}{0.6111}  % cf72e0 sampled_hr@10
 \newcommand{\HrPfedrecSparse}{0.7058}  % cf72e0 sampled_hr@10/sparse
-\newcommand{\NdcgAdaptive}{0.2144}  % 869730 final_metrics.best sampled_ndcg@10
-\newcommand{\NdcgAdaptiveSparse}{0.2355}  % 869730 sampled_ndcg@10/sparse
-\newcommand{\NdcgAdaptiveMedium}{0.2264}  % 869730 sampled_ndcg@10/medium
-\newcommand{\NdcgAdaptiveDense}{0.1989}  % 869730 sampled_ndcg@10/dense
-\newcommand{\HrAdaptive}{0.3868}  % 869730 sampled_hr@10
-\newcommand{\HrAdaptiveSparse}{0.4091}  % 869730 sampled_hr@10/sparse
 \newcommand{\NdcgPfedrecNocal}{0.3352}  % ef41ab sampled_ndcg@10
 \newcommand{\HrPfedrecNocal}{0.5924}  % ef41ab sampled_hr@10
 \newcommand{\NdcgPfedrecNocalSparse}{0.4057}  % ef41ab sampled_ndcg@10/sparse
 \newcommand{\NdcgPfedrecNocalMedium}{0.3710}  % ef41ab sampled_ndcg@10/medium
 \newcommand{\NdcgPfedrecNocalDense}{0.2870}  % ef41ab sampled_ndcg@10/dense
-\newcommand{\NdcgCentralBpr}{0.3332}  % results/centralized/bpr_mf_centralized_results.json
-\newcommand{\HrCentralBpr}{0.5901}  % results/centralized/bpr_mf_centralized_results.json
-\newcommand{\CentralBprDim}{128}  % centralized params
-\newcommand{\CentralBprEpochs}{50}  % centralized params
-\newcommand{\CentralBprNeg}{1}  % centralized params
-\newcommand{\GainPersonalizedVsBaselinePct}{20.9}  % (personalized - baseline)/baseline, percent
-\newcommand{\GainPersonalizedVsBaselineSparsePct}{10.4}  % sparse group, percent
 \newcommand{\DeltaInLoopNocalMax}{0.0275}  % max |in-loop NDCG@10(cf72e0) - in-loop NDCG@10(ef41ab)| over common rounds (same client sequence)
 \newcommand{\DeltaPfedrecCalibration}{+0.0095}  % cf72e0 - ef41ab NDCG@10 (confounded by best round and code version)
 \newcommand{\NdcgEOneClean}{0.3181}  % metrics_by_cell.a0.00_E1_clean
@@ -321,27 +279,13 @@
 \newcommand{\HeadTestGlobalHeadColdSparseDelta}{\mbox{-0.4200}}  % groups.global_head_cold.sparse.mean_delta
 \newcommand{\HeadTestGlobalHeadColdMediumDelta}{\mbox{-0.3667}}  % groups.global_head_cold.medium.mean_delta
 \newcommand{\HeadTestGlobalHeadColdDenseDelta}{\mbox{-0.2751}}  % groups.global_head_cold.dense.mean_delta
-\newcommand{\BytesUploadBaseline}{2,475}  % Baseline (all-global BPR-MF): uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadPersonalized}{941}  % Personalized (private user vector): uploaded parameters x 4 bytes, KiB
 \newcommand{\BytesUploadPfedrec}{463}  % PFedRec: uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadAdaptive}{941}  % Adaptive (dual-level): uploaded parameters x 4 bytes, KiB
-\newcommand{\BytesUploadRatioBaselinePfedrec}{5.3}  % baseline upload / pfedrec upload
 \newcommand{\DsMedianInteractionsSparse}{23}  % median n_interactions of sparse users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionSparse}{8,593}  % PersonalMLP parameters / median interactions, sparse
 \newcommand{\DsMedianInteractionsMedium}{54}  % median n_interactions of medium users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionMedium}{3,660}  % PersonalMLP parameters / median interactions, medium
 \newcommand{\DsMedianInteractionsDense}{212}  % median n_interactions of dense users (cf72e0 per-user CSV)
-\newcommand{\ParamsPerInteractionDense}{932}  % PersonalMLP parameters / median interactions, dense
-\newcommand{\ParamsBaselineGlobal}{633,491}  % derived: (U+I)d + U + I + 1
-\newcommand{\ParamsSplitGlobal}{240,891}  % derived: I d + I + 1
 \newcommand{\ParamsPfedrecGlobal}{118,593}  % derived: I d + 1
 \newcommand{\ParamsPfedrecLocal}{32}  % derived: d
-\newcommand{\ParamsAdaptiveLocal}{197,701}  % derived: user row + bias + PersonalMLP + fusion
-\newcommand{\ParamsPersonalMlp}{197,633}  % derived: MLP 64->512->256->128->1
-\newcommand{\ParamsAdaptiveUploadExtra}{64}  % p_u sent as prototype contribution (floats)
-\newcommand{\DimMf}{64}  % embedding_dim of baseline/personalized/adaptive
 \newcommand{\DimPfedrec}{32}  % latent_dim of pfedrec
-\newcommand{\MlpHidden}{512--256--128}  % mlp_hidden_dims
 \newcommand{\StaleMedian}{6}  % reeval_cached_best_per_user.csv staleness_at_best median
 \newcommand{\StaleMean}{8.8}  % staleness_at_best mean
 \newcommand{\StalePNinety}{21}  % staleness_at_best 90th percentile
@@ -360,19 +304,9 @@
 \newcommand{\RunPfedrecColdId}{20260527-085237-573e19}  % run id
 \newcommand{\RunPfedrecColdCommit}{0c3f060}  % _manifest.git_commit
 \newcommand{\CacheMissesPfedrec}{0}  % pfedrec final_metrics.best.d06_cache_misses
-\newcommand{\CacheMissesAdaptive}{0}  % adaptive final_metrics.best.d06_cache_misses
-\newcommand{\PeakToTailBaseline}{5.5}  % baseline results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
-\newcommand{\PeakToTailPersonalized}{2.9}  % personalized results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
 \newcommand{\PeakToTailPfedrec}{1.9}  % pfedrec results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
-\newcommand{\PeakToTailAdaptive}{2.1}  % adaptive results.json eval_metrics_history[*].sampled_ndcg@10: max minus mean of the last 10 rounds, in NDCG@10 points (descriptive peak-to-tail gap, not a selection-bias estimate)
 \newcommand{\StaleAfterBestPct}{83.7}  % percent of users whose last participation in the whole run is after the best round (selected_clients_per_round)
 \newcommand{\StaleInLoopAtBest}{0.3562}  % in-loop NDCG@10 of the 604 clients of the best round (eval_metrics_history)
-\newcommand{\AfterBestUsersPersonalized}{6,037}  % personalized: users whose last participation is after the best round
-\newcommand{\AfterBestPctPersonalized}{100.0}  % personalized: percent of users whose last participation is after the best round
-\newcommand{\BeforeBestUsersPersonalized}{3}  % personalized: users whose last participation is before the best round
-\newcommand{\AfterBestUsersAdaptive}{5,057}  % adaptive: users whose last participation is after the best round
-\newcommand{\AfterBestPctAdaptive}{83.7}  % adaptive: percent of users whose last participation is after the best round
-\newcommand{\BeforeBestUsersAdaptive}{889}  % adaptive: users whose last participation is before the best round
 \newcommand{\StaleBucketZeroN}{604}  % users with staleness_at_best in 0 (clients of the best round) (cf72e0 cached per-user CSV)
 \newcommand{\StaleBucketZeroNdcg}{0.3581}  % mean sampled_ndcg@10 of users with staleness_at_best in 0 (clients of the best round)
 \newcommand{\StaleBucketZeroCi}{\mbox{[0.3303, 0.3864]}}  % percentile bootstrap 95% CI of the bucket mean (10000 resamples, seed 42)
@@ -412,13 +346,6 @@
 \newcommand{\DsSparseMinInteractions}{19}  % min training interactions in the sparse group
 \newcommand{\DsSparseMaxInteractions}{29}  % max training interactions in the sparse group
 \newcommand{\PtRegisteredCeiling}{0.394}  % posttune/README.md section 8, prediction A5: half of the gap to the published number
-\newcommand{\TrainLossLastBaseline}{0.693}  % e81518 train_metrics_history[last round].train_loss
-\newcommand{\TrainLossLastPersonalized}{0.680}  % f18e64 train_metrics_history[last round].train_loss
-\newcommand{\TrainLossLastAdaptive}{0.684}  % 869730 train_metrics_history[last round].train_loss
-\newcommand{\ColdStartRatePersonalizedRecorded}{1.0}  % f18e64 results.json cold_starts.cold_start_rate (spurious: probe path bug)
-\newcommand{\RunManifestTrainNegatives}{4}  % manifest.json num_train_negatives (mode-profile value, same in the four manifests; the BPR clients used 1)
-\newcommand{\RunFinalEvalRound}{101}  % manifest.json final_eval_round_index (same in the four manifests; the baseline server did not send it)
-\newcommand{\DeltaAdaptiveVsBaselineSparse}{0.0114}  % e81518 - 869730, sampled_ndcg@10/sparse (observed means, no uncertainty estimate)
 \newcommand{\SoftNumpyPosttune}{2.2.6}  % posttune/stats_wilcoxon.json numpy_version
 \newcommand{\SoftScipyPosttune}{1.16.2}  % posttune/stats_wilcoxon.json scipy_version
 \newcommand{\SoftNumpyHead}{2.4.1}  % stats_head_counterfactuals.json method.software.numpy
@@ -432,3 +359,287 @@
 \newcommand{\GpfedrecRerunPfedrecNdcg}{44.49}  % zhang_2024_gpfedrec Table 3, PFedRec re-run on ML-1M, NDCG@10 (%)
 \newcommand{\GpfedrecHr}{72.17}  % zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, HR@10 (%)
 \newcommand{\GpfedrecNdcg}{43.61}  % zhang_2024_gpfedrec Table 3, GPFedRec on ML-1M, NDCG@10 (%)
+\newcommand{\RevNdcgBaseline}{0.2354}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgBaseline}{0.0014}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgBaselineSparse}{0.2671}  % MAIN_TABLE.csv configuration=baseline target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgBaselineSparse}{0.0029}  % MAIN_TABLE.csv configuration=baseline target=test group=sparse metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgBaselineMedium}{0.2432}  % MAIN_TABLE.csv configuration=baseline target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgBaselineMedium}{0.0016}  % MAIN_TABLE.csv configuration=baseline target=test group=medium metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgBaselineDense}{0.2204}  % MAIN_TABLE.csv configuration=baseline target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgBaselineDense}{0.0015}  % MAIN_TABLE.csv configuration=baseline target=test group=dense metric=ndcg10 sd_over_seeds
+\newcommand{\RevHrBaseline}{0.4461}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevSdHrBaseline}{0.0017}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=hr10 sd_over_seeds
+\newcommand{\RevMrrBaseline}{0.1952}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevSdMrrBaseline}{0.0017}  % MAIN_TABLE.csv configuration=baseline target=test group=all metric=mrr sd_over_seeds
+\newcommand{\RevValidNdcgBaseline}{0.2509}  % MAIN_TABLE.csv configuration=baseline target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevNdcgPersonalized}{0.3318}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPersonalized}{0.0013}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPersonalizedSparse}{0.3981}  % MAIN_TABLE.csv configuration=personalized target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPersonalizedSparse}{0.0082}  % MAIN_TABLE.csv configuration=personalized target=test group=sparse metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPersonalizedMedium}{0.3729}  % MAIN_TABLE.csv configuration=personalized target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPersonalizedMedium}{0.0025}  % MAIN_TABLE.csv configuration=personalized target=test group=medium metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPersonalizedDense}{0.2805}  % MAIN_TABLE.csv configuration=personalized target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPersonalizedDense}{0.0021}  % MAIN_TABLE.csv configuration=personalized target=test group=dense metric=ndcg10 sd_over_seeds
+\newcommand{\RevHrPersonalized}{0.5856}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevSdHrPersonalized}{0.0062}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=hr10 sd_over_seeds
+\newcommand{\RevMrrPersonalized}{0.2738}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevSdMrrPersonalized}{0.0012}  % MAIN_TABLE.csv configuration=personalized target=test group=all metric=mrr sd_over_seeds
+\newcommand{\RevValidNdcgPersonalized}{0.3590}  % MAIN_TABLE.csv configuration=personalized target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevNdcgPfedrec}{0.3713}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPfedrec}{0.0038}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPfedrecSparse}{0.4809}  % MAIN_TABLE.csv configuration=pfedrec target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPfedrecSparse}{0.0087}  % MAIN_TABLE.csv configuration=pfedrec target=test group=sparse metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPfedrecMedium}{0.4256}  % MAIN_TABLE.csv configuration=pfedrec target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPfedrecMedium}{0.0036}  % MAIN_TABLE.csv configuration=pfedrec target=test group=medium metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgPfedrecDense}{0.2974}  % MAIN_TABLE.csv configuration=pfedrec target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgPfedrecDense}{0.0037}  % MAIN_TABLE.csv configuration=pfedrec target=test group=dense metric=ndcg10 sd_over_seeds
+\newcommand{\RevHrPfedrec}{0.6459}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevSdHrPfedrec}{0.0051}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=hr10 sd_over_seeds
+\newcommand{\RevMrrPfedrec}{0.3043}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevSdMrrPfedrec}{0.0033}  % MAIN_TABLE.csv configuration=pfedrec target=test group=all metric=mrr sd_over_seeds
+\newcommand{\RevValidNdcgPfedrec}{0.3985}  % MAIN_TABLE.csv configuration=pfedrec target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevNdcgAdaptive}{0.3106}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptive}{0.0033}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveSparse}{0.3697}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveSparse}{0.0039}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=sparse metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveMedium}{0.3499}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveMedium}{0.0036}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=medium metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveDense}{0.2629}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveDense}{0.0054}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=dense metric=ndcg10 sd_over_seeds
+\newcommand{\RevHrAdaptive}{0.5597}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevSdHrAdaptive}{0.0029}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=hr10 sd_over_seeds
+\newcommand{\RevMrrAdaptive}{0.2535}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevSdMrrAdaptive}{0.0033}  % MAIN_TABLE.csv configuration=adaptive_sum target=test group=all metric=mrr sd_over_seeds
+\newcommand{\RevValidNdcgAdaptive}{0.3361}  % MAIN_TABLE.csv configuration=adaptive_sum target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevNdcgAdaptiveCited}{0.2982}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveCited}{0.0057}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveCitedSparse}{0.3461}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveCitedSparse}{0.0092}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=sparse metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveCitedMedium}{0.3326}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveCitedMedium}{0.0087}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=medium metric=ndcg10 sd_over_seeds
+\newcommand{\RevNdcgAdaptiveCitedDense}{0.2575}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevSdNdcgAdaptiveCitedDense}{0.0033}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=dense metric=ndcg10 sd_over_seeds
+\newcommand{\RevHrAdaptiveCited}{0.5410}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevSdHrAdaptiveCited}{0.0045}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=hr10 sd_over_seeds
+\newcommand{\RevMrrAdaptiveCited}{0.2455}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevSdMrrAdaptiveCited}{0.0057}  % MAIN_TABLE.csv configuration=adaptive_module target=test group=all metric=mrr sd_over_seeds
+\newcommand{\RevValidNdcgAdaptiveCited}{0.3199}  % MAIN_TABLE.csv configuration=adaptive_module target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevNdcgItempop}{0.2397}  % MAIN_TABLE.csv configuration=itempop target=test group=all metric=ndcg10 mean_over_seeds
+\newcommand{\RevNdcgItempopSparse}{0.2924}  % MAIN_TABLE.csv configuration=itempop target=test group=sparse metric=ndcg10 mean_over_seeds
+\newcommand{\RevNdcgItempopMedium}{0.2566}  % MAIN_TABLE.csv configuration=itempop target=test group=medium metric=ndcg10 mean_over_seeds
+\newcommand{\RevNdcgItempopDense}{0.2115}  % MAIN_TABLE.csv configuration=itempop target=test group=dense metric=ndcg10 mean_over_seeds
+\newcommand{\RevHrItempop}{0.4444}  % MAIN_TABLE.csv configuration=itempop target=test group=all metric=hr10 mean_over_seeds
+\newcommand{\RevMrrItempop}{0.2005}  % MAIN_TABLE.csv configuration=itempop target=test group=all metric=mrr mean_over_seeds
+\newcommand{\RevValidNdcgItempop}{0.2496}  % MAIN_TABLE.csv configuration=itempop target=valid group=all metric=ndcg10 mean_over_seeds (validation item of the final runs)
+\newcommand{\RevDAdaptiveVsBaseline}{+0.0752}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsBaseline}{\mbox{[+0.0680, +0.0824]}}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsBaseline}{$<10^{-10}$}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=all holm_greater (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDAdaptiveVsBaselineSparse}{+0.1026}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsBaselineSparse}{\mbox{[+0.0846, +0.1206]}}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsBaselineSparse}{$<10^{-10}$}  % COMPARISONS.csv family=H1 adaptive_sum - baseline group=sparse holm_greater (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDAdaptiveVsPersonalized}{\mbox{-0.0211}}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsPersonalized}{\mbox{[-0.0281, -0.0142]}}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsPersonalized}{$<10^{-10}$}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=all holm_less (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDAdaptiveVsPersonalizedSparse}{\mbox{-0.0284}}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsPersonalizedSparse}{\mbox{[-0.0471, -0.0097]}}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsPersonalizedSparse}{$1.8\times10^{-4}$}  % COMPARISONS.csv family=H1 adaptive_sum - personalized group=sparse holm_less (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDAdaptiveVsPfedrec}{\mbox{-0.0606}}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsPfedrec}{\mbox{[-0.0664, -0.0549]}}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsPfedrec}{$<10^{-10}$}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=all holm_less (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDAdaptiveVsPfedrecSparse}{\mbox{-0.1113}}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsPfedrecSparse}{\mbox{[-0.1304, -0.0921]}}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsPfedrecSparse}{$<10^{-10}$}  % COMPARISONS.csv family=H1 adaptive_sum - pfedrec group=sparse holm_less (one-sided, Holm over 6, direction of the verdict)
+\newcommand{\RevDPersonalizedVsBaseline}{+0.0964}  % COMPARISONS.csv family=H2 personalized - baseline group=all mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsBaseline}{\mbox{[+0.0893, +0.1035]}}  % COMPARISONS.csv family=H2 personalized - baseline group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsBaseline}{$<10^{-10}$}  % COMPARISONS.csv family=H2 personalized - baseline group=all holm_greater (one-sided, Holm over 1, direction of the verdict)
+\newcommand{\RevDPersonalizedVsBaselineSparse}{+0.1310}  % COMPARISONS.csv family=H2_group personalized - baseline group=sparse mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsBaselineSparse}{\mbox{[+0.1082, +0.1538]}}  % COMPARISONS.csv family=H2_group personalized - baseline group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsBaselineSparse}{$<10^{-10}$}  % COMPARISONS.csv family=H2_group personalized - baseline group=sparse holm_greater (one-sided, Holm over 3, direction of the verdict)
+\newcommand{\RevDPersonalizedVsBaselineMedium}{+0.1297}  % COMPARISONS.csv family=H2_group personalized - baseline group=medium mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsBaselineMedium}{\mbox{[+0.1184, +0.1409]}}  % COMPARISONS.csv family=H2_group personalized - baseline group=medium ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsBaselineMedium}{$<10^{-10}$}  % COMPARISONS.csv family=H2_group personalized - baseline group=medium holm_greater (one-sided, Holm over 3, direction of the verdict)
+\newcommand{\RevDPersonalizedVsBaselineDense}{+0.0602}  % COMPARISONS.csv family=H2_group personalized - baseline group=dense mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsBaselineDense}{\mbox{[+0.0514, +0.0689]}}  % COMPARISONS.csv family=H2_group personalized - baseline group=dense ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsBaselineDense}{$<10^{-10}$}  % COMPARISONS.csv family=H2_group personalized - baseline group=dense holm_greater (one-sided, Holm over 3, direction of the verdict)
+\newcommand{\RevDPfedrecVsPersonalized}{+0.0395}  % COMPARISONS.csv family=placement pfedrec - personalized group=all mean_diff_ndcg
+\newcommand{\RevCiPfedrecVsPersonalized}{\mbox{[+0.0318, +0.0471]}}  % COMPARISONS.csv family=placement pfedrec - personalized group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPfedrecVsPersonalized}{$<10^{-10}$}  % COMPARISONS.csv family=placement pfedrec - personalized group=all holm_two_sided (Holm over 2)
+\newcommand{\RevDPfedrecVsBaseline}{+0.1359}  % COMPARISONS.csv family=placement pfedrec - baseline group=all mean_diff_ndcg
+\newcommand{\RevCiPfedrecVsBaseline}{\mbox{[+0.1276, +0.1442]}}  % COMPARISONS.csv family=placement pfedrec - baseline group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPfedrecVsBaseline}{$<10^{-10}$}  % COMPARISONS.csv family=placement pfedrec - baseline group=all holm_two_sided (Holm over 2)
+\newcommand{\RevDBaselineVsItempop}{\mbox{-0.0043}}  % COMPARISONS.csv family=floor_all baseline - itempop group=all mean_diff_ndcg
+\newcommand{\RevCiBaselineVsItempop}{\mbox{[-0.0079, -0.0006]}}  % COMPARISONS.csv family=floor_all baseline - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPBaselineVsItempop}{0.0169}  % COMPARISONS.csv family=floor_all baseline - itempop group=all holm_two_sided (Holm over 5)
+\newcommand{\RevHrDBaselineVsItempop}{+0.0018}  % COMPARISONS.csv family=floor_all baseline - itempop group=all mean_diff_hr
+\newcommand{\RevHrCiBaselineVsItempop}{\mbox{[-0.0048, +0.0083]}}  % COMPARISONS.csv family=floor_all baseline - itempop group=all ci95_boot_hr_low, ci95_boot_hr_high (bootstrap over users, descriptive)
+\newcommand{\RevDPersonalizedVsItempop}{+0.0921}  % COMPARISONS.csv family=floor_all personalized - itempop group=all mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsItempop}{\mbox{[+0.0852, +0.0991]}}  % COMPARISONS.csv family=floor_all personalized - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsItempop}{$<10^{-10}$}  % COMPARISONS.csv family=floor_all personalized - itempop group=all holm_two_sided (Holm over 5)
+\newcommand{\RevDPfedrecVsItempop}{+0.1316}  % COMPARISONS.csv family=floor_all pfedrec - itempop group=all mean_diff_ndcg
+\newcommand{\RevCiPfedrecVsItempop}{\mbox{[+0.1223, +0.1409]}}  % COMPARISONS.csv family=floor_all pfedrec - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPfedrecVsItempop}{$<10^{-10}$}  % COMPARISONS.csv family=floor_all pfedrec - itempop group=all holm_two_sided (Holm over 5)
+\newcommand{\RevDAdaptiveVsItempop}{+0.0710}  % COMPARISONS.csv family=floor_all adaptive_sum - itempop group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsItempop}{\mbox{[+0.0629, +0.0790]}}  % COMPARISONS.csv family=floor_all adaptive_sum - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsItempop}{$<10^{-10}$}  % COMPARISONS.csv family=floor_all adaptive_sum - itempop group=all holm_two_sided (Holm over 5)
+\newcommand{\RevDAdaptiveCitedVsItempop}{+0.0586}  % COMPARISONS.csv family=floor_all adaptive_module - itempop group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveCitedVsItempop}{\mbox{[+0.0490, +0.0681]}}  % COMPARISONS.csv family=floor_all adaptive_module - itempop group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveCitedVsItempop}{$<10^{-10}$}  % COMPARISONS.csv family=floor_all adaptive_module - itempop group=all holm_two_sided (Holm over 5)
+\newcommand{\RevDBaselineVsItempopSparse}{\mbox{-0.0253}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse mean_diff_ndcg
+\newcommand{\RevCiBaselineVsItempopSparse}{\mbox{[-0.0341, -0.0165]}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPBaselineVsItempopSparse}{$7.2\times10^{-10}$}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse holm_two_sided (Holm over 5)
+\newcommand{\RevHrDBaselineVsItempopSparse}{\mbox{-0.0412}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse mean_diff_hr
+\newcommand{\RevHrCiBaselineVsItempopSparse}{\mbox{[-0.0581, -0.0251]}}  % COMPARISONS.csv family=floor_sparse baseline - itempop group=sparse ci95_boot_hr_low, ci95_boot_hr_high (bootstrap over users, descriptive)
+\newcommand{\RevDPersonalizedVsItempopSparse}{+0.1057}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse mean_diff_ndcg
+\newcommand{\RevCiPersonalizedVsItempopSparse}{\mbox{[+0.0848, +0.1266]}}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPersonalizedVsItempopSparse}{$<10^{-10}$}  % COMPARISONS.csv family=floor_sparse personalized - itempop group=sparse holm_two_sided (Holm over 5)
+\newcommand{\RevDPfedrecVsItempopSparse}{+0.1885}  % COMPARISONS.csv family=floor_sparse pfedrec - itempop group=sparse mean_diff_ndcg
+\newcommand{\RevCiPfedrecVsItempopSparse}{\mbox{[+0.1635, +0.2135]}}  % COMPARISONS.csv family=floor_sparse pfedrec - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPPfedrecVsItempopSparse}{$<10^{-10}$}  % COMPARISONS.csv family=floor_sparse pfedrec - itempop group=sparse holm_two_sided (Holm over 5)
+\newcommand{\RevDAdaptiveVsItempopSparse}{+0.0772}  % COMPARISONS.csv family=floor_sparse adaptive_sum - itempop group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsItempopSparse}{\mbox{[+0.0590, +0.0955]}}  % COMPARISONS.csv family=floor_sparse adaptive_sum - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsItempopSparse}{$<10^{-10}$}  % COMPARISONS.csv family=floor_sparse adaptive_sum - itempop group=sparse holm_two_sided (Holm over 5)
+\newcommand{\RevDAdaptiveCitedVsItempopSparse}{+0.0536}  % COMPARISONS.csv family=floor_sparse adaptive_module - itempop group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveCitedVsItempopSparse}{\mbox{[+0.0330, +0.0742]}}  % COMPARISONS.csv family=floor_sparse adaptive_module - itempop group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveCitedVsItempopSparse}{$1.0\times10^{-9}$}  % COMPARISONS.csv family=floor_sparse adaptive_module - itempop group=sparse holm_two_sided (Holm over 5)
+\newcommand{\RevDAdaptiveVsAdaptiveCited}{+0.0124}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=all mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsAdaptiveCited}{\mbox{[+0.0041, +0.0207]}}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=all ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsAdaptiveCited}{$8.7\times10^{-8}$}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=all p_two_sided (unadjusted; descriptive row, no Holm family)
+\newcommand{\RevDAdaptiveVsAdaptiveCitedSparse}{+0.0236}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=sparse mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsAdaptiveCitedSparse}{\mbox{[+0.0072, +0.0400]}}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=sparse ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsAdaptiveCitedSparse}{$1.8\times10^{-4}$}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=sparse p_two_sided (unadjusted; descriptive row, no Holm family)
+\newcommand{\RevDAdaptiveVsAdaptiveCitedMedium}{+0.0173}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=medium mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsAdaptiveCitedMedium}{\mbox{[+0.0023, +0.0323]}}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=medium ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsAdaptiveCitedMedium}{$2.7\times10^{-5}$}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=medium p_two_sided (unadjusted; descriptive row, no Holm family)
+\newcommand{\RevDAdaptiveVsAdaptiveCitedDense}{+0.0054}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=dense mean_diff_ndcg
+\newcommand{\RevCiAdaptiveVsAdaptiveCitedDense}{\mbox{[-0.0041, +0.0149]}}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=dense ci95_bind_low, ci95_bind_high (binding interval with the between-seed term)
+\newcommand{\RevPAdaptiveVsAdaptiveCitedDense}{0.0516}  % COMPARISONS.csv family=descriptive adaptive_sum - adaptive_module group=dense p_two_sided (unadjusted; descriptive row, no Holm family)
+\newcommand{\RevHOneSupported}{2}  % ANALYSIS.json verdicts.H1.counts.supported
+\newcommand{\RevHOneRefuted}{4}  % ANALYSIS.json verdicts.H1.counts.refuted
+\newcommand{\RevSeeds}{42, 43, 44}  % PLAN.json runs[*].seed
+\newcommand{\RevTuningSeed}{7}  % SELECTED.json seed
+\newcommand{\RevNSparse}{809}  % MAIN_TABLE.csv n_users, group=sparse
+\newcommand{\RevNMedium}{2,322}  % MAIN_TABLE.csv n_users, group=medium
+\newcommand{\RevNDense}{2,909}  % MAIN_TABLE.csv n_users, group=dense
+\newcommand{\RevTuningPoints}{150}  % TUNING_TABLE.csv rows (valid tuning points)
+\newcommand{\RevGridPointsRegistered}{120}  % TUNING_TABLE.csv rows with empty extension (registered grid, before the edge rule)
+\newcommand{\RevMatchedGridPoints}{30}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): number of shared points
+\newcommand{\RevMatchedPersonalizedHigher}{27}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): points with a positive difference
+\newcommand{\RevMatchedDiffAtBaselineSel}{\mbox{-0.0065}}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): at the point selected by baseline (k1_lr1.28_rowwise)
+\newcommand{\RevMatchedDiffAtPersonalizedSel}{+0.1228}  % TUNING_TABLE.csv valid_ndcg10, personalized - baseline at the points with the same hp_local_epochs, hp_lr and item_aggregation (descriptive, tuning seed): at the point selected by personalized (k16_lr0.08_rowwise)
+\newcommand{\RevSelBaselineK}{1}  % SELECTED.json selected.baseline.settings.local_epochs
+\newcommand{\RevSelBaselineLr}{1.28}  % SELECTED.json selected.baseline.settings.lr
+\newcommand{\RevSelBaselineAgg}{row-wise}  % SELECTED.json selected.baseline.item_aggregation
+\newcommand{\RevTuneValidNdcgBaseline}{0.2504}  % SELECTED.json selected.baseline.valid_ndcg10
+\newcommand{\RevSelPersonalizedK}{16}  % SELECTED.json selected.personalized.settings.local_epochs
+\newcommand{\RevSelPersonalizedLr}{0.08}  % SELECTED.json selected.personalized.settings.lr
+\newcommand{\RevSelPersonalizedAgg}{row-wise}  % SELECTED.json selected.personalized.item_aggregation
+\newcommand{\RevTuneValidNdcgPersonalized}{0.3601}  % SELECTED.json selected.personalized.valid_ndcg10
+\newcommand{\RevSelPfedrecK}{1}  % SELECTED.json selected.pfedrec.settings.local_epochs
+\newcommand{\RevSelPfedrecLr}{0.4}  % SELECTED.json selected.pfedrec.settings.lr
+\newcommand{\RevSelPfedrecLrEta}{20}  % SELECTED.json selected.pfedrec.settings.lr_eta
+\newcommand{\RevTuneValidNdcgPfedrec}{0.4037}  % SELECTED.json selected.pfedrec.valid_ndcg10
+\newcommand{\RevSelAdaptiveK}{16}  % SELECTED.json selected.adaptive_sum.settings.local_epochs
+\newcommand{\RevSelAdaptiveLr}{0.02}  % SELECTED.json selected.adaptive_sum.settings.lr
+\newcommand{\RevSelAdaptiveAgg}{row-wise}  % SELECTED.json selected.adaptive_sum.item_aggregation
+\newcommand{\RevTuneValidNdcgAdaptive}{0.3324}  % SELECTED.json selected.adaptive_sum.valid_ndcg10
+\newcommand{\RevSelAdaptiveCitedK}{16}  % SELECTED.json selected.adaptive_module.settings.local_epochs
+\newcommand{\RevSelAdaptiveCitedLr}{0.02}  % SELECTED.json selected.adaptive_module.settings.lr
+\newcommand{\RevSelAdaptiveCitedAgg}{row-wise}  % SELECTED.json selected.adaptive_module.item_aggregation
+\newcommand{\RevTuneValidNdcgAdaptiveCited}{0.3203}  % SELECTED.json selected.adaptive_module.valid_ndcg10
+\newcommand{\RevTuneItempopValid}{0.2496}  % SELECTED.json itempop.overall.valid_ndcg10
+\newcommand{\RevPredictionsHeld}{9}  % ANALYSIS.json predictions: number with verdict 'true'
+\newcommand{\RevPredictionsTotal}{10}  % ANALYSIS.json predictions: number of registered predictions
+\newcommand{\RevPredictionsIndistinguishable}{1}  % ANALYSIS.json predictions: number with verdict 'indistinguishable'
+\newcommand{\RevFTenDelta}{\mbox{-0.0108}}  % ANALYSIS.json predictions.F10.delta
+\newcommand{\RevFTenSe}{0.0085}  % ANALYSIS.json predictions.F10.se_delta
+\newcommand{\RevBaselineLossFirst}{0.7455}  % LEARNING_CURVES.csv configuration=baseline round=1 train_loss, mean over seeds
+\newcommand{\RevBaselineLossLastMin}{3.5337}  % LEARNING_CURVES.csv configuration=baseline round=100 train_loss, min over seeds
+\newcommand{\RevBaselineLossLastMax}{3.9200}  % LEARNING_CURVES.csv configuration=baseline round=100 train_loss, max over seeds
+\newcommand{\RevPenaltyUsers}{177}  % documented literal: docs/superpowers/specs/2026-12-15-clean-retraining-campaign-design.md Section 6 (users under the n < 20 penalty of Adaptive, revised-protocol statistics)
+\newcommand{\RevPenaltyUsersOriginal}{86}  % documented literal: same place (the same penalty with the original-protocol statistics)
+\newcommand{\RevDimBpr}{64}  % PLAN.json runs[*].tuning_hparams.embedding_dim of the four BPR-family configurations
+\newcommand{\RevDimPfedrec}{32}  % PLAN.json runs[*].tuning_hparams.latent_dim (pfedrec)
+\newcommand{\RevMlpHidden}{512--256--128}  % PLAN.json runs[*].tuning_hparams.mlp_hidden_dims (adaptive_sum, adaptive_module)
+\newcommand{\RevDropout}{0.1}  % PLAN.json runs[*].tuning_hparams.dropout of the four BPR-family configurations (PFedRec has no dropout)
+\newcommand{\RevBatchSize}{256}  % PLAN.json runs[*].tuning_hparams.batch_size (all five configurations)
+\newcommand{\RevNegativesBpr}{1}  % PLAN.json runs[*].tuning_hparams.num_negatives of the four BPR-family configurations
+\newcommand{\RevNegativesPfedrec}{4}  % PLAN.json runs[*].tuning_hparams.num_negatives (pfedrec)
+\newcommand{\RevClientsPerRound}{604}  % TUNING_TABLE.csv clients_per_round (every point)
+\newcommand{\RevRounds}{100}  % PLAN.json runs[*].flower_run_config num-server-rounds (= GRID.json rounds)
+\newcommand{\RevPrototypeMomentum}{0.9}  % PLAN.json runs[*].tuning_hparams.prototype_momentum (adaptive; = CITED_SETTINGS of federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py)
+\newcommand{\RevAlphaMin}{0.1}  % federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py CITED_SETTINGS['alpha-min']
+\newcommand{\RevAlphaMax}{0.95}  % federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py CITED_SETTINGS['alpha-max']
+\newcommand{\RevGridK}{1, 4, 16}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.local_epochs (every configuration)
+\newcommand{\RevGridLrBpr}{0.005, 0.02, 0.08, 0.32}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (BPR-family)
+\newcommand{\RevGridLrPfedrec}{0.025, 0.1, 0.4, 1.6}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr (pfedrec)
+\newcommand{\RevGridKMax}{16}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.local_epochs, largest
+\newcommand{\RevGridLrEtaMin}{20}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr_eta (pfedrec), smallest
+\newcommand{\RevGridLrEta}{20, 80}  % results/federated_v2/tuning_seed7/GRID.json points[*].set.lr_eta (pfedrec)
+\newcommand{\RevGridPointsPerConfig}{24}  % results/federated_v2/tuning_seed7/GRID.json: points per configuration
+\newcommand{\RevExtensionPointsPerConfig}{6}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json: points with extension, per configuration
+\newcommand{\RevExtensionLrBpr}{1.28}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json extension points, set.lr (BPR-family)
+\newcommand{\RevExtensionLrPfedrec}{6.4}  % results/federated_v2/tuning_seed7/runs/GRID_EXT.json extension points, set.lr (pfedrec)
+\newcommand{\RevEdgeRuleFactor}{4}  % results/federated_v2/tuning_seed7/GRID.json edge_rule.factor (axis lr)
+\newcommand{\RevParamsGlobalBaseline}{633,491}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; aggregated parameters
+\newcommand{\RevParamsPrivateBaseline}{0}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; parameters kept on the device
+\newcommand{\RevParamsUploadBaseline}{240,956}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; values sent per participation
+\newcommand{\RevBytesUploadBaseline}{941}  % derived (tab_rev_params_comm.tex): federated-baseline-cf/federated_baseline_cf/v2_method.py SHARED_KEYS + own row of USER_KEYS; user table U(d+1) aggregated; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalPersonalized}{240,891}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; aggregated parameters
+\newcommand{\RevParamsPrivatePersonalized}{65}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; parameters kept on the device
+\newcommand{\RevParamsUploadPersonalized}{240,891}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; values sent per participation
+\newcommand{\RevBytesUploadPersonalized}{941}  % derived (tab_rev_params_comm.tex): federated-personalized-cf/federated_personalized_cf/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalPfedrec}{118,593}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; aggregated parameters
+\newcommand{\RevParamsPrivatePfedrec}{32}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; parameters kept on the device
+\newcommand{\RevParamsUploadPfedrec}{118,593}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; values sent per participation
+\newcommand{\RevBytesUploadPfedrec}{463}  % derived (tab_rev_params_comm.tex): federated-pfedrec/federated_pfedrec/v2_method.py GLOBAL_KEYS / PRIVATE_KEYS; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsGlobalAdaptive}{240,891}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; aggregated parameters
+\newcommand{\RevParamsPrivateAdaptive}{197,701}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; parameters kept on the device
+\newcommand{\RevParamsUploadAdaptive}{240,955}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; values sent per participation
+\newcommand{\RevBytesUploadAdaptive}{941}  % derived (tab_rev_params_comm.tex): federated-adaptive-personalized-cf/federated_adaptive_personalized_cf/v2_method.py GLOBAL_KEYS + UPLOAD_KEY (d); private = user row, bias, PersonalMLP, fusion layer; upload x 4 bytes (float32), KiB, not measured on the wire
+\newcommand{\RevParamsPersonalMlp}{197,633}  % derived: PersonalMLP RevDimBpr -> RevMlpHidden -> 1 (Linear layers with bias; DualPersonalizedBPRMF.personal_mlp)
+\newcommand{\RevUsers}{6{,}040}  % data/derived_v2/mapping.json num_users (bundle of the analysis)
+\newcommand{\RevSparseMinTrain}{18}  % min training items of a sparse user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevSparseMaxTrain}{28}  % max training items of a sparse user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevMedianTrainItems}{94}  % median training items per user: data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionSparse}{8,983}  % RevParamsPersonalMlp / median training items of sparse users (22); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionMedium}{3,729}  % RevParamsPersonalMlp / median training items of medium users (53); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevParamsPerInteractionDense}{937}  % RevParamsPersonalMlp / median training items of dense users (211); data/derived_v2/split_v2.npz train_indptr and data/derived_v2/split_v2.json user_group (hashes checked against data/derived_v2/index_v2.json)
+\newcommand{\RevFusionNegativeShare}{49.8}  % documented literal: results/federated_v2/tuning_seed7/README.md section 2.3, 3008/6040 users with a negative CF weight under the as-cited fusion initialisation at seed 7 (checked against the file)
+\newcommand{\RevTuningPredictionsRefuted}{4}  % documented literal checked against results/federated_v2/tuning_seed7/RESULT.md section 4: rows marked Sai (D2, D4b, D5, D8)
+\newcommand{\RevTuningHours}{138.1}  % TUNING_TABLE.csv sum of wall_clock_seconds over all points, hours
+\newcommand{\RevFinalHoursRuns}{5.37}  % sum of wall_clock_seconds of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), hours
+\newcommand{\RevFinalHoursSecond}{15.85}  % sum of wall_clock_seconds of PLAN.json runs[*].results_dir/lean/results.json (the second, in-process implementation run for each item), hours
+\newcommand{\RevRegistrationCommit}{0eca653}  % PLAN.json registration_commit (= QUEUE.json reg)
+\newcommand{\RevRunCommit}{3af9eef}  % results/federated_v2/final_runs/QUEUE.json reg_run (= reg_run of the fifteen RUN.json)
+\newcommand{\RevBundleContract}{84c2ce45c7dd}  % ANALYSIS.json bundle_contract (first 12 characters; = index_v2.json contract_sha256)
+\newcommand{\RevSoftPython}{3.13.5}  % python_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftTorch}{2.9.1}  % torch_version without its build tag (2.9.1+cu128), environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftNumpy}{2.2.6}  % numpy_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftFlwr}{1.24.0}  % flwr_version, environment of ANALYSIS.json items[*].run_dir/results.json (the fifteen runs), identical in all, = results/federated_v2/final_runs/QUEUE.json versions
+\newcommand{\RevSoftScipyAnalysis}{1.18.1}  % ANALYSIS.json scipy_version
+\newcommand{\RevSoftNumpyAnalysis}{2.4.1}  % ANALYSIS.json numpy_version
+\newcommand{\RevSoftPandasAnalysis}{3.0.0}  % ANALYSIS.json pandas_version
+\newcommand{\RevRowsDSOne}{\mbox{-0.0109}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_bar (S1 - OWN, test, all users)
+\newcommand{\RevRowsCiSOne}{\mbox{[-0.0133, -0.0084]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.low / high
+\newcommand{\RevRowsDSOnePerSeed}{\mbox{-0.0114}, \mbox{-0.0095}, \mbox{-0.0117}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.d_seed (seeds 42, 43, 44)
+\newcommand{\RevRowsOwn}{0.2354}  % results/federated_v2/baseline_user_rows/ANALYSIS.json reporting.own_test_all_mean_over_seeds
+\newcommand{\RevRowsDSOneSparse}{+0.0006}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.sparse.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneSparse}{\mbox{[-0.0018, +0.0031]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.sparse.ci95_bind_low / high
+\newcommand{\RevRowsDSOneMedium}{\mbox{-0.0033}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.medium.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneMedium}{\mbox{[-0.0049, -0.0018]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.medium.ci95_bind_low / high
+\newcommand{\RevRowsDSOneDense}{\mbox{-0.0201}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.dense.mean_diff_ndcg
+\newcommand{\RevRowsCiSOneDense}{\mbox{[-0.0248, -0.0153]}}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.comparisons.S1_test.dense.ci95_bind_low / high
+\newcommand{\RevRowsRankChanged}{0.6189}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_b.rank_change.all.share_changed.mean_over_seeds
+\newcommand{\RevRowsRMedian}{0.3681}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.r_median
+\newcommand{\RevRowsRMedianSparse}{0.0698}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.sparse.r_median
+\newcommand{\RevRowsRMedianMedium}{0.1928}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.medium.r_median
+\newcommand{\RevRowsRMedianDense}{1.0385}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.dense.r_median
+\newcommand{\RevRowsShareAboveOne}{0.2481}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.share_r_above_1
+\newcommand{\RevRowsNormRatioMedian}{1.0620}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.groups.all.norm_ratio_median
+\newcommand{\RevRowsMeanAbsRatio}{1.5604}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.mean_abs_ratio
+\newcommand{\RevRowsMeanAbsRatioLight}{1.2945}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.mean_abs_ratio_light
+\newcommand{\RevRowsHeavyUsers}{364}  % results/federated_v2/baseline_user_rows/ANALYSIS.json block_a.mean_over_seeds.table.users_heavy
+\newcommand{\RevRowsPredictionsTotal}{8}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions: number of registered predictions
+\newcommand{\RevRowsPredictionsHeld}{6}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == true
+\newcommand{\RevRowsPredictionsRefuted}{0}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == false
+\newcommand{\RevRowsPredictionsIndistinguishable}{2}  % results/federated_v2/baseline_user_rows/ANALYSIS.json predictions.*.verdict == indistinguishable

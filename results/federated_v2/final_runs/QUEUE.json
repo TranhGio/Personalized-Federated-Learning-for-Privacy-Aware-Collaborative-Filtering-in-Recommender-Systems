@@ -1,0 +1,169 @@
+{
+  "written_at": "2026-12-17T15:46:37+0700",
+  "host": "bes-aimachine-02",
+  "python_executable": "/home/bes/miniconda3/bin/python3",
+  "versions": {
+    "python": "3.13.5",
+    "torch": "2.9.1",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "flwr": "1.24.0",
+    "ray": "2.51.1",
+    "wandb": "0.23.1",
+    "scipy": "1.16.2"
+  },
+  "cores": 32,
+  "memory_gb": {
+    "total": 62.5,
+    "available": 54.7
+  },
+  "free_gb": {
+    "repository": 194.24,
+    "private_root": 194.24,
+    "archive_root": 6443.52
+  },
+  "reg": "0eca65346b41db56e720dbc00dc56f21286ef679",
+  "reg_run": "3af9eef86c0abfceb0c455b3784d15912dd6f140",
+  "code_head": "3af9eef86c0abfceb0c455b3784d15912dd6f140",
+  "selected_added_commit": "8796f520e2bb26ba620212ca1bb8d5e34dfa005d",
+  "tuning_commit": "5a91cac64f4bc2a3af7cdf4bfba4ca2801709d1f",
+  "checks": {
+    "K0": "pass",
+    "K3": "pass",
+    "K4": {
+      "default": {
+        "status": "ran",
+        "passed": true,
+        "timed_out": false
+      },
+      "adaptive_sum": {
+        "status": "ran",
+        "passed": true,
+        "timed_out": false
+      },
+      "rowwise": {
+        "status": "ran",
+        "passed": true,
+        "timed_out": false
+      },
+      "final_keys": {
+        "status": "ran",
+        "passed": true,
+        "timed_out": false
+      }
+    },
+    "K11": "pass"
+  },
+  "items": [
+    {
+      "index": 1,
+      "configuration": "baseline",
+      "seed": 42,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 2,
+      "configuration": "personalized",
+      "seed": 42,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 3,
+      "configuration": "pfedrec",
+      "seed": 42,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 4,
+      "configuration": "adaptive_sum",
+      "seed": 42,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 5,
+      "configuration": "adaptive_module",
+      "seed": 42,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 6,
+      "configuration": "baseline",
+      "seed": 43,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 7,
+      "configuration": "personalized",
+      "seed": 43,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 8,
+      "configuration": "pfedrec",
+      "seed": 43,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 9,
+      "configuration": "adaptive_sum",
+      "seed": 43,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 10,
+      "configuration": "adaptive_module",
+      "seed": 43,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 11,
+      "configuration": "baseline",
+      "seed": 44,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 12,
+      "configuration": "personalized",
+      "seed": 44,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 13,
+      "configuration": "pfedrec",
+      "seed": 44,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 14,
+      "configuration": "adaptive_sum",
+      "seed": 44,
+      "classification": null,
+      "lean_substituted": false
+    },
+    {
+      "index": 15,
+      "configuration": "adaptive_module",
+      "seed": 44,
+      "classification": null,
+      "lean_substituted": false
+    }
+  ],
+  "remaining_items": 15,
+  "expected_minutes_remaining": 2373.0,
+  "private_root": "/home/bes/Desktop/vinh/federated-learning/movie-recommendation-system/federated-v2/.private_state/final_runs",
+  "archive_root": "/mnt/nfs-data/vinh_dataset/movie-rec",
+  "unregistered_options": {}
+}
